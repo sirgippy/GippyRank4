@@ -56,11 +56,12 @@ from gippyrank.quality_of_record_snapshot import (
     _validate_binary_evidence_rows,
 )
 from gippyrank.quality_of_results import (
+    CURRENT_QUALITY_OF_RESULTS,
+    QUALITY_OF_RESULTS_DIRECTORY,
     QUALITY_OF_RESULTS_EVIDENCE_MODE,
-    QUALITY_OF_RESULTS_MARGIN_WEIGHT,
-    QUALITY_OF_RESULTS_MODEL,
+    QUALITY_OF_RESULTS_METHODOLOGIES,
     QUALITY_OF_RESULTS_VARIANT,
-    QUALITY_OF_RESULTS_VERSION,
+    QualityOfResultsMethodology,
     infer_quality_of_results,
 )
 
@@ -349,19 +350,22 @@ def _rankings(source: _Source, pmfs: dict[str, np.ndarray]) -> list[dict[str, An
 
 
 def _declaration(
-    source: _Source, root: Path, source_context_path: Path | None = None
+    source: _Source,
+    root: Path,
+    methodology: QualityOfResultsMethodology,
+    source_context_path: Path | None,
 ) -> dict[str, Any]:
     snapshot = source.snapshot
     _, base = _logical_snapshot_id(snapshot.snapshot_id)
     return {
         **{key: source.identity[key] for key in _INHERITED if key in source.identity},
         "schema_version": PERFORMANCE_SCHEMA_VERSION,
-        "snapshot_id": f"{base}-performance-quality-of-results",
+        "snapshot_id": f"{base}{methodology.snapshot_suffix}",
         "ranking_family": "performance",
         "performance_variant": QUALITY_OF_RESULTS_VARIANT,
-        "model": QUALITY_OF_RESULTS_MODEL,
-        "model_version": QUALITY_OF_RESULTS_VERSION,
-        "margin_weight": QUALITY_OF_RESULTS_MARGIN_WEIGHT,
+        "model": methodology.model,
+        "model_version": methodology.version,
+        "margin_weight": methodology.margin_weight,
         "evidence_mode": QUALITY_OF_RESULTS_EVIDENCE_MODE,
         "method": PERFORMANCE_METHOD,
         "anchor_family": "context",
@@ -410,13 +414,13 @@ def validate_quality_of_results_against_context(
     *,
     root: Path,
     source_context_path: Path | None = None,
+    require_current: bool = False,
 ) -> None:
     """Validate retained output and its frozen source without rerunning inference.
 
     Both the blended network PMFs and stripped FBS PMFs are retained, allowing the
     ratio, evidence counts, and complete ranking representations to be checked.
     """
-    source = _load_source(context, root)
     output = _as_snapshot(quality_of_results)
     metadata, directory = output.metadata, output.directory
     _require(metadata.get("valid") is True, "Output snapshot is not valid")
@@ -424,8 +428,21 @@ def validate_quality_of_results_against_context(
         metadata == _read_json(directory / "metadata.json"),
         "Output metadata artifact mismatch",
     )
+    model = metadata.get("model")
+    methodology = (
+        QUALITY_OF_RESULTS_METHODOLOGIES.get(model) if isinstance(model, str) else None
+    )
+    if methodology is None:
+        raise PerformanceSnapshotValidationError("Quality of Results model mismatch")
+    _require(
+        not require_current or methodology == CURRENT_QUALITY_OF_RESULTS,
+        f"Publication requires {CURRENT_QUALITY_OF_RESULTS.model}, found {model}",
+    )
+    source = _load_source(context, root)
     validate_performance_against_context(source.snapshot, output)
-    for field, expected in _declaration(source, root, source_context_path).items():
+    for field, expected in _declaration(
+        source, root, methodology, source_context_path
+    ).items():
         _require(
             metadata.get(field) == expected, f"Quality of Results {field} mismatch"
         )
@@ -505,8 +522,8 @@ def validate_quality_of_results_against_context(
     config = source.identity["posterior_inference_configuration"]
     _require(
         diagnostics.get("inference") == _ENGINE
-        and diagnostics.get("model") == QUALITY_OF_RESULTS_MODEL
-        and diagnostics.get("margin_weight") == QUALITY_OF_RESULTS_MARGIN_WEIGHT
+        and diagnostics.get("model") == methodology.model
+        and diagnostics.get("margin_weight") == methodology.margin_weight
         and diagnostics.get("converged") is True,
         "Quality of Results inference identity or convergence mismatch",
     )
@@ -533,10 +550,11 @@ def build_quality_of_results_snapshot(
     source_context_path: Path | None = None,
     generation_timestamp: datetime | None = None,
 ) -> Snapshot:
-    """Generate and validate a new standalone λ=.40 snapshot; never acquire data."""
+    """Generate and validate a snapshot from frozen evidence at the production weight."""
     started = time.perf_counter()
     source = _load_source(source_context, root)
-    metadata = _declaration(source, root, source_context_path)
+    methodology = CURRENT_QUALITY_OF_RESULTS
+    metadata = _declaration(source, root, methodology, source_context_path)
     _, base = _logical_snapshot_id(source.snapshot.snapshot_id)
     output_root = (
         output_root if output_root is not None else root / "data/processed/snapshots"
@@ -546,7 +564,7 @@ def build_quality_of_results_snapshot(
         / str(metadata["season"])
         / base
         / "performance"
-        / QUALITY_OF_RESULTS_VARIANT
+        / QUALITY_OF_RESULTS_DIRECTORY
     )
     if directory.exists():
         raise FileExistsError(f"Refusing to overwrite retained snapshot: {directory}")
@@ -555,12 +573,13 @@ def build_quality_of_results_snapshot(
         source.teams,
         source.games,
         source.likelihood,
+        margin_weight=methodology.margin_weight,
         max_iterations=config["max_iterations"],
         tolerance=config["tolerance"],
         damping=config["damping"],
     )
     _require(
-        result.margin_weight == QUALITY_OF_RESULTS_MARGIN_WEIGHT,
+        result.margin_weight == methodology.margin_weight,
         "Inference weight mismatch",
     )
     _require(
@@ -588,7 +607,7 @@ def build_quality_of_results_snapshot(
     )
     diagnostics = {
         "inference": _ENGINE,
-        "model": QUALITY_OF_RESULTS_MODEL,
+        "model": methodology.model,
         "margin_weight": result.margin_weight,
         "converged": posterior.converged,
         "iterations": posterior.iterations,
@@ -624,7 +643,11 @@ def build_quality_of_results_snapshot(
             json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         validate_quality_of_results_against_context(
-            source.snapshot, staging, root=root, source_context_path=source_context_path
+            source.snapshot,
+            staging,
+            root=root,
+            source_context_path=source_context_path,
+            require_current=True,
         )
         staging.rename(directory)
     return Snapshot(metadata["snapshot_id"], directory, metadata)

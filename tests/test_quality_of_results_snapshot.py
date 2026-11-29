@@ -68,13 +68,14 @@ def test_generation_matches_research_and_keeps_other_variants_unchanged(
     validate_quality_of_results_against_context(
         context.directory, result.directory, root=tmp_path
     )
-    assert result.directory == play.directory / "quality_of_results"
-    assert result.snapshot_id.endswith("-performance-quality-of-results")
-    assert result.metadata["model"] == "quality_of_results_v1"
-    assert result.metadata["margin_weight"] == 0.40
+    assert result.directory == play.directory / "quality_of_results_v2"
+    assert result.snapshot_id.endswith("-performance-quality-of-results-v2")
+    assert result.metadata["model"] == "quality_of_results_v2"
+    assert result.metadata["model_version"] == "2.0"
+    assert result.metadata["margin_weight"] == 0.25
     assert result.metadata["generation_timestamp"] == generation.isoformat()
     expected = research_infer(
-        _teams(), [Game("g", "a", "b", "fbs", "fbs", 21, 20)], _likelihood(), 0.40
+        _teams(), [Game("g", "a", "b", "fbs", "fbs", 21, 20)], _likelihood(), 0.25
     )
     actual = _pmfs(result.directory / "posterior_pmfs.csv")
     blended = _pmfs(result.directory / "blended_context_posterior_pmfs.csv")
@@ -100,20 +101,25 @@ def test_generation_matches_research_and_keeps_other_variants_unchanged(
         build_quality_of_results_snapshot(context, root=tmp_path)
 
 
-def test_production_weight_is_not_a_caller_option_and_rematches_keep_parity() -> None:
+@pytest.mark.parametrize("weight", [None, 0.5])
+def test_default_and_explicit_inference_weights_keep_rematch_parity(
+    weight: float | None,
+) -> None:
     games = [
         Game("a-b", "a", "b", "fbs", "fbs", 21, 20),
         Game("b-a", "b", "a", "fbs", "fbs", 20, 14),
         Game("fcs-a", "fcs", "a", "fcs", "fbs", 7, 35, True),
     ]
-    result = infer_quality_of_results(_teams(), games, _likelihood())
-    reference = research_infer(_teams(), games, _likelihood(), 0.40)
+    options = {} if weight is None else {"margin_weight": weight}
+    result = infer_quality_of_results(_teams(), games, _likelihood(), **options)
+    reference = research_infer(
+        _teams(), games, _likelihood(), 0.25 if weight is None else weight
+    )
+    assert result.margin_weight == reference.margin_weight
     assert result.blended_context_posterior.raw_game_factor_count == 3
     assert result.blended_context_posterior.unique_pair_factor_count == 2
     for team_id in reference.pmfs:
         np.testing.assert_array_equal(result.pmfs[team_id], reference.pmfs[team_id])
-    with pytest.raises(TypeError, match="margin_weight"):
-        infer_quality_of_results(_teams(), games, _likelihood(), margin_weight=0.5)
 
 
 @pytest.mark.parametrize(
@@ -121,7 +127,7 @@ def test_production_weight_is_not_a_caller_option_and_rematches_keep_parity() ->
     [
         ("margin_weight", 0.5),
         ("model", "quality_of_record_v1"),
-        ("model_version", "2.0"),
+        ("model_version", "1.0"),
         ("performance_variant", "quality_of_play"),
         ("evidence_mode", "margin"),
         ("source_context_metadata_sha256", "bad"),
@@ -199,7 +205,7 @@ def test_builder_rejects_invalid_frozen_inputs(tmp_path: Path, corruption: str) 
         path.write_text("\n".join(lines) + "\n")
     with pytest.raises(ValueError):
         build_quality_of_results_snapshot(context, root=tmp_path)
-    assert not list(tmp_path.glob("**/quality_of_results/metadata.json"))
+    assert not list(tmp_path.glob("**/quality_of_results_v2/metadata.json"))
 
 
 @pytest.mark.parametrize(
@@ -261,7 +267,7 @@ def test_nonconvergence_does_not_leave_an_output(tmp_path: Path, monkeypatch) ->
     )
     with pytest.raises(RuntimeError, match="did not converge"):
         build_quality_of_results_snapshot(context, root=tmp_path)
-    assert not list(tmp_path.glob("**/quality_of_results/metadata.json"))
+    assert not list(tmp_path.glob("**/quality_of_results_v2/metadata.json"))
 
 
 @pytest.mark.parametrize("legacy", [True, False])

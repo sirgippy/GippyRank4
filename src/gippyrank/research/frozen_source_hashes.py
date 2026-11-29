@@ -2,10 +2,15 @@
 
 from collections.abc import Mapping
 
-# Issue #290 changes only game pairs outside the frozen research cutoffs and
-# the readers that verify the retained artifacts. Match both digests so that
-# arbitrary source drift still fails and new executions hash their actual code.
+# Match both digests for changes that leave the frozen research inputs and
+# inference intact. New executions still hash their actual code.
 _COMPATIBLE_SOURCE_HASHES: dict[str, tuple[str, str]] = {
+    # Issue #293 extends only the public methodology metadata projection.
+    "src/gippyrank/methodology.py": (
+        "290ecea0bcae13b3da1f6323256a1fc8fd7eaf4c7acef0ca4f9398755ca2ab6e",
+        "39b280fd27f260a99f9ee5951cbd0ec4bbe70a29745a980f7832432b48375d64",
+    ),
+    # Issue #290 changes game pairs outside the frozen research cutoffs.
     "src/gippyrank/data/game_evidence.py": (
         "ca6bde8a2759e833cf7f5af898ba5f00a758254fbb39219c3ab056c1e0a945a3",
         "abb8cae4121d90bc80b53043b2662403090bcf9f5eee2d43c9a334ca893ff292",

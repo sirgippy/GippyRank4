@@ -10,7 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--allow-blocked", action="store_true")
+    parser.add_argument(
+        "--allow-blocked",
+        action="store_true",
+        help="Register validated additions when no version migration is pending.",
+    )
     args = parser.parse_args()
     report = backfill_quality_of_results(root=ROOT, allow_blocked=args.allow_blocked)
     build_site_data(

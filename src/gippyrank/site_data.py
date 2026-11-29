@@ -39,6 +39,7 @@ from gippyrank.methodology import (
     WEEKLY_GAME_SCHEMA_VERSION,
     production_methodology_metadata,
 )
+from gippyrank.quality_of_results import QUALITY_OF_RESULTS_VARIANT
 from gippyrank.quality_of_results_snapshot import (
     validate_quality_of_results_against_context,
 )
@@ -257,7 +258,12 @@ def load_publish_config(
     chronology used for comparison resolution; slot IDs are intentionally not
     parsed or sorted because they are presentation/configuration identifiers.
     """
-    config = _read_json(path)
+    return _parse_publish_config(_read_json(path), root)
+
+
+def _parse_publish_config(
+    config: dict[str, Any], root: Path
+) -> tuple[list[PublishedSnapshot], str | None]:
     if config.get("schema_version") != SITE_SCHEMA_VERSION:
         raise SiteDataValidationError("Unsupported publish configuration schema")
     slots = publication_slot_metadata(config)
@@ -1638,12 +1644,13 @@ def _validate_metadata(metadata: dict[str, Any], source: Path) -> None:
             raise SiteDataValidationError(
                 f"{metadata['snapshot_id']}: metadata missing {sorted(missing_performance)}"
             )
-        _require_supported_methodology_version(
-            metadata["model_version"],
-            SUPPORTED_ARTIFACT_MODEL_VERSIONS["performance"],
-            snapshot_id=str(metadata["snapshot_id"]),
-            field="Performance model",
-        )
+        if variant != QUALITY_OF_RESULTS_VARIANT:
+            _require_supported_methodology_version(
+                metadata["model_version"],
+                SUPPORTED_ARTIFACT_MODEL_VERSIONS["performance"],
+                snapshot_id=str(metadata["snapshot_id"]),
+                field="Performance model",
+            )
         if metadata["method"] != "prior_stripping":
             raise SiteDataValidationError(
                 f"{metadata['snapshot_id']}: unsupported Performance method"
@@ -1878,10 +1885,10 @@ def _validate_performance_source(
             raise SiteDataValidationError(
                 f"{metadata['snapshot_id']}: Quality of Record needs pinned V1"
             )
-    if performance_variant(metadata) == "quality_of_results":
+    if performance_variant(metadata) == QUALITY_OF_RESULTS_VARIANT:
         try:
             validate_quality_of_results_against_context(
-                source, performance_source, root=root
+                source, performance_source, root=root, require_current=True
             )
         except (ValueError, OSError, KeyError, TypeError) as error:
             raise SiteDataValidationError(
@@ -1988,12 +1995,13 @@ def _validate_artifact_methodology_versions(
             )
 
         if ranking_family == "performance":
-            _require_supported_methodology_version(
-                metadata.get("model_version"),
-                supported_models["performance"],
-                snapshot_id=snapshot_id,
-                field="Performance model",
-            )
+            if performance_variant(metadata) != QUALITY_OF_RESULTS_VARIANT:
+                _require_supported_methodology_version(
+                    metadata.get("model_version"),
+                    supported_models["performance"],
+                    snapshot_id=snapshot_id,
+                    field="Performance model",
+                )
             _require_supported_methodology_version(
                 metadata.get("prior_model_version"),
                 supported_models["context_prior"],

@@ -6,8 +6,8 @@ export function variantFor(entry) {
 export function requestedVariant(params) {
   const variant = params.get("variant");
   if (variant) return ["quality_of_record", "quality_of_results"].includes(variant) ? variant : "quality_of_play";
-  const snapshot = params.get("snapshot");
-  if (snapshot?.endsWith("-performance-quality-of-results")) return "quality_of_results";
+  const snapshot = params.get("snapshot") ?? params.get("slot");
+  if (/-performance-quality-of-results(?:-v2)?$/.test(snapshot ?? "")) return "quality_of_results";
   return snapshot?.endsWith("-performance-quality-of-record") ? "quality_of_record" : "quality_of_play";
 }
 

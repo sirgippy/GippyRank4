@@ -20,10 +20,27 @@ def _published_entry(manifest: dict[str, object], family: str) -> dict[str, obje
     )
 
 
-@pytest.mark.parametrize("family", ["predictive", "performance"])
-def test_functional_ballot_export_matches_published_ranking(family: str) -> None:
+@pytest.mark.parametrize(
+    ("family", "variant"),
+    [
+        ("predictive", None),
+        ("performance", "quality_of_play"),
+        ("performance", "quality_of_results"),
+    ],
+)
+def test_functional_ballot_export_matches_published_ranking(
+    family: str, variant: str | None
+) -> None:
     manifest = json.loads((ROOT / "site/data/manifest.json").read_text(encoding="utf-8"))
-    entry = _published_entry(manifest, family)
+    if variant == "quality_of_results":
+        entry = next(
+            item
+            for item in manifest["snapshots"]
+            if item["publication_slot"] == "2026-09-27"
+            and item.get("performance_variant") == variant
+        )
+    else:
+        entry = _published_entry(manifest, family)
     snapshot = json.loads((ROOT / "site" / entry["data_path"]).read_text(encoding="utf-8"))
     handles = manifest["redditcfb"]["team_handles"]
     ballot = build_ballot(
@@ -34,6 +51,8 @@ def test_functional_ballot_export_matches_published_ranking(family: str) -> None
         site_url=manifest["site_url"],
         rankings=snapshot["rankings"],
         handles=handles,
+        performance_variant=variant or "quality_of_play",
+        margin_weight=entry.get("margin_weight"),
     )
 
     rated = sorted(
@@ -49,12 +68,19 @@ def test_functional_ballot_export_matches_published_ranking(family: str) -> None
         handles[row["team_id"]] for row in rated
     ]
     assert "GippyRank4" in ballot["overall_rationale"]
-    assert "2026 Week 2" in ballot["overall_rationale"]
+    assert f"2026 {entry['display_label']}" in ballot["overall_rationale"]
     assert manifest["site_url"] in ballot["overall_rationale"]
     assert all("Central 80% interval" in entry["rationale"] for entry in entries)
     if family == "predictive":
         assert "2026 Week 2 Predictive Context" in ballot["overall_rationale"]
         assert all("GippyRank expected rank:" in entry["rationale"] for entry in entries)
+    elif variant == "quality_of_results":
+        assert "2026 Week 5 Quality of Results" in ballot["overall_rationale"]
+        assert (
+            "Quality of Results emphasizes wins and losses while retaining opponent-adjusted "
+            "scoring-margin evidence. The conditional scoring-margin likelihood uses an "
+            "exponent of 0.25."
+        ) in ballot["overall_rationale"]
     else:
         assert "2026 Week 2 Quality of Play" in ballot["overall_rationale"]
         assert all(

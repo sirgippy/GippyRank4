@@ -15,7 +15,6 @@ import numpy as np
 
 from gippyrank.performance_snapshot import _as_snapshot, _pmfs, _summary
 from gippyrank.posterior.snapshots import sha256
-from gippyrank.quality_of_results import QUALITY_OF_RESULTS_MARGIN_WEIGHT
 from gippyrank.quality_of_results_snapshot import (
     validate_quality_of_results_against_context,
 )
@@ -30,11 +29,8 @@ def check(snapshot_path: Path, reference_path: Path, root: Path) -> dict:
         raise ValueError("Research checkpoint hash mismatch")
     with gzip.open(reference_path, "rt", encoding="utf-8") as handle:
         reference = json.load(handle)
-    if (
-        reference["kind"] != "baseline"
-        or reference["margin_weight"] != QUALITY_OF_RESULTS_MARGIN_WEIGHT
-    ):
-        raise ValueError("Expected a frozen λ=.40 baseline")
+    if reference["kind"] != "baseline":
+        raise ValueError("Expected a frozen research baseline")
     frozen = reference["identity"]["source_snapshot"]
     for name, digest in frozen["artifact_sha256"].items():
         if sha256(root / name) != digest:
@@ -43,6 +39,8 @@ def check(snapshot_path: Path, reference_path: Path, root: Path) -> dict:
     validate_quality_of_results_against_context(source, snapshot_path, root=root)
     snapshot = _as_snapshot(snapshot_path)
     metadata = snapshot.metadata
+    if metadata["margin_weight"] != reference["margin_weight"]:
+        raise ValueError("Research/production margin weight mismatch")
     for field in (
         "included_game_rows_sha256",
         "included_game_count",

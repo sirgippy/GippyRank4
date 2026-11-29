@@ -86,6 +86,10 @@ SUPPORTED_ARTIFACT_SCHEMA_VERSIONS: Final[dict[str, frozenset[str]]] = {
 
 def production_methodology_metadata() -> dict[str, object]:
     """Return the stable metadata projection consumed by the static site."""
+    from gippyrank.quality_of_results import (
+        CURRENT_QUALITY_OF_RESULTS,
+        QUALITY_OF_RESULTS_VARIANT,
+    )
 
     return {
         "schema_version": METHODOLOGY_SCHEMA_VERSION,
@@ -94,5 +98,10 @@ def production_methodology_metadata() -> dict[str, object]:
         "feature_status": {"season_simulation": "shipped"},
         "model_corrections": {
             "context_prior": "issue_172_repaired_db_transfer_coverage"
+        },
+        QUALITY_OF_RESULTS_VARIANT: {
+            "model": CURRENT_QUALITY_OF_RESULTS.model,
+            "model_version": CURRENT_QUALITY_OF_RESULTS.version,
+            "margin_weight": CURRENT_QUALITY_OF_RESULTS.margin_weight,
         },
     }

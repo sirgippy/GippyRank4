@@ -52,6 +52,13 @@ estimates to interpret opponent quality. Performance is not standings,
 strength of record, or postseason deservingness.
 ```
 
+Quality of Results ballots explain that the model emphasizes wins and losses
+while retaining opponent-adjusted scoring-margin evidence. The rationale
+reports the selected snapshot's exponent on the conditional scoring-margin
+likelihood. Current exports use V2 with an exponent of 0.25. A new export for a
+past week uses that week's reconstructed ranking. A previously submitted ballot
+records the rankings used at the time of submission.
+
 Predictive team entries use:
 
 ```text

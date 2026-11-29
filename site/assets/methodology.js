@@ -14,6 +14,12 @@ const loadMethodologyMetadata = async () => {
       throw new Error(`Metadata request failed: ${response.status}`);
     }
     const metadata = await response.json();
+    const resultsMarginWeight = metadata.quality_of_results?.margin_weight;
+    if (Number.isFinite(resultsMarginWeight)) {
+      document.querySelectorAll("[data-results-margin-weight]").forEach((element) => {
+        element.textContent = resultsMarginWeight.toFixed(2);
+      });
+    }
 
     document.querySelectorAll("[data-version-key]").forEach((element) => {
       const value = metadata.model_versions?.[element.dataset.versionKey];

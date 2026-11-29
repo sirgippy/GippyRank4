@@ -1,4 +1,4 @@
-import { performanceLabel, variantFor } from "./ranking-variants.js";
+import { performanceLabel, requestedVariant, variantFor } from "./ranking-variants.js";
 
 const families = new Set(["predictive", "performance"]);
 const priors = new Set(["context", "history"]);
@@ -59,12 +59,13 @@ export function resolvePublication(manifest, params) {
   const seasonExplicit = params.has("season");
   const priorExplicit = params.has("prior");
   const variantExplicit = params.has("variant");
+  const inferredVariant = requestedVariant(params);
 
   let family = exact && !familyExplicit
     ? exact.ranking_family
     : familyExplicit
       ? familyValue
-      : variantExplicit
+      : variantExplicit || inferredVariant !== "quality_of_play"
         ? "performance"
         : "predictive";
   let season = exact && !seasonExplicit
@@ -79,7 +80,7 @@ export function resolvePublication(manifest, params) {
     : params.get("prior") ?? "context";
   let variant = exact && !variantExplicit && exact.ranking_family === "performance"
     ? variantFor(exact)
-    : params.get("variant") ?? (raw?.endsWith("-performance-quality-of-results") ? "quality_of_results" : raw?.endsWith("-performance-quality-of-record") ? "quality_of_record" : "quality_of_play");
+    : params.get("variant") ?? inferredVariant;
   const selection = { family, season, prior, variant, requested: raw, explicit: hasSnapshot || hasSlot };
 
   if (hasSnapshot && hasSlot && params.get("snapshot") !== params.get("slot")) {
