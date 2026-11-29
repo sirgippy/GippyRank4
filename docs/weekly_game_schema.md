@@ -77,13 +77,30 @@ exclusions.
 
 Distinct game IDs are not merged just because the teams match. Two plausible
 completed records for the same teams and season type in the same CFBD week stop
-the build for review. Records within 30 days also stop for review unless both
-are non-neutral games with the home and away teams reversed, which establishes
-a home-and-away rematch. This catches replacement fixtures spanning a week
-without imposing one game per opponent. Rematches in a different CFBD week and
-more than 30 days apart remain separate factors. A close neutral-site or
-same-host rematch may need source review because the retained fields do not
-establish that the records are distinct.
+the build for review. In different weeks, two records enter as separate results
+when they are more than 30 days apart, are non-neutral games with reversed home
+and away teams, or match a pair of independently verified contests. Otherwise
+the build stops for review, including when `conferenceGame` differs between the
+two records.
+
+The Pac-12 confirmed four additional regular-season games on November 28, 2026.
+The school schedules and game notes identify each earlier meeting and the added
+fixture. [Pac-12 Flex Week announcement](https://pac-12.com/news/2026/11/22/matchups-for-pac-12-flex-week-and-football-championship-game-are-set.aspx)
+
+| Matchup | First game (local date) | Flex Week game | Independent verification |
+| --- | --- | --- | --- |
+| Boise State at Colorado State | `401860911` (Nov. 7) | `401860926` (same host) | [Colorado State season results](https://csurams.com/sports/football/stats/2026) |
+| Washington State and San Diego State | `401860909` (Oct. 31) | `401860929` (home and away reversed) | [Washington State schedule](https://wsucougars.com/sports/football/schedule/season/2026) |
+| Utah State and Texas State | `401860906` (Oct. 24) | `401860928` (home and away reversed) | [Utah State game notes](https://utahstateaggies.com/news/2026/11/23/utah-state-football-concludes-regular-season-at-home-against-texas-state.aspx) |
+| Oregon State at Fresno State | `401860924` (Oct. 31) | `401860927` (same host) | [Fresno State game notes](https://gobulldogs.com/news/2026/11/23/football-senior-night-set-for-saturday-dogs-host-oregon-state-for-second-time) |
+
+The verified-pair rule is scoped to the 2026 regular season, the two CFBD game
+IDs, the unordered team IDs, and the UTC kickoff dates for both contests. Each
+row must still pass the normal cutoff, completion, status, and score checks.
+If CFBD changes an ID or kickoff date, the pair falls back to the ordinary
+reconciliation rules. Additional close rematches that fail those rules require
+independent verification before they can be recognized.
+
 Current-season results are eligible only when the combined CFBD source was
 retrieved by the publication cutoff, so a later response cannot supply an
 earlier snapshot's score.
