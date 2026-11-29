@@ -1,0 +1,761 @@
+{
+  "context": {
+    "converged": true,
+    "inference": "deterministic_damped_loopy_sum_product",
+    "iterations": 128,
+    "max_message_delta": 9.618933982658007e-10,
+    "maximum_team_degree": 13,
+    "objective_surrogate": -861.328772643562,
+    "raw_game_likelihood_count": 1550,
+    "runtime_seconds": 21.786527109000005,
+    "team_variable_count": 266,
+    "top25": "1. Georgia\n2. Ohio State\n3. Notre Dame\n4. Texas\n5. Miami\n6. Utah\n7. Alabama\n8. LSU\n9. Oregon\n10. Indiana\n11. Tennessee\n12. Wake Forest\n13. Ole Miss\n14. Texas Tech\n15. Iowa\n16. BYU\n17. Arizona\n18. USC\n19. Louisville\n20. Northwestern\n21. Oklahoma\n22. Nebraska\n23. Florida\n24. Houston\n25. UCLA",
+    "unique_pairwise_factor_count": 1546,
+    "warnings": []
+  },
+  "context_movement_baseline": "Week 13",
+  "context_movers": [
+    {
+      "rank_change": 14,
+      "team": "Georgia Southern"
+    },
+    {
+      "rank_change": 11,
+      "team": "James Madison"
+    },
+    {
+      "rank_change": 11,
+      "team": "Oregon State"
+    },
+    {
+      "rank_change": 10,
+      "team": "California"
+    },
+    {
+      "rank_change": -10,
+      "team": "Pittsburgh"
+    },
+    {
+      "rank_change": 9,
+      "team": "Colorado"
+    },
+    {
+      "rank_change": -9,
+      "team": "Michigan"
+    },
+    {
+      "rank_change": 8,
+      "team": "Florida Atlantic"
+    },
+    {
+      "rank_change": -8,
+      "team": "Georgia Tech"
+    },
+    {
+      "rank_change": 8,
+      "team": "Temple"
+    }
+  ],
+  "display_label": "Week 14",
+  "effective_cutoff": "2026-11-29T12:52:07.960360+00:00",
+  "eligible_game_count": 1550,
+  "excluded_lower_division_games": 69,
+  "fcs_fallback_count": 128,
+  "fcs_population_size": 128,
+  "game_evidence_exclusions": [],
+  "h_c_disagreements": [
+    {
+      "context_rank": 95,
+      "difference": 11,
+      "history_rank": 84,
+      "team": "Navy"
+    },
+    {
+      "context_rank": 49,
+      "difference": 7,
+      "history_rank": 42,
+      "team": "New Mexico"
+    },
+    {
+      "context_rank": 68,
+      "difference": 7,
+      "history_rank": 61,
+      "team": "North Dakota State"
+    },
+    {
+      "context_rank": 86,
+      "difference": 7,
+      "history_rank": 93,
+      "team": "Rutgers"
+    },
+    {
+      "context_rank": 97,
+      "difference": 6,
+      "history_rank": 103,
+      "team": "California"
+    },
+    {
+      "context_rank": 56,
+      "difference": 6,
+      "history_rank": 62,
+      "team": "Florida State"
+    },
+    {
+      "context_rank": 74,
+      "difference": 6,
+      "history_rank": 80,
+      "team": "Purdue"
+    },
+    {
+      "context_rank": 85,
+      "difference": 6,
+      "history_rank": 91,
+      "team": "Washington State"
+    },
+    {
+      "context_rank": 83,
+      "difference": 5,
+      "history_rank": 78,
+      "team": "Air Force"
+    },
+    {
+      "context_rank": 77,
+      "difference": 5,
+      "history_rank": 72,
+      "team": "Fresno State"
+    }
+  ],
+  "history": {
+    "converged": true,
+    "inference": "deterministic_damped_loopy_sum_product",
+    "iterations": 130,
+    "max_message_delta": 9.907789727536809e-10,
+    "maximum_team_degree": 13,
+    "objective_surrogate": -868.2069147207361,
+    "raw_game_likelihood_count": 1550,
+    "runtime_seconds": 11.03289741399999,
+    "team_variable_count": 266,
+    "top25": "1. Georgia\n2. Notre Dame\n3. Ohio State\n4. Texas\n5. Alabama\n6. Miami\n7. Utah\n8. Wake Forest\n9. Tennessee\n10. LSU\n11. Indiana\n12. Iowa\n13. Oregon\n14. Texas Tech\n15. Ole Miss\n16. BYU\n17. USC\n18. Arizona\n19. Louisville\n20. Oklahoma\n21. Northwestern\n22. Nebraska\n23. Missouri\n24. Houston\n25. Florida",
+    "unique_pairwise_factor_count": 1546,
+    "warnings": []
+  },
+  "history_movement_baseline": "Week 13",
+  "history_movers": [
+    {
+      "rank_change": 12,
+      "team": "Georgia Southern"
+    },
+    {
+      "rank_change": -11,
+      "team": "Michigan"
+    },
+    {
+      "rank_change": -10,
+      "team": "Pittsburgh"
+    },
+    {
+      "rank_change": 9,
+      "team": "Colorado"
+    },
+    {
+      "rank_change": 9,
+      "team": "Oregon State"
+    },
+    {
+      "rank_change": -8,
+      "team": "Georgia Tech"
+    },
+    {
+      "rank_change": -8,
+      "team": "UCLA"
+    },
+    {
+      "rank_change": -8,
+      "team": "Virginia Tech"
+    },
+    {
+      "rank_change": 7,
+      "team": "Arkansas"
+    },
+    {
+      "rank_change": -7,
+      "team": "Memphis"
+    }
+  ],
+  "new_eligible_game_count": 62,
+  "newly_rated_teams": [],
+  "performance": {
+    "broadest_distributions": [
+      {
+        "interval_80": [
+          37,
+          87
+        ],
+        "interval_80_width": 51,
+        "team": "Purdue",
+        "team_id": "2509"
+      },
+      {
+        "interval_80": [
+          28,
+          75
+        ],
+        "interval_80_width": 48,
+        "team": "Arkansas",
+        "team_id": "8"
+      },
+      {
+        "interval_80": [
+          39,
+          85
+        ],
+        "interval_80_width": 47,
+        "team": "Maryland",
+        "team_id": "120"
+      },
+      {
+        "interval_80": [
+          38,
+          84
+        ],
+        "interval_80_width": 47,
+        "team": "Vanderbilt",
+        "team_id": "238"
+      },
+      {
+        "interval_80": [
+          44,
+          89
+        ],
+        "interval_80_width": 46,
+        "team": "Florida Atlantic",
+        "team_id": "2226"
+      },
+      {
+        "interval_80": [
+          35,
+          80
+        ],
+        "interval_80_width": 46,
+        "team": "Florida State",
+        "team_id": "52"
+      },
+      {
+        "interval_80": [
+          34,
+          79
+        ],
+        "interval_80_width": 46,
+        "team": "Memphis",
+        "team_id": "235"
+      },
+      {
+        "interval_80": [
+          58,
+          103
+        ],
+        "interval_80_width": 46,
+        "team": "Stanford",
+        "team_id": "24"
+      },
+      {
+        "interval_80": [
+          59,
+          103
+        ],
+        "interval_80_width": 45,
+        "team": "Boston College",
+        "team_id": "103"
+      },
+      {
+        "interval_80": [
+          39,
+          83
+        ],
+        "interval_80_width": 45,
+        "team": "Fresno State",
+        "team_id": "278"
+      }
+    ],
+    "inference": "none_prior_stripping_only",
+    "largest_expected_rank_differences": [
+      {
+        "absolute_difference": 11.091854794672017,
+        "context_expected_rank": 36.94927396479862,
+        "difference": 11.091854794672017,
+        "performance_expected_rank": 48.04112875947064,
+        "team": "Michigan"
+      },
+      {
+        "absolute_difference": 10.754624126268268,
+        "context_expected_rank": 123.83195402684906,
+        "difference": -10.754624126268268,
+        "performance_expected_rank": 113.07732990058079,
+        "team": "Massachusetts"
+      },
+      {
+        "absolute_difference": 10.666163411716788,
+        "context_expected_rank": 46.565442203533905,
+        "difference": 10.666163411716788,
+        "performance_expected_rank": 57.23160561525069,
+        "team": "Florida State"
+      },
+      {
+        "absolute_difference": 7.880227746035899,
+        "context_expected_rank": 57.875605237818306,
+        "difference": 7.880227746035899,
+        "performance_expected_rank": 65.7558329838542,
+        "team": "NC State"
+      },
+      {
+        "absolute_difference": 6.771706655611876,
+        "context_expected_rank": 27.366013240803223,
+        "difference": 6.771706655611876,
+        "performance_expected_rank": 34.1377198964151,
+        "team": "Texas A&M"
+      },
+      {
+        "absolute_difference": 6.739555811095855,
+        "context_expected_rank": 75.28166126626303,
+        "difference": 6.739555811095855,
+        "performance_expected_rank": 82.02121707735888,
+        "team": "South Florida"
+      },
+      {
+        "absolute_difference": 6.168490856535016,
+        "context_expected_rank": 86.51333604744642,
+        "difference": -6.168490856535016,
+        "performance_expected_rank": 80.3448451909114,
+        "team": "Georgia State"
+      },
+      {
+        "absolute_difference": 6.027961886411859,
+        "context_expected_rank": 75.93546075860667,
+        "difference": 6.027961886411859,
+        "performance_expected_rank": 81.96342264501853,
+        "team": "Washington State"
+      },
+      {
+        "absolute_difference": 5.99011225914451,
+        "context_expected_rank": 90.53882128654988,
+        "difference": 5.99011225914451,
+        "performance_expected_rank": 96.52893354569439,
+        "team": "California"
+      },
+      {
+        "absolute_difference": 5.986317663997326,
+        "context_expected_rank": 80.2214895257946,
+        "difference": 5.986317663997326,
+        "performance_expected_rank": 86.20780718979192,
+        "team": "Georgia Tech"
+      }
+    ],
+    "method": "prior_stripping",
+    "rated_count": 138,
+    "runtime_seconds": 0.09381147099998088,
+    "source_context_runtime_seconds": 21.786527109000005,
+    "source_context_snapshot_id": "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4",
+    "top25": "1. Georgia\n2. Notre Dame\n3. Wake Forest\n4. Texas\n5. Ohio State\n6. Utah\n7. Alabama\n8. Miami\n9. Tennessee\n10. LSU\n11. Iowa\n12. Indiana\n13. Texas Tech\n14. Ole Miss\n15. Oregon\n16. BYU\n17. Arizona\n18. Louisville\n19. USC\n20. Northwestern\n21. Nebraska\n22. UCLA\n23. Oklahoma State\n24. Houston\n25. Florida",
+    "transformation_runtime_seconds": 0.09381107100000463,
+    "unrated_count": 0
+  },
+  "publication_slot": "2026-11-29T12-52-07.960360Z",
+  "publication_status": "official",
+  "quality_of_record": {
+    "broadest_distributions": [
+      {
+        "interval_80": [
+          40,
+          106
+        ],
+        "interval_80_width": 67,
+        "team": "Purdue",
+        "team_id": "2509"
+      },
+      {
+        "interval_80": [
+          33,
+          97
+        ],
+        "interval_80_width": 65,
+        "team": "Texas A&M",
+        "team_id": "245"
+      },
+      {
+        "interval_80": [
+          27,
+          88
+        ],
+        "interval_80_width": 62,
+        "team": "Buffalo",
+        "team_id": "2084"
+      },
+      {
+        "interval_80": [
+          31,
+          92
+        ],
+        "interval_80_width": 62,
+        "team": "Vanderbilt",
+        "team_id": "238"
+      },
+      {
+        "interval_80": [
+          30,
+          90
+        ],
+        "interval_80_width": 61,
+        "team": "Jacksonville State",
+        "team_id": "55"
+      },
+      {
+        "interval_80": [
+          25,
+          85
+        ],
+        "interval_80_width": 61,
+        "team": "Louisiana",
+        "team_id": "309"
+      },
+      {
+        "interval_80": [
+          42,
+          102
+        ],
+        "interval_80_width": 61,
+        "team": "Ohio",
+        "team_id": "195"
+      },
+      {
+        "interval_80": [
+          63,
+          123
+        ],
+        "interval_80_width": 61,
+        "team": "Rutgers",
+        "team_id": "164"
+      },
+      {
+        "interval_80": [
+          27,
+          86
+        ],
+        "interval_80_width": 60,
+        "team": "Arkansas",
+        "team_id": "8"
+      },
+      {
+        "interval_80": [
+          47,
+          106
+        ],
+        "interval_80_width": 60,
+        "team": "Maryland",
+        "team_id": "120"
+      }
+    ],
+    "converged": true,
+    "inference": "deterministic_damped_loopy_sum_product_binary",
+    "iterations": 81,
+    "max_message_delta": 9.96517306173228e-10,
+    "rated_count": 138,
+    "raw_game_factor_count": 1550,
+    "runtime_seconds": 16.14521843099999,
+    "top25": "1. Utah\n2. Georgia\n3. Texas\n4. Miami\n5. Notre Dame\n6. Wake Forest\n7. Texas Tech\n8. Tennessee\n9. Iowa\n10. Indiana\n11. BYU\n12. UCLA\n13. USC\n14. Alabama\n15. Florida\n16. Oklahoma\n17. Ole Miss\n18. Ohio State\n19. Kentucky\n20. Auburn\n21. Oregon\n22. Houston\n23. Arizona\n24. LSU\n25. Washington",
+    "unique_pair_factor_count": 1546,
+    "unrated_count": 0
+  },
+  "quality_of_results": {
+    "converged": true,
+    "eligible_game_counts": {
+      "103": 12,
+      "107": 12,
+      "108": 11,
+      "110242": 9,
+      "113": 12,
+      "119": 12,
+      "12": 12,
+      "120": 12,
+      "127": 12,
+      "13": 11,
+      "130": 12,
+      "135": 12,
+      "142": 12,
+      "145": 12,
+      "147": 12,
+      "149": 13,
+      "150": 12,
+      "151": 12,
+      "152": 12,
+      "153": 12,
+      "154": 12,
+      "155": 13,
+      "158": 12,
+      "159": 10,
+      "16": 12,
+      "160": 12,
+      "163": 10,
+      "164": 12,
+      "166": 12,
+      "167": 12,
+      "171": 10,
+      "172": 10,
+      "183": 12,
+      "189": 12,
+      "193": 12,
+      "194": 12,
+      "195": 12,
+      "197": 12,
+      "2": 12,
+      "2000": 12,
+      "2005": 12,
+      "2006": 12,
+      "201": 12,
+      "2010": 10,
+      "2011": 10,
+      "2016": 10,
+      "202": 12,
+      "2026": 12,
+      "2029": 9,
+      "2032": 12,
+      "204": 12,
+      "2046": 13,
+      "2050": 12,
+      "2065": 11,
+      "2083": 12,
+      "2084": 12,
+      "2086": 10,
+      "2097": 12,
+      "21": 12,
+      "2110": 11,
+      "2115": 10,
+      "2116": 12,
+      "2117": 12,
+      "2127": 11,
+      "213": 12,
+      "2130": 7,
+      "2132": 12,
+      "2142": 12,
+      "2166": 10,
+      "2168": 10,
+      "2169": 10,
+      "218": 12,
+      "2181": 10,
+      "2184": 10,
+      "219": 10,
+      "2193": 11,
+      "2197": 12,
+      "2198": 12,
+      "2199": 12,
+      "221": 12,
+      "2210": 11,
+      "222": 12,
+      "2226": 12,
+      "2229": 12,
+      "2230": 12,
+      "2241": 12,
+      "2247": 12,
+      "225": 10,
+      "2261": 11,
+      "227": 12,
+      "2277": 11,
+      "228": 12,
+      "2287": 12,
+      "2294": 12,
+      "2296": 9,
+      "23": 13,
+      "2305": 12,
+      "2306": 12,
+      "2309": 12,
+      "231": 11,
+      "2320": 12,
+      "2329": 13,
+      "233": 12,
+      "2335": 12,
+      "2341": 13,
+      "2348": 12,
+      "235": 12,
+      "236": 12,
+      "2368": 11,
+      "2377": 11,
+      "238": 12,
+      "2382": 12,
+      "2385": 11,
+      "239": 12,
+      "2390": 12,
+      "2393": 12,
+      "24": 12,
+      "2400": 10,
+      "2405": 13,
+      "2413": 10,
+      "2415": 11,
+      "242": 12,
+      "2426": 11,
+      "2428": 11,
+      "2429": 12,
+      "2433": 12,
+      "2439": 12,
+      "2440": 12,
+      "2441": 12,
+      "2447": 12,
+      "2448": 12,
+      "2449": 12,
+      "245": 12,
+      "2450": 10,
+      "2453": 12,
+      "2458": 11,
+      "2459": 12,
+      "2460": 11,
+      "2464": 13,
+      "2466": 11,
+      "248": 12,
+      "2483": 12,
+      "249": 12,
+      "25": 12,
+      "2502": 12,
+      "2504": 12,
+      "2506": 10,
+      "2509": 12,
+      "251": 12,
+      "252": 12,
+      "2523": 11,
+      "2529": 11,
+      "253": 12,
+      "2534": 12,
+      "2535": 12,
+      "254": 12,
+      "2545": 12,
+      "2546": 12,
+      "256": 12,
+      "2567": 12,
+      "2569": 10,
+      "257": 12,
+      "2571": 12,
+      "2572": 12,
+      "2579": 12,
+      "258": 12,
+      "2582": 10,
+      "259": 12,
+      "26": 12,
+      "2617": 11,
+      "2619": 12,
+      "2623": 12,
+      "2627": 12,
+      "2628": 12,
+      "2630": 12,
+      "2633": 12,
+      "2634": 12,
+      "2635": 13,
+      "2636": 12,
+      "2638": 12,
+      "264": 12,
+      "2640": 11,
+      "2641": 12,
+      "2643": 12,
+      "2649": 12,
+      "265": 12,
+      "2653": 12,
+      "2655": 12,
+      "2674": 10,
+      "2678": 12,
+      "2681": 11,
+      "2692": 13,
+      "2698": 11,
+      "2710": 12,
+      "2711": 12,
+      "2717": 12,
+      "2729": 12,
+      "2747": 12,
+      "275": 12,
+      "2751": 12,
+      "2754": 11,
+      "2755": 9,
+      "276": 12,
+      "277": 12,
+      "2771": 12,
+      "278": 12,
+      "2803": 12,
+      "2815": 11,
+      "282": 12,
+      "2837": 12,
+      "284": 12,
+      "290": 12,
+      "2900": 10,
+      "2916": 12,
+      "292": 11,
+      "295": 12,
+      "30": 12,
+      "301": 11,
+      "302": 12,
+      "304": 13,
+      "309": 12,
+      "3101": 12,
+      "311": 11,
+      "322": 11,
+      "324": 12,
+      "326": 12,
+      "328": 12,
+      "331": 12,
+      "333": 12,
+      "338": 12,
+      "344": 12,
+      "349": 11,
+      "356": 12,
+      "36": 12,
+      "38": 12,
+      "399": 13,
+      "41": 12,
+      "43": 10,
+      "46": 10,
+      "47": 11,
+      "48": 12,
+      "5": 12,
+      "50": 11,
+      "52": 12,
+      "55": 12,
+      "56": 11,
+      "57": 12,
+      "58": 12,
+      "59": 12,
+      "6": 12,
+      "61": 12,
+      "62": 12,
+      "66": 12,
+      "68": 12,
+      "70": 12,
+      "77": 12,
+      "79": 12,
+      "8": 12,
+      "84": 12,
+      "87": 12,
+      "9": 12,
+      "93": 12,
+      "96": 12,
+      "97": 12,
+      "98": 12,
+      "99": 12
+    },
+    "inference": "deterministic_damped_loopy_sum_product",
+    "iterations": 94,
+    "margin_weight": 0.4,
+    "max_message_delta": 9.180474991321574e-10,
+    "model": "quality_of_results_v1",
+    "movement_baseline": "Week 13",
+    "rated_count": 138,
+    "raw_game_factor_count": 1550,
+    "runtime_seconds": 20.820406832999993,
+    "top25": "1. Georgia\n2. Notre Dame\n3. Texas\n4. Utah\n5. Wake Forest\n6. Miami\n7. Tennessee\n8. Alabama\n9. Iowa\n10. Ohio State\n11. Indiana\n12. Texas Tech\n13. BYU\n14. LSU\n15. Ole Miss\n16. Oregon\n17. USC\n18. UCLA\n19. Arizona\n20. Florida\n21. Oklahoma\n22. Houston\n23. Auburn\n24. Louisville\n25. Kentucky",
+    "unique_pair_factor_count": 1546,
+    "unrated_count": 0,
+    "validation": "passed"
+  },
+  "requested_cutoff": "2026-11-29T12:52:07.960360+00:00",
+  "schedule_overlap_count": 127,
+  "season": 2026,
+  "source_retrieval_times": {
+    "fbs": "2026-11-29T12:52:07.576734+00:00",
+    "fcs": "2026-11-29T12:52:07.960360+00:00"
+  },
+  "source_retrieved_at": "2026-11-29T12:52:07.960360+00:00",
+  "validation": "passed"
+}
