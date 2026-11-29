@@ -21,7 +21,7 @@ from gippyrank.quality_of_results_snapshot import (
     validate_quality_of_results_against_context,
 )
 from gippyrank.ranking_variants import performance_variant
-from gippyrank.site_data import _retained_publications, load_publish_config
+from gippyrank.site_data import _parse_publish_config, _retained_publications
 
 
 class ResultsBackfillError(ValueError):
@@ -33,7 +33,22 @@ def backfill_quality_of_results(
 ) -> dict[str, Any]:
     """Validate retained candidates before switching the canonical inventory."""
     config_path = root / "site/publish_config.json"
-    selected, _ = load_publish_config(config_path, root)
+    original_config = config_path.read_bytes()
+    config = json.loads(original_config.decode("utf-8"))
+    if not isinstance(config, dict):
+        raise ResultsBackfillError(f"{config_path} must contain a JSON object")
+    selected, _ = _parse_publish_config(config, root)
+
+    def require_unchanged_config() -> None:
+        try:
+            current = config_path.read_bytes()
+        except FileNotFoundError:
+            current = None
+        if current != original_config:
+            raise ResultsBackfillError(
+                "Publish configuration changed during reconstruction. Rerun the backfill."
+            )
+
     metadata = {item.source: _as_snapshot(item.source).metadata for item in selected}
     retained, retired = _retained_publications(selected, metadata)
     slots = sorted(
@@ -47,7 +62,6 @@ def backfill_quality_of_results(
         metadata[item.source].get("model") == QUALITY_OF_RESULTS_V1.model
         for item in retained
     )
-    config = json.loads(config_path.read_text(encoding="utf-8"))
     report_path = root / "data/processed/quality_of_results_backfill/manifest.json"
     previous = json.loads(report_path.read_text()) if report_path.exists() else {}
     previous_entries = {
@@ -192,6 +206,7 @@ def backfill_quality_of_results(
             "blockers": blockers,
             "publications": publications,
         }
+        require_unchanged_config()
         # An additive backfill can register validated slots independently. A
         # methodology migration must switch all retained publications together.
         if not blockers or (allow_blocked and not migrating):
@@ -228,6 +243,7 @@ def backfill_quality_of_results(
                         json.dumps(config, indent=2, sort_keys=True) + "\n",
                         encoding="utf-8",
                     )
+                    require_unchanged_config()
                     candidate.replace(config_path)
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(

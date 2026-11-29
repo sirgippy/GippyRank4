@@ -211,12 +211,14 @@ def build_ballot(
     rankings: Iterable[Mapping[str, object]],
     handles: Mapping[str, str],
     performance_variant: str = "quality_of_play",
+    margin_weight: float | None = None,
 ) -> dict[str, object]:
     """Build the r/CFB importer payload from already-published ranking rows.
 
     The static page has a deliberately equivalent client-side implementation;
     this pure function provides a regression-testable contract for the
     generated JSON without requiring a browser runtime in CI.
+    Pass the selected Quality of Results snapshot's margin weight when available.
     """
     if ranking_family not in {"predictive", "performance"}:
         raise BallotExportError(f"Unsupported ballot ranking family: {ranking_family}")
@@ -258,10 +260,17 @@ def build_ballot(
     semantics = (
         "Predictive estimates current underlying team quality using preseason information plus games."
         if ranking_family == "predictive"
-        else "Quality of Results evaluates what teams accomplished against their opponents, giving winning special significance while also considering scoring margins."
+        else "Quality of Results emphasizes wins and losses while retaining opponent-adjusted scoring-margin evidence."
         if performance_variant == "quality_of_results"
         else f"{family_label} evaluates {'wins and losses' if performance_variant == 'quality_of_record' else 'scoring margins'} throughout the eligible Context-anchored game network, with the focal prior stripped. Quality of Record is not ESPN's Strength of Record methodology."
     )
+    if (
+        ranking_family == "performance"
+        and performance_variant == "quality_of_results"
+        and margin_weight is not None
+        and math.isfinite(margin_weight)
+    ):
+        semantics += f" The conditional scoring-margin likelihood uses an exponent of {margin_weight:.2f}."
     description = (
         "a probabilistic college-football ranking model that expresses uncertainty in season accomplishments"
         if ranking_family == "performance" and performance_variant == "quality_of_results"

@@ -287,6 +287,22 @@ for (const surface of surfaces) {
   });
 }
 
+test("retired Quality of Results v2 links offer a Quality of Results publication", async ({ page }) => {
+  const wanted = manifest.snapshots.find((entry) => entry.performance_variant === "quality_of_results");
+  expect(wanted).toBeTruthy();
+  const withoutWanted = { ...manifest, snapshots: manifest.snapshots.filter((entry) => entry.snapshot_id !== wanted.snapshot_id) };
+  await page.route("**/data/manifest.json", (route) => route.fulfill({ json: withoutWanted }));
+
+  for (const selectors of [{ family: "performance" }, {}]) {
+    await page.goto(urlFor("rankings", { ...selectors, snapshot: wanted.snapshot_id }));
+    const status = statusFor(page, "rankings");
+    await expect(status).toContainText("is unavailable");
+    const link = status.getByRole("link", { name: /Quality of Results/ });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", /variant=quality_of_results/);
+  }
+});
+
 test("published Quality of Results remains selected through ballot, team and schedule", async ({ page }, testInfo) => {
   const resultsEntry = manifest.snapshots.find((entry) => entry.performance_variant === "quality_of_results" && entry.publication_slot === "2026-09-27");
   expect(resultsEntry).toBeTruthy();
@@ -297,8 +313,7 @@ test("published Quality of Results remains selected through ballot, team and sch
   const ballotPath = testInfo.outputPath("ballot.json");
   await download.saveAs(ballotPath);
   const ballot = JSON.parse(await require("node:fs/promises").readFile(ballotPath, "utf8"));
-  expect(ballot.overall_rationale).toContain("emphasizes wins and losses");
-  expect(ballot.overall_rationale).toContain("likelihood uses an exponent of 0.25");
+  expect(ballot.overall_rationale).toContain("Quality of Results emphasizes wins and losses while retaining opponent-adjusted scoring-margin evidence. The conditional scoring-margin likelihood uses an exponent of 0.25.");
   const ranking = require(`../../site/${resultsEntry.data_path}`).rankings.filter((row) => row.rated).slice(0, 25);
   expect(ballot.entries.map((entry) => entry.team_handle)).toEqual(ranking.map((row) => manifest.redditcfb.team_handles[row.team_id]));
   await page.locator('#rankings-body a[href*="team.html"]').first().click();

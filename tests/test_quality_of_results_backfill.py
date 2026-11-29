@@ -11,7 +11,7 @@ import pytest
 from test_performance_variants import _publish
 from test_quality_of_record import _context_snapshot
 
-from gippyrank import quality_of_results_snapshot
+from gippyrank import quality_of_results_backfill, quality_of_results_snapshot
 from gippyrank.performance_snapshot import PerformanceSnapshotValidationError, _pmfs
 from gippyrank.posterior.snapshots import Snapshot, sha256
 from gippyrank.quality_of_results import QUALITY_OF_RESULTS_V1
@@ -134,6 +134,52 @@ def test_missing_context_evidence_blocks_registration(tmp_path: Path) -> None:
         ).read_text()
     )
     assert manifest["blocked_publication_count"] == 1
+
+
+@pytest.mark.parametrize("edit_during", ["inference", "copy"])
+def test_backfill_preserves_concurrent_publication_config_edit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, edit_during: str
+) -> None:
+    context = _context_snapshot(tmp_path)
+    legacy = _build_v1(context, tmp_path, monkeypatch)
+    _publish(tmp_path, [context, legacy])
+    config_path = tmp_path / "site/publish_config.json"
+    edited = json.loads(config_path.read_bytes())
+    edited["publication_slots"][0]["pinned"] = True
+
+    def build_and_edit(*args, **kwargs):
+        result = build_quality_of_results_snapshot(*args, **kwargs)
+        config_path.write_text(json.dumps(edited), encoding="utf-8")
+        return result
+
+    copytree = shutil.copytree
+
+    def copy_and_edit(*args, **kwargs):
+        result = copytree(*args, **kwargs)
+        config_path.write_text(json.dumps(edited), encoding="utf-8")
+        return result
+
+    with monkeypatch.context() as concurrent:
+        if edit_during == "inference":
+            concurrent.setattr(
+                quality_of_results_backfill,
+                "build_quality_of_results_snapshot",
+                build_and_edit,
+            )
+        else:
+            concurrent.setattr(shutil, "copytree", copy_and_edit)
+        with pytest.raises(ResultsBackfillError, match="configuration changed"):
+            backfill_quality_of_results(root=tmp_path)
+    assert json.loads(config_path.read_bytes()) == edited
+    assert not (
+        tmp_path / "data/processed/quality_of_results_backfill/manifest.json"
+    ).exists()
+
+    retry = backfill_quality_of_results(root=tmp_path)
+    assert retry["run_generated_count"] == (1 if edit_during == "inference" else 0)
+    updated = json.loads(config_path.read_bytes())
+    assert updated["publication_slots"] == edited["publication_slots"]
+    assert updated["snapshots"][-1]["source"].endswith("/quality_of_results_v2")
 
 
 def test_published_results_match_frozen_issue_242_references() -> None:

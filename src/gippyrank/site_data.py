@@ -39,10 +39,7 @@ from gippyrank.methodology import (
     WEEKLY_GAME_SCHEMA_VERSION,
     production_methodology_metadata,
 )
-from gippyrank.quality_of_results import (
-    CURRENT_QUALITY_OF_RESULTS,
-    QUALITY_OF_RESULTS_VARIANT,
-)
+from gippyrank.quality_of_results import QUALITY_OF_RESULTS_VARIANT
 from gippyrank.quality_of_results_snapshot import (
     validate_quality_of_results_against_context,
 )
@@ -261,7 +258,12 @@ def load_publish_config(
     chronology used for comparison resolution; slot IDs are intentionally not
     parsed or sorted because they are presentation/configuration identifiers.
     """
-    config = _read_json(path)
+    return _parse_publish_config(_read_json(path), root)
+
+
+def _parse_publish_config(
+    config: dict[str, Any], root: Path
+) -> tuple[list[PublishedSnapshot], str | None]:
     if config.get("schema_version") != SITE_SCHEMA_VERSION:
         raise SiteDataValidationError("Unsupported publish configuration schema")
     slots = publication_slot_metadata(config)
@@ -1940,11 +1942,6 @@ def _validate_artifact_methodology_versions(
 ) -> dict[str, object]:
     """Validate supported artifact IDs without pinning history to today's IDs."""
     methodology = production_methodology_metadata()
-    methodology[QUALITY_OF_RESULTS_VARIANT] = {
-        "model": CURRENT_QUALITY_OF_RESULTS.model,
-        "model_version": CURRENT_QUALITY_OF_RESULTS.version,
-        "margin_weight": CURRENT_QUALITY_OF_RESULTS.margin_weight,
-    }
     supported_models = SUPPORTED_ARTIFACT_MODEL_VERSIONS
     supported_schemas = SUPPORTED_ARTIFACT_SCHEMA_VERSIONS
     for prepared in prepared_snapshots:

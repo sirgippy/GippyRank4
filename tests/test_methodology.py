@@ -44,13 +44,11 @@ def test_published_methodology_metadata_matches_the_central_contract() -> None:
         (ROOT / "site/data/methodology.json").read_text(encoding="utf-8")
     )
 
-    assert published == {
-        **production_methodology_metadata(),
-        "quality_of_results": {
-            "model": "quality_of_results_v2",
-            "model_version": "2.0",
-            "margin_weight": 0.25,
-        },
+    assert published == production_methodology_metadata()
+    assert published["quality_of_results"] == {
+        "model": "quality_of_results_v2",
+        "model_version": "2.0",
+        "margin_weight": 0.25,
     }
     assert published["model_versions"] == PRODUCTION_MODEL_VERSIONS
     assert published["schema_versions"] == PRODUCTION_SCHEMA_VERSIONS
