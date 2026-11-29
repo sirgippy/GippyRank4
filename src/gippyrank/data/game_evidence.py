@@ -5,13 +5,27 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 STATUS_FIELDS = ("status", "gameStatus")
 _TRUE_VALUES = {"true", "1", "yes"}
 _FALSE_VALUES = {"false", "0", "no", ""}
 _REPLACEMENT_WINDOW = timedelta(days=7)
 _AMBIGUOUS_COMPLETED_WINDOW = timedelta(days=30)
+
+# Pac-12 Flex Week, verified against conference and school schedules. See
+# docs/weekly_game_schema.md for sources. Each pair is chronological, with
+# canonical team IDs and CFBD kickoff dates in UTC.
+_VERIFIED_2026_REGULAR_REMATCHES = {
+    ("401860911", "401860926"): (("36", "68"), date(2026, 11, 7), date(2026, 11, 28)),
+    ("401860909", "401860929"): (("21", "265"), date(2026, 10, 31), date(2026, 11, 28)),
+    ("401860906", "401860928"): (
+        ("326", "328"),
+        date(2026, 10, 24),
+        date(2026, 11, 29),
+    ),
+    ("401860924", "401860927"): (("204", "278"), date(2026, 11, 1), date(2026, 11, 29)),
+}
 
 
 def completed_flag(row: Mapping[str, object]) -> bool:
@@ -113,9 +127,10 @@ def reconcile_game_evidence_rows(
     publication cutoff and completed records whose scheduled kickoff is later
     than that cutoff. Distinct IDs are never merged merely because they share
     teams: suspicious scores are excluded, while plausible completed records
-    for the same matchup in the same CFBD week or within 30 days fail as an
-    unresolved event unless the non-neutral home and away teams are reversed.
-    A longer gap in a different week remains eligible as a possible rematch.
+    for the same matchup in the same CFBD week fail as unresolved. In different
+    weeks, a rematch is accepted if the games are more than 30 days apart, the
+    non-neutral home and away teams are reversed, or the pair is independently
+    verified as two separate contests.
     """
     unique_rows: list[dict[str, str]] = []
     by_id: dict[str, dict[str, str]] = {}
@@ -213,7 +228,7 @@ def reconcile_game_evidence_rows(
         key = _matchup_key(row)
         assert key is not None
         matchups[key].append(row)
-    for matchup_rows in matchups.values():
+    for (season, season_type, team_ids), matchup_rows in matchups.items():
         matchup_rows.sort(key=lambda row: _start_time(row))
         for index, first in enumerate(matchup_rows):
             first_time = _start_time(first)
@@ -224,12 +239,20 @@ def reconcile_game_evidence_rows(
                 same_cfbd_week = bool(first.get("week")) and (
                     first.get("week") == second.get("week")
                 )
-                clear_home_and_away_rematch = _clear_home_and_away_rematch(
-                    first, second
-                )
                 if not same_cfbd_week and (
                     second_time - first_time > _AMBIGUOUS_COMPLETED_WINDOW
-                    or clear_home_and_away_rematch
+                    or _clear_home_and_away_rematch(first, second)
+                    or (
+                        (season, season_type) == ("2026", "regular")
+                        and _VERIFIED_2026_REGULAR_REMATCHES.get(
+                            (first["id"], second["id"])
+                        )
+                        == (
+                            team_ids,
+                            first_time.astimezone(UTC).date(),
+                            second_time.astimezone(UTC).date(),
+                        )
+                    )
                 ):
                     continue
                 raise ValueError(

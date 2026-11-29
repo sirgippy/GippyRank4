@@ -175,7 +175,8 @@ def test_two_plausible_results_seven_days_apart_fail_as_possible_replacement() -
         home_score=21,
         away_score=17,
     )
-    second["week"] = "2"
+    first["conferenceGame"] = "True"
+    second.update(week="2", conferenceGame="False")
 
     with pytest.raises(ValueError, match="ambiguous completed CFBD records"):
         reconcile_game_evidence_rows([first, second])

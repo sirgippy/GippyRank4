@@ -23,6 +23,7 @@ import scipy
 
 from gippyrank.posterior.engine import _GAME_FACTOR_CACHE, Team
 from gippyrank.posterior.snapshots import load_pinned_likelihood, sha256
+from gippyrank.research.frozen_source_hashes import source_hashes_match
 from gippyrank.research.issue_242_quality_of_results import _sha256_json
 from gippyrank.research.issue_252_quality_of_results import (
     OpponentSlot,
@@ -161,6 +162,8 @@ def origin_for(root: Path, output: Path, verified, *, portable=False) -> dict:
         raise ValueError("extension provenance integrity mismatch")
     if portable:
         current["environment"] = saved["environment"]
+        if source_hashes_match(saved["source_sha256"], current["source_sha256"]):
+            current["source_sha256"] = saved["source_sha256"]
         current["fingerprint"] = _sha256_json(
             {
                 k: v

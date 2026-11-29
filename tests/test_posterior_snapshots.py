@@ -5,6 +5,7 @@ import hashlib
 import json
 import runpy
 import shutil
+from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from gippyrank.posterior.snapshots import (
     build_snapshot,
     corpus_provenance,
     filter_games,
+    filter_games_with_audit,
     historical_schedule_rows_from_site_artifact,
     snapshot_id,
 )
@@ -54,6 +56,52 @@ def _write(path: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
+
+
+def test_pac12_flex_week_rematches_are_distinct_cutoff_local_evidence(
+    tmp_path: Path,
+) -> None:
+    fixture = ROOT / "tests/fixtures/cfbd_2026_pac12_flex_week.csv"
+    with fixture.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    originals = [row for row in rows if row["week"] != "13"]
+    rematches = [row for row in rows if row["week"] == "13"]
+    path = tmp_path / "data/processed/cfbd/games.csv"
+    fields = list(rows[0])
+    _write(path, fields, rows)
+    before_cutoff = datetime(2026, 11, 28, 23, 45, tzinfo=UTC)
+
+    games, _, _, _, exclusions = filter_games_with_audit(
+        tmp_path, 2026, before_cutoff, "weekly", source_retrieved_at=before_cutoff
+    )
+    assert Counter(game.game_id for game in games) == Counter(
+        row["id"] for row in originals
+    )
+    assert not exclusions
+
+    # Simulate a later CFBD response carrying eligible finals for all four games.
+    finals = [
+        {**row, "completed": "True", "homePoints": "24", "awayPoints": "21"}
+        for row in rematches
+    ]
+    _write(path, fields, originals + finals + [finals[0]])
+    after_cutoff = datetime(2026, 11, 29, 10, tzinfo=UTC)
+    games, included, _, _, exclusions = filter_games_with_audit(
+        tmp_path, 2026, before_cutoff, "weekly", source_retrieved_at=after_cutoff
+    )
+    assert not games and not included and not exclusions
+
+    games, included, _, _, exclusions = filter_games_with_audit(
+        tmp_path, 2026, after_cutoff, "weekly", source_retrieved_at=after_cutoff
+    )
+    assert len(games) == len(included) == 8
+    assert Counter(
+        (game.game_id, game.home_points, game.away_points) for game in games
+    ) == Counter(
+        (row["id"], int(row["homePoints"]), int(row["awayPoints"]))
+        for row in originals + finals
+    )
+    assert not exclusions
 
 
 def _root(tmp_path: Path) -> Path:

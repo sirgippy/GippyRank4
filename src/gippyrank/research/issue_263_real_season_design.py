@@ -21,6 +21,7 @@ from gippyrank.posterior.predictive import (
     conditional_margin_location_surface,
 )
 from gippyrank.posterior.snapshots import sha256
+from gippyrank.research.frozen_source_hashes import source_hash_matches
 from gippyrank.research.issue_242_quality_of_results import (
     BAD_CAMPBELL_FIXTURE_ID,
     MARGIN_WEIGHTS,
@@ -713,7 +714,9 @@ def check_design(root: Path, output: Path) -> dict[str, Any]:
             raise ValueError(f"frozen design artifact hash mismatch: {path}")
     spec = _read_json(output / "protocol.json")
     for path, expected in spec["input_sha256"].items():
-        if not (root / path).is_file() or sha256(root / path) != expected:
+        if not (root / path).is_file() or not source_hash_matches(
+            path, expected, sha256(root / path)
+        ):
             raise ValueError(f"frozen input hash mismatch: {path}")
     for snapshot in spec["snapshot_audit"]:
         for path, expected in snapshot["artifact_sha256"].items():
