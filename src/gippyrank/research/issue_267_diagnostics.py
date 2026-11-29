@@ -20,6 +20,7 @@ import scipy
 from gippyrank.artifact_hashes import included_game_rows_sha256, posterior_pmfs_sha256
 from gippyrank.posterior.engine import _GAME_FACTOR_CACHE
 from gippyrank.posterior.snapshots import sha256
+from gippyrank.research.frozen_source_hashes import source_hashes_match
 from gippyrank.research.issue_242_quality_of_results import (
     MARGIN_WEIGHTS,
     _read_json,
@@ -300,19 +301,23 @@ def verify_cells(
 ) -> tuple[dict, list[Perturbation], dict]:
     baseline = root / BASELINE_OUTPUT
     origin = _read_json(output / "provenance.json")
-    if origin["fingerprint"] != provenance(root, baseline, verified)["fingerprint"]:
-        raise ValueError("diagnostic execution input/configuration/source mismatch")
-    if (
-        _sha256_json(
-            {
-                k: v
-                for k, v in origin.items()
-                if k not in ("fingerprint", "execution_revision")
-            }
-        )
-        != origin["fingerprint"]
-    ):
+    payload = {
+        k: v
+        for k, v in origin.items()
+        if k not in ("fingerprint", "execution_revision")
+    }
+    if _sha256_json(payload) != origin["fingerprint"]:
         raise ValueError("diagnostic provenance integrity mismatch")
+    current = provenance(root, baseline, verified)
+    if source_hashes_match(payload["source_sha256"], current["source_sha256"]):
+        current["source_sha256"] = payload["source_sha256"]
+    current_payload = {
+        k: v
+        for k, v in current.items()
+        if k not in ("fingerprint", "execution_revision")
+    }
+    if payload != current_payload:
+        raise ValueError("diagnostic execution input/configuration/source mismatch")
     jobs, cells = inventory(verified), {}
     for job in jobs:
         n = perturb(verified.networks[job.snapshot_id], job)

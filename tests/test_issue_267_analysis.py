@@ -12,6 +12,7 @@ import pytest
 
 from gippyrank.posterior.snapshots import sha256
 from gippyrank.research import issue_267_analysis as analysis
+from gippyrank.research.frozen_source_hashes import source_hashes_match
 from gippyrank.research.issue_242_quality_of_results import MARGIN_WEIGHTS
 from gippyrank.research.issue_263_real_season_design import ARTIFACT_DIR
 from gippyrank.research.issue_265_real_seasons import (
@@ -196,9 +197,9 @@ def test_manifest_covers_every_artifact_and_current_analysis_sources():
     assert all(
         sha256(SAVED / p) == digest for p, digest in manifest["output_sha256"].items()
     )
-    assert all(
-        sha256(ROOT / p) == digest
-        for p, digest in manifest["analysis_source_sha256"].items()
+    recorded = manifest["analysis_source_sha256"]
+    assert source_hashes_match(
+        recorded, {path: sha256(ROOT / path) for path in recorded}
     )
 
 

@@ -16,6 +16,7 @@ from gippyrank.quality_of_record_snapshot import _load_source_likelihood
 from gippyrank.research import issue_242_quality_of_results as replay
 from gippyrank.research import issue_263_real_season_design as design
 from gippyrank.research import quality_of_results
+from gippyrank.research.frozen_source_hashes import source_hashes_match
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN = ROOT / design.ARTIFACT_DIR
@@ -218,6 +219,9 @@ def test_regeneration_is_deterministic_without_any_candidate_inference(
             if artifact.name == "protocol.json":
                 left.pop("artifact_sha256")
                 right.pop("artifact_sha256")
+                assert source_hashes_match(
+                    right.pop("input_sha256"), left.pop("input_sha256")
+                )
                 _compare_audit_only_inputs(
                     left.pop("audit_only_input_sha256"),
                     right.pop("audit_only_input_sha256"),
@@ -324,9 +328,10 @@ def test_modified_frozen_input_is_rejected(tmp_path, specification):
         linked = tmp_path / path
         linked.parent.mkdir(parents=True, exist_ok=True)
         linked.symlink_to(ROOT / path)
-    changed = tmp_path / next(iter(specification["input_sha256"]))
+    changed = tmp_path / "src/gippyrank/data/game_evidence.py"
+    modified = changed.read_text() + "\n# Unreviewed source change.\n"
     changed.unlink()
-    changed.write_text("modified frozen input")
+    changed.write_text(modified)
     with pytest.raises(ValueError, match="frozen input hash mismatch"):
         design.check_design(tmp_path, FROZEN)
 

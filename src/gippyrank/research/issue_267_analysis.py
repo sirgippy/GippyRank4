@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from gippyrank.posterior.snapshots import sha256
+from gippyrank.research.frozen_source_hashes import source_hashes_match
 from gippyrank.research.issue_242_quality_of_results import MARGIN_WEIGHTS, _sha256_json
 from gippyrank.research.issue_263_real_season_design import ARTIFACT_DIR
 from gippyrank.research.issue_265_population import (
@@ -50,8 +51,9 @@ def verify_completed_diagnostics(
     """Read-only portable consumption, preserving the original execution identity.
 
     Runtime versions describe where inference actually ran. A reader on CI may
-    differ, but every scientific input, implementation source and configuration
-    must still match. Strict runtime equality remains required by runner resume.
+    differ. Scientific inputs, configuration and implementation sources are
+    checked, including audited compatible source changes. Runner resume
+    requires the original runtime and source digests.
     No checkpoint or provenance is relabeled and no inference is invoked.
     """
     origin = json.loads((output / "provenance.json").read_text())
@@ -71,6 +73,8 @@ def verify_completed_diagnostics(
     expected["environment"] = origin[
         "environment"
     ]  # Original runtime remains audit evidence.
+    if source_hashes_match(payload["source_sha256"], expected["source_sha256"]):
+        expected["source_sha256"] = payload["source_sha256"]
     if payload != expected:
         raise ValueError("completed diagnostic input/configuration/source mismatch")
     jobs, cells = inventory(verified), {}

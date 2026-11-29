@@ -285,6 +285,8 @@ def parity(
 
 def frozen_input_hashes(root: Path, spec: dict) -> dict[str, str]:
     """The protocol's exact inventory, validated rather than relabeled on drift."""
+    from gippyrank.research.frozen_source_hashes import source_hash_matches
+
     inputs = {**spec["input_sha256"]}
     for snapshot in spec["snapshot_audit"]:
         inputs.update(snapshot["artifact_sha256"])
@@ -296,7 +298,7 @@ def frozen_input_hashes(root: Path, spec: dict) -> dict[str, str]:
         root / ARTIFACT_DIR / "manifest.json"
     )
     for path, expected in inputs.items():
-        if sha256(root / path) != expected:
+        if not source_hash_matches(path, expected, sha256(root / path)):
             raise ValueError(f"frozen input hash mismatch: {path}")
     return inputs
 
@@ -419,6 +421,8 @@ def verify_completed_execution(root: Path, output: Path) -> VerifiedExecution:
     Historical runtime versions remain audit data; reading immutable PMFs on a
     different platform does not assert that inference ran on that platform.
     """
+    from gippyrank.research.frozen_source_hashes import source_hash_matches
+
     spec = check_design(root, root / ARTIFACT_DIR)
     origin = _read_json(output / "provenance.json")
     historical = origin["fingerprint"] == HISTORICAL_FINGERPRINT
@@ -444,7 +448,9 @@ def verify_completed_execution(root: Path, output: Path) -> VerifiedExecution:
         for path in BASELINE_SOURCES:
             if path == "src/gippyrank/research/issue_265_real_seasons.py":
                 continue  # Its inference definitions/imports are checked below.
-            if sha256(root / path) != origin["source_sha256"][path]:
+            if not source_hash_matches(
+                path, origin["source_sha256"][path], sha256(root / path)
+            ):
                 raise ValueError(f"historical inference dependency changed: {path}")
         if historical_runner_signature(root) != HISTORICAL_RUNNER_SHA256:
             raise ValueError("historical runner inference path changed")
