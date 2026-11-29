@@ -1,25 +1,31 @@
 # Quality of Results production snapshots
 
-Quality of Results V1 evaluates opponent-adjusted season accomplishments with
+Quality of Results V2 evaluates opponent-adjusted season accomplishments with
 full win/loss evidence and tempered conditional scoring-margin evidence:
 
-`L(m | θ) = P(sign(m) | θ) × p(m | sign(m), θ)^0.40`.
+`L(m | θ) = P(sign(m) | θ) × p(m | sign(m), θ)^0.25`.
 
-The production choice is **λ = 0.40**. This is a normative decision informed by
-issues #242–#269, not an estimated optimum. Winning receives special significance
-while margins remain meaningful evidence. Middle-strength schedule ambiguity,
-weak-team uncertainty behavior, and sensitivity to extreme margins remain known
-limitations. This implementation does not change the likelihood, priors, schedule
-adjustments, or ranking statistic.
+λ is an exponent on the conditional margin likelihood. The win/loss likelihood
+enters in full. Quality of Play uses scoring margins, and Quality of Record
+uses wins and losses alone. Quality of Results emphasizes wins and losses while
+retaining evidence from the score in the opponent-aware model.
+
+## Methodology history
+
+V1 used λ = 0.40. V2 lowers it to **λ = 0.25** after practical use in poll ballots
+showed that V1 gave demonstrated playing ability more emphasis than intended.
+This is a normative choice about crediting season accomplishments, informed by
+the earlier research at λ = 0.25. V2 retains the same likelihood construction,
+Historical Likelihood V1, Context priors, game network and prior stripping.
 
 ## Supported interface
 
 `gippyrank.quality_of_results` centrally defines the fixed margin weight,
-`quality_of_results_v1` model, `1.0` model version, `quality_of_results` variant,
-and `outcome_and_tempered_margin` evidence mode. Its inference function accepts
-no weight override and calls the validated implementation in
-`gippyrank.research.quality_of_results`. That implementation and every frozen
-research source/artifact remain unchanged. Production reads no research results.
+`quality_of_results_v2` model, `2.0` model version, `quality_of_results` variant,
+and `outcome_and_tempered_margin` evidence mode. Production snapshots always use
+the fixed value. For research or diagnostics, the underlying
+`infer_quality_of_results` function accepts an explicit `margin_weight` and uses
+the same inference implementation.
 
 The snapshot interface is:
 
@@ -38,6 +44,8 @@ validate_quality_of_results_against_context(context, snapshot.directory, root=ro
 
 Both functions accept a `Snapshot` or directory for their snapshot arguments.
 The validator requires the frozen repository root and performs no inference.
+It validates V1 and V2 snapshots against their declared methodology. Weekly and
+site publication require V2.
 The builder accepts `output_root` and a timezone-aware `generation_timestamp`;
 the default timestamp is the actual UTC build time. It refuses to overwrite an
 existing output directory. Use validation to consume a retained output or choose
@@ -79,10 +87,10 @@ uv run python scripts/build_quality_of_results_snapshot.py \
 
 The output directory is:
 
-`<output-root>/<season>/<logical-context-id>/performance/quality_of_results/`
+`<output-root>/<season>/<logical-context-id>/performance/quality_of_results_v2/`
 
 The default output root is `data/processed/snapshots`. The snapshot ID appends
-`-performance-quality-of-results` to the same logical Context base used by the
+`-performance-quality-of-results-v2` to the same logical Context base used by the
 other Performance variants. Source paths and an explicit `--output-root` are
 resolved relative to `--root` (the repository by default); absolute paths work.
 
@@ -91,7 +99,7 @@ Independently validate a saved result:
 ```bash
 uv run python scripts/build_quality_of_results_snapshot.py \
   --context data/processed/snapshots/2026/2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4/predictive/context \
-  --validate /tmp/quality-of-results/2026/2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4/performance/quality_of_results
+  --validate /tmp/quality-of-results/2026/2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4/performance/quality_of_results_v2
 ```
 
 ## Artifact contract
@@ -114,32 +122,33 @@ representations and evidence counts, and enforces convergence within the declare
 configuration. Artifacts are written to a temporary sibling and moved to the
 final directory only after validation succeeds.
 
-## Reproduce research-to-production parity
+## Retained publications and parity
 
-After generating the Week 9 output above:
+Weekly publication generates Quality of Results alongside Quality of Play and
+Quality of Record. The historical reconstruction uses each retained in-season
+publication's frozen Context source. It includes Official publications and
+Interims kept by the publication policy. The V2 migration reconstructed all 13
+eligible slots, Official Weeks 2 through 14 of the 2026 season. The inventory
+excluded 16 retired Interim slots and had zero blockers. The
+[reconstruction manifest](../data/processed/quality_of_results_backfill/manifest.json)
+records source identities, evidence hashes and validation results. To validate
+the current inventory and regenerate the website and static API, run this command.
 
 ```bash
-uv run python scripts/check_quality_of_results_parity.py \
-  --snapshot /tmp/quality-of-results/2026/2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4/performance/quality_of_results \
-  --reference data/research/issue_269_lambda_040/networks/baseline-2026-10-25T12-59-22.246522Z.json.gz
+uv run python scripts/backfill_quality_of_results.py
 ```
 
-Optional `--report /path/to/report.json` retains the comparison. The check
-authenticates the research checkpoint and its frozen source files, validates the
-production snapshot independently, and compares all FBS PMFs, expected ranks,
-ordering, uncertainty summaries, full Context PMFs and eligible counts. It reuses
-the frozen research parity gates: `1e-8` per PMF cell and `rank_count × 1e-8` for
-expected ranks, with explicit reporting of numerical ties. No reference inference
-is rerun and no tolerance is fitted to the observed result.
+The V2 outputs exactly reproduced the frozen issue #242 FBS PMFs at λ = 0.25
+for all eight comparable publications. The parity test verifies the reference
+hashes, matching inputs, eligible counts, FBS PMFs, expected ranks and ordering.
+It reads committed results and uses the established `1e-8` per-cell and
+`rank_count × 1e-8` expected-rank gates.
 
-The retained [Week 9 parity report](../data/validation/quality_of_results_v1_parity.json)
-records **zero differences** across 138 FBS teams, the full 266-team network, all
-uncertainty summaries and 975 included games. Production converged in 57
-iterations with terminal delta `8.412847501970688e-10`. The new focused tests
-exercise small-network research parity, rematches/FCS evidence, unrated handling,
-source/output corruption, nonconvergence and preservation of existing variants.
-The full-season parity command is explicit and does not add the research inventory
-to ordinary CI.
+```bash
+uv run pytest -q tests/test_quality_of_results_backfill.py -k frozen_issue_242
+```
 
-Weekly publication generates this variant alongside Quality of Play and Quality of Record.
-The site and static API expose it where published; older slots do not require backfills.
+The [V1 Week 9 parity report](../data/validation/quality_of_results_v1_parity.json)
+records the original λ = 0.40 validation. To reproduce that check, pass the V1
+snapshot and matching issue #269 checkpoint to
+`scripts/check_quality_of_results_parity.py --snapshot ... --reference ...`.

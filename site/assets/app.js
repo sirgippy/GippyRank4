@@ -27,6 +27,7 @@ const state = {
 const $ = (selector) => document.querySelector(selector);
 const detailDialog = $("#team-detail");
 const aboutRankings = $("#about-rankings");
+const resultsEvidence = "Quality of Results emphasizes wins and losses while retaining opponent-adjusted scoring-margin evidence.";
 const priorExplanations = {
   context: {
     short: "Program history plus information about this year's team.",
@@ -128,9 +129,12 @@ function selectedViewLabel(entry) {
 }
 
 function overallBallotRationale(entry) {
+  const resultsMethod = Number.isFinite(entry.margin_weight)
+    ? ` The conditional scoring-margin likelihood uses an exponent of ${entry.margin_weight.toFixed(2)}.`
+    : "";
   const semantics = state.family === "predictive"
     ? "Predictive estimates current underlying team quality using preseason information plus games."
-    : state.variant === "quality_of_results" ? "Quality of Results evaluates what teams accomplished against their opponents, giving winning special significance while also considering scoring margins." : `${familyLabel()} asks what quality is implied by ${state.variant === "quality_of_record" ? "wins and losses" : "scoring margins"}, with Context preseason priors anchoring the game network and the focal prior stripped. Quality of Record is not ESPN's Strength of Record methodology.`;
+    : state.variant === "quality_of_results" ? resultsEvidence + resultsMethod : `${familyLabel()} asks what quality is implied by ${state.variant === "quality_of_record" ? "wins and losses" : "scoring margins"}, with Context preseason priors anchoring the game network and the focal prior stripped. Quality of Record is not ESPN's Strength of Record methodology.`;
   const description = state.family === "performance" && state.variant === "quality_of_results"
     ? "a probabilistic college-football ranking model that expresses uncertainty in season accomplishments"
     : "a probabilistic college-football ranking model that estimates underlying team quality from game performance and expresses uncertainty rather than treating rank as perfectly known";
@@ -543,7 +547,7 @@ function renderDetail(row, entry, distribution) {
   $("#detail-team-meta").textContent = `${rankLabel} by expected rank · ${row.conference || "Independent"} · ${row.record} modeled record · ${familyLabel()}${state.family === "predictive" ? ` · ${entry.prior_family === "context" ? "Context" : "History"}` : ""}`;
   const heading = element("h3", "detail-section-title", "Rank uncertainty");
   const explainer = element("p", "detail-explainer", state.family === "performance"
-    ? state.variant === "quality_of_results" ? "Quality of Results evaluates what teams accomplished against their opponents, giving winning special significance while also considering scoring margins." : `${familyLabel()} uses ${state.variant === "quality_of_record" ? "wins and losses throughout the eligible game network" : "scoring margins in the eligible game network"}. Context preseason priors anchor opponent beliefs; ${row.team_name}'s own prior is stripped as a direct factor. Quality of Record is not ESPN's Strength of Record methodology.`
+    ? state.variant === "quality_of_results" ? resultsEvidence : `${familyLabel()} uses ${state.variant === "quality_of_record" ? "wins and losses throughout the eligible game network" : "scoring margins in the eligible game network"}. Context preseason priors anchor opponent beliefs; ${row.team_name}'s own prior is stripped as a direct factor. Quality of Record is not ESPN's Strength of Record methodology.`
     : `GippyRank does not assign ${row.team_name} one certain rank. It maintains a probability distribution over possible ranks. The table orders teams by expected rank; this distribution shows how uncertain that estimate is.`);
   const currentBelief = element("p", "detail-current-belief", state.family === "performance" && row.rated === false
     ? "No eligible games have been played by this team in the selected snapshot. It is shown as NR with a neutral uniform distribution."

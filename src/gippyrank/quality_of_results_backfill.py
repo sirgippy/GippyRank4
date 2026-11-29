@@ -10,6 +10,12 @@ from typing import Any
 
 from gippyrank.performance_snapshot import _as_snapshot, _logical_snapshot_id
 from gippyrank.posterior.snapshots import sha256
+from gippyrank.quality_of_results import (
+    CURRENT_QUALITY_OF_RESULTS,
+    QUALITY_OF_RESULTS_DIRECTORY,
+    QUALITY_OF_RESULTS_V1,
+    QUALITY_OF_RESULTS_VARIANT,
+)
 from gippyrank.quality_of_results_snapshot import (
     build_quality_of_results_snapshot,
     validate_quality_of_results_against_context,
@@ -25,7 +31,7 @@ class ResultsBackfillError(ValueError):
 def backfill_quality_of_results(
     *, root: Path, allow_blocked: bool = False
 ) -> dict[str, Any]:
-    """Validate all retained candidates before adding any to publication config."""
+    """Validate retained candidates before switching the canonical inventory."""
     config_path = root / "site/publish_config.json"
     selected, _ = load_publish_config(config_path, root)
     metadata = {item.source: _as_snapshot(item.source).metadata for item in selected}
@@ -37,6 +43,10 @@ def backfill_quality_of_results(
         ),
     )
     retired_count = len({item.publication_slot for item in retired})
+    migrating = any(
+        metadata[item.source].get("model") == QUALITY_OF_RESULTS_V1.model
+        for item in retained
+    )
     config = json.loads(config_path.read_text(encoding="utf-8"))
     report_path = root / "data/processed/quality_of_results_backfill/manifest.json"
     previous = json.loads(report_path.read_text()) if report_path.exists() else {}
@@ -46,7 +56,7 @@ def backfill_quality_of_results(
     publications: list[dict[str, Any]] = []
     blockers: list[str] = []
     copies: list[tuple[Path, Path]] = []
-    additions: list[tuple[Any, Path]] = []
+    registrations = []
     generated = reused = eligible = 0
     with tempfile.TemporaryDirectory(prefix="gippyrank-results-backfill-") as temp:
         staging = Path(temp)
@@ -77,7 +87,7 @@ def backfill_quality_of_results(
                     for entry in entries
                     if metadata[entry.source].get("ranking_family") == "performance"
                     and performance_variant(metadata[entry.source])
-                    == "quality_of_results"
+                    == QUALITY_OF_RESULTS_VARIANT
                 ]
                 if len(variants) > 1:
                     raise ValueError("duplicate Quality of Results variant")
@@ -87,28 +97,30 @@ def backfill_quality_of_results(
                     / "data/processed/snapshots"
                     / str(context.metadata["season"])
                     / base
-                    / "performance/quality_of_results"
+                    / "performance"
+                    / QUALITY_OF_RESULTS_DIRECTORY
                 )
-                needs_registration = not variants
-                was_generated = False
-                if variants:
-                    result = _as_snapshot(variants[0].source)
-                    validate_quality_of_results_against_context(
-                        context, result, root=root
-                    )
-                elif final.exists():
+                registered = variants[0] if variants else None
+                if registered is not None:
+                    if (
+                        metadata[registered.source].get("model")
+                        == QUALITY_OF_RESULTS_V1.model
+                    ):
+                        validate_quality_of_results_against_context(
+                            context, registered.source, root=root
+                        )
+                    else:
+                        final = registered.source
+                was_generated = not final.exists()
+                if not was_generated:
                     result = _as_snapshot(final)
-                    validate_quality_of_results_against_context(
-                        context, result, root=root
-                    )
                 else:
                     result = build_quality_of_results_snapshot(
                         context, root=root, output_root=staging
                     )
-                    validate_quality_of_results_against_context(
-                        context, result, root=root
-                    )
-                    was_generated = True
+                validate_quality_of_results_against_context(
+                    context, result, root=root, require_current=True
+                )
                 m = result.metadata
                 old = previous_entries.get(slot, {})
                 origin = (
@@ -136,6 +148,8 @@ def backfill_quality_of_results(
                         "included_game_rows_sha256": m["included_game_rows_sha256"],
                         "included_game_ids_sha256": m["included_game_ids_sha256"],
                         "snapshot_id": result.snapshot_id,
+                        "model": m["model"],
+                        "model_version": m["model_version"],
                         "margin_weight": m["margin_weight"],
                         "rankings_sha256": sha256(result.directory / "rankings.csv"),
                         "pmf_file_sha256": sha256(
@@ -155,12 +169,15 @@ def backfill_quality_of_results(
                     generated += 1
                 else:
                     reused += 1
-                if needs_registration:
-                    additions.append((item, final))
+                if registered is None or registered.source != final:
+                    registrations.append((item, registered, final))
             except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
                 blockers.append(f"{slot}: {error}")
         report = {
             "schema_version": "1.0",
+            "model": CURRENT_QUALITY_OF_RESULTS.model,
+            "model_version": CURRENT_QUALITY_OF_RESULTS.version,
+            "margin_weight": CURRENT_QUALITY_OF_RESULTS.margin_weight,
             "status": "blocked" if blockers else "complete",
             "eligible_publication_count": eligible,
             "publication_count": len(publications),
@@ -175,30 +192,48 @@ def backfill_quality_of_results(
             "blockers": blockers,
             "publications": publications,
         }
-        if not blockers or allow_blocked:
+        # An additive backfill can register validated slots independently. A
+        # methodology migration must switch all retained publications together.
+        if not blockers or (allow_blocked and not migrating):
             for source, destination in copies:
                 if destination.exists():
                     raise ResultsBackfillError(f"Refusing to overwrite {destination}")
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copytree(source, destination)
-            for item, final in additions:
-                config["snapshots"].append(
-                    {
-                        "source": final.relative_to(root).as_posix(),
-                        "display_label": item.display_label,
-                        "publication_slot": item.publication_slot,
-                    }
-                )
-            if additions:
-                config_path.write_text(
-                    json.dumps(config, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8",
-                )
+                with tempfile.TemporaryDirectory(dir=destination.parent) as temp_copy:
+                    candidate = Path(temp_copy) / destination.name
+                    shutil.copytree(source, candidate)
+                    candidate.rename(destination)
+            for item, registered, final in registrations:
+                source_path = final.relative_to(root).as_posix()
+                if registered is None:
+                    config["snapshots"].append(
+                        {
+                            "source": source_path,
+                            "display_label": item.display_label,
+                            "publication_slot": item.publication_slot,
+                        }
+                    )
+                else:
+                    entry = next(
+                        entry
+                        for entry in config["snapshots"]
+                        if entry.get("publication_slot") == item.publication_slot
+                        and root / entry["source"] == registered.source
+                    )
+                    entry["source"] = source_path
+            if registrations:
+                with tempfile.TemporaryDirectory(dir=config_path.parent) as temp_config:
+                    candidate = Path(temp_config) / config_path.name
+                    candidate.write_text(
+                        json.dumps(config, indent=2, sort_keys=True) + "\n",
+                        encoding="utf-8",
+                    )
+                    candidate.replace(config_path)
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(
             json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
-        if blockers and not allow_blocked:
+        if blockers and (not allow_blocked or migrating):
             raise ResultsBackfillError(
                 "Frozen publication blockers:\n" + "\n".join(blockers)
             )

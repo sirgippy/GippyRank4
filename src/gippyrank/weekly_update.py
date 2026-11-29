@@ -25,6 +25,10 @@ from gippyrank.quality_of_record_snapshot import (
     build_quality_of_record_snapshot,
     validate_quality_of_record_against_context,
 )
+from gippyrank.quality_of_results import (
+    QUALITY_OF_RESULTS_DIRECTORY,
+    QUALITY_OF_RESULTS_VARIANT,
+)
 from gippyrank.quality_of_results_snapshot import (
     build_quality_of_results_snapshot,
     validate_quality_of_results_against_context,
@@ -235,7 +239,7 @@ def _configured_snapshot(
         "history": "/predictive/history",
         "performance": "/performance",
         "quality_of_record": "/performance/quality_of_record",
-        "quality_of_results": "/performance/quality_of_results",
+        QUALITY_OF_RESULTS_VARIANT: f"/performance/{QUALITY_OF_RESULTS_DIRECTORY}",
     }.get(family)
     if suffix is None:
         raise ValueError(f"Unsupported publication family: {family}")
@@ -278,6 +282,13 @@ def _is_publishable_change(
         previous = _configured_snapshot(root, config, family)
         if previous is None or not previous.is_dir():
             return True
+        if family == QUALITY_OF_RESULTS_VARIANT:
+            previous_metadata = _load_json(previous / "metadata.json")
+            if any(
+                previous_metadata.get(field) != snapshot.metadata[field]
+                for field in ("model", "model_version", "margin_weight")
+            ):
+                return True
         if _ranking_signature(snapshot) != (
             (previous / "rankings.csv").read_bytes(),
             (previous / "included_games.csv").read_bytes(),
@@ -471,6 +482,7 @@ def _report(
             **_diagnostics(quality_of_results),
             **_performance_counts(quality_of_results),
             "top25": _top25(quality_of_results),
+            "model_version": quality_of_results.metadata["model_version"],
             "margin_weight": quality_of_results.metadata["margin_weight"],
             "validation": "passed",
         },
@@ -945,6 +957,7 @@ def prepare_weekly_update(
             quality_of_results,
             root=root,
             source_context_path=final_context_path,
+            require_current=True,
         )
         report = _report(
             context,
@@ -1049,7 +1062,7 @@ def prepare_weekly_update(
         # The Performance directory includes both independently inferred variants.
         shutil.copytree(performance.directory, performance_final)
         quality_of_record_final = performance_final / "quality_of_record"
-        quality_of_results_final = performance_final / "quality_of_results"
+        quality_of_results_final = performance_final / QUALITY_OF_RESULTS_DIRECTORY
     context, history = final_snapshots
     performance = Snapshot(
         performance.snapshot_id, performance_final, performance.metadata
@@ -1066,7 +1079,9 @@ def prepare_weekly_update(
     )
     validate_performance_against_context(context, performance)
     validate_quality_of_record_against_context(context, quality_of_record, root=root)
-    validate_quality_of_results_against_context(context, quality_of_results, root=root)
+    validate_quality_of_results_against_context(
+        context, quality_of_results, root=root, require_current=True
+    )
     _upsert_publication(
         root=root,
         config_path=config_path,

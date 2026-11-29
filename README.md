@@ -178,13 +178,14 @@ snapshots from that exact corpus and must agree on cutoffs, source hashes, and
 eligible game IDs before any site data is prepared. An invalid or nonconverged
 snapshot fails closed. Quality of Play uses the margin-based Performance result;
 Quality of Record re-infers the frozen network with win/loss evidence; and
-[Quality of Results](docs/quality_of_results.md) re-infers it with outcome and
-tempered margin evidence at λ=0.40. All three strip the focal Context prior and
-are generated, validated, staged, and reported together. Legacy Performance
+[Quality of Results](docs/quality_of_results.md) re-infers it with full outcome
+evidence and conditional scoring-margin likelihood raised to λ=0.25. All three
+strip the focal Context prior and are generated, validated, staged, and reported
+together. Legacy Performance
 links select Quality of Play. See [Quality of Record](docs/quality_of_record.md)
-for the historical backfill command and its explicit blocker reporting. Historical
-Quality of Results reconstruction remains separate and upcoming; older slots
-without it remain available.
+for its historical backfill command. The retained in-season Quality of Results
+series was reconstructed with V2 using each publication's original frozen
+Context evidence.
 
 The **Publish this ranking as Official** checkbox is unchecked by default. An
 unchecked run creates an Interim publication; checking it marks the generated

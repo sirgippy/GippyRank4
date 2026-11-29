@@ -494,7 +494,14 @@ def test_exported_team_logos_are_canonical_and_audited(
     )
     assert "logo_handle" not in snapshot["rankings"][0]
     methodology = json.loads((output / "methodology.json").read_text(encoding="utf-8"))
-    assert methodology == production_methodology_metadata()
+    assert methodology == {
+        **production_methodology_metadata(),
+        "quality_of_results": {
+            "model": "quality_of_results_v2",
+            "model_version": "2.0",
+            "margin_weight": 0.25,
+        },
+    }
     assert manifest["methodology_path"] == "data/methodology.json"
     assert manifest["methodology_schema_version"] == methodology["schema_version"]
 

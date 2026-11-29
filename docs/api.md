@@ -43,9 +43,10 @@ and preserve the distinction between:
   `performance_variant: quality_of_play`.
 - Performance / Quality of Record: observed wins and losses, with
   `performance_variant: quality_of_record` and `evidence_mode: win_loss`.
-- Performance / Quality of Results: outcomes with tempered margins, with
+- Performance / Quality of Results: full win/loss evidence with the conditional
+  scoring-margin likelihood raised to an exponent of `0.25`, with
   `performance_variant: quality_of_results`, `evidence_mode: outcome_and_tempered_margin`,
-  and `margin_weight: 0.4`.
+  `model: quality_of_results_v2`, `model_version: "2.0"`, and `margin_weight: 0.25`.
 
 All three Performance variants are Context-anchored with the focal prior stripped.
 An older Performance artifact without a variant means Quality of Play; its
@@ -56,10 +57,13 @@ with `family=performance` and no variant retain Quality of Play semantics.
 For example, discover available Quality of Results publications with:
 
 ```bash
-curl -s https://sirgippy.github.io/GippyRank4/api/v1/publications.json | jq ' .publications[] | select(.performance_variant == "quality_of_results") | {snapshot_id, margin_weight, links}'
+curl -s https://sirgippy.github.io/GippyRank4/api/v1/publications.json | jq '.publications[] | select(.performance_variant == "quality_of_results") | {snapshot_id, model, model_version, margin_weight, links}'
 ```
 
-Older slots may have no Quality of Results entry.
+All retained in-season Quality of Results publications use V2. During the
+migration from V1, the publication slots kept their IDs and the reconstructed
+snapshots received new IDs ending in `-performance-quality-of-results-v2`.
+Use discovery to obtain the current snapshot ID for a slot.
 Official and temporary publications are both explicit in the inventory.
 Historical snapshots remain bounded by their effective cutoff; later scores,
 game states, performance results, and predictions are not substituted into an

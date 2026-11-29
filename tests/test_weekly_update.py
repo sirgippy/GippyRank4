@@ -251,7 +251,7 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         "history",
         "performance",
         "quality_of_record",
-        "quality_of_results",
+        "quality_of_results_v2",
     }
     assert (
         first.quality_of_record.metadata["performance_variant"] == "quality_of_record"
@@ -271,7 +271,7 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         results.metadata["source_context_path"]
         == first.context.directory.relative_to(root).as_posix()
     )
-    assert results.metadata["margin_weight"] == 0.40
+    assert results.metadata["margin_weight"] == 0.25
     validate_quality_of_results_against_context(first.context, results, root=root)
     assert first.candidate_paths.quality_of_results_snapshot == results.directory
     assert "## Quality of Results" in first.candidate_paths.report_md.read_text()
@@ -282,15 +282,17 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         for entry in manifest["snapshots"]
         if entry.get("performance_variant") == "quality_of_results"
     )
-    assert result_entry["margin_weight"] == 0.40
+    assert result_entry["margin_weight"] == 0.25
+    assert result_entry["model_version"] == "2.0"
     inventory = json.loads((root / "site/api/v1/publications.json").read_text())
     api_entry = next(
         entry
         for entry in inventory["publications"]
         if entry.get("performance_variant") == "quality_of_results"
     )
-    assert api_entry["margin_weight"] == 0.40
-    assert api_entry["model"] == "quality_of_results_v1"
+    assert api_entry["margin_weight"] == 0.25
+    assert api_entry["model"] == "quality_of_results_v2"
+    assert api_entry["model_version"] == "2.0"
     for legacy in (
         entry
         for entry in inventory["publications"]
@@ -742,7 +744,7 @@ def _candidate_environment() -> dict[str, str]:
         "HISTORY_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-history/predictive/history",
         "PERFORMANCE_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance",
         "QUALITY_OF_RECORD_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance/quality_of_record",
-        "QUALITY_OF_RESULTS_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance/quality_of_results",
+        "QUALITY_OF_RESULTS_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance/quality_of_results_v2",
         "REPORT_MD_PATH": "data/processed/weekly_updates/2026-09-12.md",
         "REPORT_JSON_PATH": "data/processed/weekly_updates/2026-09-12.json",
         "PUBLISH_CONFIG_PATH": "site/publish_config.json",
@@ -763,7 +765,7 @@ def _candidate_repo(tmp_path: Path) -> dict[str, str]:
                 "history",
                 "performance",
                 "quality_of_record",
-                "quality_of_results",
+                "quality_of_results_v2",
                 "data",
             )
         ):
@@ -806,7 +808,7 @@ def test_candidate_staging_force_adds_only_durable_ignored_publication_artifacts
         "data/processed/snapshots/2026/actual-history/predictive/history/artifact.json",
         "data/processed/snapshots/2026/actual-performance/performance/artifact.json",
         "data/processed/snapshots/2026/actual-performance/performance/quality_of_record/artifact.json",
-        "data/processed/snapshots/2026/actual-performance/performance/quality_of_results/artifact.json",
+        "data/processed/snapshots/2026/actual-performance/performance/quality_of_results_v2/artifact.json",
         "data/processed/weekly_updates/2026-09-12.md",
         "data/processed/weekly_updates/2026-09-12.json",
         "site/publish_config.json",
@@ -1012,6 +1014,7 @@ def test_unchanged_detection_includes_quality_of_record(
     "field,value",
     [
         ("model", "quality_of_record_v1"),
+        ("model", "quality_of_results_v1"),
         ("margin_weight", 0.5),
         ("source_context_metadata_sha256", "bad"),
     ],
@@ -1077,8 +1080,9 @@ def test_results_generation_failure_does_not_promote_candidate(
     assert not (root / "data/processed/snapshots").exists()
 
 
+@pytest.mark.parametrize("change", ["rankings", "methodology"])
 def test_results_change_triggers_publication(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
     root = _root(tmp_path)
     timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
@@ -1094,8 +1098,18 @@ def test_results_change_triggers_publication(
         candidate_dir,
         update.quality_of_results.metadata,
     )
-    with (candidate_dir / "rankings.csv").open("a") as handle:
-        handle.write("\n")
+    if change == "rankings":
+        with (candidate_dir / "rankings.csv").open("a") as handle:
+            handle.write("\n")
+    else:
+        metadata = update.quality_of_results.directory / "metadata.json"
+        legacy = {
+            **update.quality_of_results.metadata,
+            "model": "quality_of_results_v1",
+            "model_version": "1.0",
+            "margin_weight": 0.40,
+        }
+        metadata.write_text(json.dumps(legacy))
     assert weekly_update._is_publishable_change(
         root,
         config,

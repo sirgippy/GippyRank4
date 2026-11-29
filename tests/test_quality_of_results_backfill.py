@@ -1,17 +1,29 @@
 from __future__ import annotations
 
+import csv
+import gzip
 import json
+import shutil
 from pathlib import Path
 
+import numpy as np
 import pytest
 from test_performance_variants import _publish
 from test_quality_of_record import _context_snapshot
 
+from gippyrank import quality_of_results_snapshot
+from gippyrank.performance_snapshot import PerformanceSnapshotValidationError, _pmfs
+from gippyrank.posterior.snapshots import Snapshot, sha256
+from gippyrank.quality_of_results import QUALITY_OF_RESULTS_V1
 from gippyrank.quality_of_results_backfill import (
     ResultsBackfillError,
     backfill_quality_of_results,
 )
-from gippyrank.quality_of_results_snapshot import build_quality_of_results_snapshot
+from gippyrank.quality_of_results_snapshot import (
+    build_quality_of_results_snapshot,
+    validate_quality_of_results_against_context,
+)
+from gippyrank.research.issue_265_real_seasons import parity, validate_pmfs
 from gippyrank.site_data import PublishedSnapshot, _retained_publications
 
 
@@ -34,14 +46,51 @@ def test_retention_inventory_includes_pinned_and_new_interims() -> None:
     assert [item.publication_slot for item in retired] == ["0"]
 
 
-def test_backfill_generates_and_reuses_without_changes(tmp_path: Path) -> None:
+def _build_v1(
+    context: Snapshot, root: Path, monkeypatch: pytest.MonkeyPatch
+) -> Snapshot:
+    with monkeypatch.context() as versions:
+        versions.setattr(
+            quality_of_results_snapshot,
+            "CURRENT_QUALITY_OF_RESULTS",
+            QUALITY_OF_RESULTS_V1,
+        )
+        versions.setattr(
+            quality_of_results_snapshot,
+            "QUALITY_OF_RESULTS_DIRECTORY",
+            "quality_of_results",
+        )
+        return build_quality_of_results_snapshot(context, root=root)
+
+
+def test_backfill_replaces_registered_v1_and_is_idempotent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     context = _context_snapshot(tmp_path)
-    _publish(tmp_path, [context])
-    original = {p: p.read_bytes() for p in context.directory.iterdir() if p.is_file()}
+    legacy = _build_v1(context, tmp_path, monkeypatch)
+    validate_quality_of_results_against_context(context, legacy, root=tmp_path)
+    with pytest.raises(
+        PerformanceSnapshotValidationError,
+        match="Publication requires quality_of_results_v2",
+    ):
+        validate_quality_of_results_against_context(
+            context, legacy, root=tmp_path, require_current=True
+        )
+    _publish(tmp_path, [context, legacy])
+    config = tmp_path / "site/publish_config.json"
+    old_config = json.loads(config.read_text())
+    original = {
+        p: p.read_bytes()
+        for snapshot in (context, legacy)
+        for p in snapshot.directory.iterdir()
+        if p.is_file()
+    }
     first = backfill_quality_of_results(root=tmp_path)
     assert first["run_generated_count"] == 1
-    assert first["publications"][0]["margin_weight"] == 0.4
-    config = tmp_path / "site/publish_config.json"
+    assert first["publications"][0]["margin_weight"] == 0.25
+    assert first["publications"][0]["model"] == "quality_of_results_v2"
+    old_config["snapshots"][1]["source"] += "_v2"
+    assert json.loads(config.read_text()) == old_config
     manifest = tmp_path / "data/processed/quality_of_results_backfill/manifest.json"
     before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
     second = backfill_quality_of_results(root=tmp_path)
@@ -87,42 +136,76 @@ def test_missing_context_evidence_blocks_registration(tmp_path: Path) -> None:
     assert manifest["blocked_publication_count"] == 1
 
 
-def test_published_results_match_frozen_issue_269_references() -> None:
-    import gzip
-
-    import numpy as np
-
-    from gippyrank.performance_snapshot import _pmfs
-
+def test_published_results_match_frozen_issue_242_references() -> None:
     root = Path(__file__).resolve().parents[1]
-    references = sorted(
-        (root / "data/research/issue_269_lambda_040/networks").glob(
-            "baseline-2026*.json.gz"
+    research = root / "data/research/issue_242_quality_of_results"
+    frozen = json.loads((research / "manifest.json").read_text())
+    references = {
+        item["publication_slot"]: item for item in frozen["posterior_pmf_artifacts"]
+    }
+    ranking_path = research / "rankings.csv"
+    assert sha256(ranking_path) == frozen["output_sha256"]["rankings.csv"]
+    with ranking_path.open(newline="") as handle:
+        rankings = [
+            row for row in csv.DictReader(handle) if row["margin_weight"] == "0.25"
+        ]
+    for source in frozen["snapshots"]:
+        slot = source["publication_slot"]
+        context = root / source["context_source"]
+        directory = context.parents[1] / "performance/quality_of_results_v2"
+        metadata = json.loads((directory / "metadata.json").read_text())
+        diagnostics = json.loads((directory / "diagnostics.json").read_text())
+        assert metadata["source_context_snapshot_id"] == source["context_snapshot_id"]
+        assert (
+            metadata["source_context_metadata_sha256"]
+            == source["context_metadata_sha256"]
         )
-    )
-    assert len(references) == 3
-    for path in references:
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
-            reference = json.load(handle)
-        source = reference["identity"]["source_snapshot"]["context_snapshot_id"]
-        pmfs = _pmfs(
-            root
-            / "data/processed/snapshots/2026"
-            / source
-            / "performance/quality_of_results/posterior_pmfs.csv"
+        for field in (
+            "included_game_count",
+            "included_game_rows_sha256",
+            "included_game_ids_sha256",
+            "historical_likelihood_sha256",
+            "prior_artifact_sha256",
+            "posterior_inference_configuration",
+        ):
+            assert metadata[field] == source[field], (slot, field)
+        actual = _pmfs(directory / "posterior_pmfs.csv")
+        path = research / references[slot]["path"]
+        assert sha256(path) == references[slot]["sha256"]
+        with gzip.open(path, "rt", newline="") as handle:
+            rows = [
+                row for row in csv.DictReader(handle) if row["margin_weight"] == "0.25"
+            ]
+        reference = _pmfs_from_research_rows(rows)
+        validate_pmfs(reference, {team: len(pmf) for team, pmf in actual.items()})
+        counts = {
+            row["team_id"]: int(row["eligible_games"])
+            for row in rankings
+            if row["publication_slot"] == slot
+        }
+        assert counts == {
+            team: diagnostics["eligible_game_counts"][team] for team in actual
+        }
+        result = parity(actual, reference, counts)
+        assert result["passed"], (slot, result)
+
+
+def _pmfs_from_research_rows(rows: list[dict[str, str]]) -> dict[str, np.ndarray]:
+    cells: dict[str, dict[int, float]] = {}
+    for row in rows:
+        cells.setdefault(row["team_id"], {})[int(row["rank"])] = float(
+            row["probability"]
         )
-        assert pmfs.keys() == reference["pmfs"].keys()
-        for team_id, pmf in pmfs.items():
-            np.testing.assert_allclose(
-                pmf, reference["pmfs"][team_id], atol=1e-12, rtol=0
-            )
+    return {
+        team: np.array([ranks[rank] for rank in range(1, len(ranks) + 1)])
+        for team, ranks in cells.items()
+    }
 
 
-def test_blocked_slot_does_not_register_other_staged_results(tmp_path: Path) -> None:
-    import shutil
-
-    from gippyrank.posterior.snapshots import Snapshot
-
+@pytest.mark.parametrize("migrating", [False, True])
+def test_blocked_slot_does_not_register_other_staged_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, migrating: bool
+) -> None:
     context = _context_snapshot(tmp_path)
     blocked_path = tmp_path / "blocked-context"
     shutil.copytree(context.directory, blocked_path)
@@ -130,7 +213,10 @@ def test_blocked_slot_does_not_register_other_staged_results(tmp_path: Path) -> 
     (blocked_path / "metadata.json").write_text(json.dumps(metadata))
     (blocked_path / "included_games.csv").unlink()
     blocked = Snapshot(metadata["snapshot_id"], blocked_path, metadata)
-    _publish(tmp_path, [context, blocked])
+    snapshots = [context, blocked]
+    if migrating:
+        snapshots.append(_build_v1(context, tmp_path, monkeypatch))
+    _publish(tmp_path, snapshots)
     config_path = tmp_path / "site/publish_config.json"
     config = json.loads(config_path.read_text())
     config["publication_slots"][0]["status"] = "official"
@@ -141,7 +227,12 @@ def test_blocked_slot_does_not_register_other_staged_results(tmp_path: Path) -> 
     with pytest.raises(ResultsBackfillError, match="2026-two"):
         backfill_quality_of_results(root=tmp_path)
     assert config_path.read_bytes() == original
-    assert not list(tmp_path.glob("**/quality_of_results/metadata.json"))
+    assert not list(tmp_path.glob("**/quality_of_results_v2/metadata.json"))
+    if migrating:
+        with pytest.raises(ResultsBackfillError, match="2026-two"):
+            backfill_quality_of_results(root=tmp_path, allow_blocked=True)
+        assert config_path.read_bytes() == original
+        return
     report = backfill_quality_of_results(root=tmp_path, allow_blocked=True)
     assert report["status"] == "blocked"
     assert report["publication_count"] == report["blocked_publication_count"] == 1
@@ -161,6 +252,13 @@ def test_published_results_follow_audit_and_official_chronology() -> None:
         if entry.get("performance_variant") == "quality_of_results"
         and entry["snapshot_id"] in audited_ids
     ]
+    assert all(
+        entry["model"] == "quality_of_results_v2"
+        and entry["model_version"] == "2.0"
+        and entry["margin_weight"] == 0.25
+        for entry in manifest["snapshots"]
+        if entry.get("performance_variant") == "quality_of_results"
+    )
     assert [entry["snapshot_id"] for entry in results] == [
         entry["snapshot_id"] for entry in audit["publications"]
     ]
@@ -168,7 +266,7 @@ def test_published_results_follow_audit_and_official_chronology() -> None:
     for entry, record in zip(results, audit["publications"], strict=True):
         assert entry["publication_slot"] == record["publication_slot"]
         assert entry["publication_status"] == record["publication_status"]
-        assert entry["margin_weight"] == 0.4
+        assert entry["margin_weight"] == 0.25
         assert entry["comparison_snapshot_id"] == previous.get(entry["season"])
         assert (root / "site" / entry["data_path"]).is_file()
         if entry["publication_status"] == "official":

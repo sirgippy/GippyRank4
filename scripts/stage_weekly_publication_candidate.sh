@@ -27,7 +27,7 @@ case "$PROCESSED_GAMES_PATH" in data/processed/cfbd/games.csv) ;; *) exit 1 ;; e
 case "$CONTEXT_SNAPSHOT_PATH" in data/processed/snapshots/*/predictive/context) ;; *) exit 1 ;; esac
 case "$HISTORY_SNAPSHOT_PATH" in data/processed/snapshots/*/predictive/history) ;; *) exit 1 ;; esac
 case "$QUALITY_OF_RECORD_SNAPSHOT_PATH" in "$PERFORMANCE_SNAPSHOT_PATH"/quality_of_record) ;; *) exit 1 ;; esac
-case "$QUALITY_OF_RESULTS_SNAPSHOT_PATH" in "$PERFORMANCE_SNAPSHOT_PATH"/quality_of_results) ;; *) exit 1 ;; esac
+case "$QUALITY_OF_RESULTS_SNAPSHOT_PATH" in "$PERFORMANCE_SNAPSHOT_PATH"/quality_of_results_v2) ;; *) exit 1 ;; esac
 case "$PERFORMANCE_SNAPSHOT_PATH" in data/processed/snapshots/*/performance) ;; *) exit 1 ;; esac
 case "$REPORT_MD_PATH" in data/processed/weekly_updates/*.md) ;; *) exit 1 ;; esac
 case "$REPORT_JSON_PATH" in data/processed/weekly_updates/*.json) ;; *) exit 1 ;; esac

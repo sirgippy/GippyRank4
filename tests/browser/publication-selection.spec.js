@@ -287,15 +287,18 @@ for (const surface of surfaces) {
   });
 }
 
-test("published Quality of Results remains selected through ballot, team and schedule", async ({ page }) => {
+test("published Quality of Results remains selected through ballot, team and schedule", async ({ page }, testInfo) => {
   const resultsEntry = manifest.snapshots.find((entry) => entry.performance_variant === "quality_of_results" && entry.publication_slot === "2026-09-27");
   expect(resultsEntry).toBeTruthy();
   await page.goto(urlFor("rankings", { season: "2026", family: "performance", variant: "quality_of_results", snapshot: resultsEntry.publication_slot }));
   await expectResolved(page, "rankings", resultsEntry, "Quality of Results");
   const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#download-ballot").click()]);
   expect(download.suggestedFilename()).toContain("quality-of-results");
-  const ballot = JSON.parse(await require("node:fs/promises").readFile(await download.path(), "utf8"));
-  expect(ballot.overall_rationale).toContain("Quality of Results");
+  const ballotPath = testInfo.outputPath("ballot.json");
+  await download.saveAs(ballotPath);
+  const ballot = JSON.parse(await require("node:fs/promises").readFile(ballotPath, "utf8"));
+  expect(ballot.overall_rationale).toContain("emphasizes wins and losses");
+  expect(ballot.overall_rationale).toContain("likelihood uses an exponent of 0.25");
   const ranking = require(`../../site/${resultsEntry.data_path}`).rankings.filter((row) => row.rated).slice(0, 25);
   expect(ballot.entries.map((entry) => entry.team_handle)).toEqual(ranking.map((row) => manifest.redditcfb.team_handles[row.team_id]));
   await page.locator('#rankings-body a[href*="team.html"]').first().click();
