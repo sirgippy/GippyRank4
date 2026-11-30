@@ -20,10 +20,12 @@ checkpoint 4, among named FBS conferences with at least six rated teams and at
 least one known FBS interconference game, pick the conference with the fewest
 such games per rated member. Resolve ties by conference name. Remove all
 eligible FBS interconference games involving that same conference at each of
-the two checkpoints. Retain its FCS games and measure component coverage,
-conference mean ranks, team-level rank shifts, and PMF total variation for
-the neutral arm and shifts for the matched Context arm. Choose the conferences
-using schedule connectivity before inspecting inferred ranks.
+the two checkpoints. Count only games between two distinct named FBS
+conferences for selection and withholding. Retain games against independents
+and FCS teams. Measure component coverage, conference mean ranks, team-level
+rank shifts, and PMF total variation for the neutral arm and shifts for the
+matched Context arm. Choose the conferences using schedule connectivity before
+inspecting inferred ranks.
 
 Rolling forecasts use the #201 score-blind weekly schedule, 48-hour evidence
 lag, and the unmodified #200 existing-policy likelihood fitted through 2021.

@@ -1,7 +1,7 @@
 {
   "input_sha256": {
     ".python-version": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398",
-    "docs/issue_295_global_neutral_protocol.md": "93e6328a300f4dd69a499163e3984f39f9b4cee72a1e1725e0e08fd8f093c9b5",
+    "docs/issue_295_global_neutral_protocol.md": "ed96a6656bee652a9d0b0dadf959921b170a33cc93ba2add239f57cbe65f543d",
     "scripts/run_issue_295_global_neutral.py": "9a47520f2c9b3fbbbe0976697b023ff329abf04fff41eab30e2a6b59a0a7a1b5",
     "src/gippyrank/performance_snapshot.py": "9433f64aebf7f1348b410d3050712ab276dda5a336f5bb3504a09ed6f3958e60",
     "src/gippyrank/performance_v1.py": "a4099b6566e75dde226dc3bf0cdbc96437361d700193ea4f1b68ab0ef63101af",
@@ -10,9 +10,9 @@
     "src/gippyrank/posterior/snapshots.py": "796ab3d2fecefe2672a6edf5e1ad61aa86284c362b0427e9224fe9abe40d94f8",
     "src/gippyrank/research/issue_201_prebowl_forecast.py": "e63f6319b1577847f298721462004b56e5ca973c22fd8fda0402c3641f68f56e",
     "src/gippyrank/research/issue_246_error_persistence.py": "7dda2b7b441d2efd7998e5f8c59062a0fb0da5efaa73545f6f26d454b5cd549c",
-    "src/gippyrank/research/issue_295_checkpoints.py": "7aa971d592b92a29a9779795ec4e25cb6444f4335c5501a7d5450291ae7d8bff",
-    "src/gippyrank/research/issue_295_forecasts.py": "aced2281ec46d4eb0c6599d67708be96a5a6d40edf92b207bcf76f2889692e58",
-    "src/gippyrank/research/issue_295_network.py": "0ff06cbc40c41053eb1708862e1f8a97679cb6989d28be569090590260872f07",
+    "src/gippyrank/research/issue_295_checkpoints.py": "8f6295dd8a104502235014046e32ee6d83c2f4c87cd301d02fcea638ae4eaf93",
+    "src/gippyrank/research/issue_295_forecasts.py": "a6979f9f9663dc2fab2cb08feaa7a1a37291de90476c0b6f89dc9b8d1120820f",
+    "src/gippyrank/research/issue_295_network.py": "8d4db2c8fe346dc4f01b7200af52b2aff295281ab2e7213aefdb8b9bc822ecbe",
     "src/gippyrank/research/issue_295_neutral.py": "05fb0204851712301cad9ae49645ef1bee00101f9297b960ac1c4ad39d075f2f",
     "src/gippyrank/research/issue_295_rankings.py": "3c4a813ca80ced7a154e123cfdb425467654ecc2d2827acf911ec12b86dfdfb2",
     "uv.lock": "5d4ac8b7e55111b44edd2996ccbc0d113fb0937dec21e9c6ad1b75b24e72e3ce"
@@ -37,20 +37,20 @@
       "sha256": "39b5206652317662c711ee6f09e4409974131398b555002b28fc5affcc924683"
     },
     "ranking_checkpoints.json": {
-      "bytes": 3790107,
-      "sha256": "b9241a23814ce11b8efff5d4059cec6c108e66a99b2aa71e7f6de1960bcd7cf5"
+      "bytes": 3791562,
+      "sha256": "e4deec3aaafc8b02f1d6aaf582d9c0f2f40f4243e4caf2dbccfedde4596894ab"
     },
     "ranking_pmfs.jsonl.gz": {
       "bytes": 8194630,
       "sha256": "be53586810c4c0933ea8baa02c31e6ca8bab6c0e54e11f3e64f23b7e3e57418a"
     },
     "ranking_teams.jsonl.gz": {
-      "bytes": 1302570,
-      "sha256": "9c0668ac42642a1e78b8af04f69e02e2507e5acad6896ada1202d98366bbd7d5"
+      "bytes": 1303147,
+      "sha256": "3f6db2821f9ba5504ded4dabce560ea9ebe0d900fb403ee9befc49fe24ec6c7d"
     },
     "schedule_sensitivity.json": {
-      "bytes": 138479,
-      "sha256": "152eef24b433647e7ae6c605b21e062895303fe66c4b31a0e9691d9f652c44b6"
+      "bytes": 138493,
+      "sha256": "92ff3b7a2e79d562ac89d27000b2bf152cb2059c0ad13aaa73d54340802ead98"
     }
   },
   "ranking": {
@@ -101,7 +101,8 @@
         "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
         "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/metadata.json": "1ad68d84cbf985f43a340ab3b5a89df794d3fad474e4c8cab2f88566f8a28573",
         "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/posterior_pmfs.csv": "3b7c53b579a2b78932af8dcf8079b05576fa1de3f7c45d8f5e1827185ef87edc",
-        "site/data/manifest.json": "c842eb791388563f5d0e9c5660481ce5d4dec6b2c7108590960ee48dd4c0f189"
+        "site/data/manifest.json": "c842eb791388563f5d0e9c5660481ce5d4dec6b2c7108590960ee48dd4c0f189",
+        "site/publish_config.json": "24a5293e546c8fe29b6b21bb3d53c91165db03c0a9c9036a7e430134022a163f"
       },
       "likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
       "publication_slot": "2026-11-29T12-52-07.960360Z",
@@ -125,7 +126,7 @@
       "source": "official 2026 publication"
     },
     "sensitivity_conferences": {
-      "2023": "SEC",
+      "2023": "ACC",
       "2025": "Big 12"
     }
   },

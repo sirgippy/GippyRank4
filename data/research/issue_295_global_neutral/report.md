@@ -20,18 +20,18 @@ The 2026 snapshot was `2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4`. It
 
 ## Schedule identification
 
-At checkpoint 2, the largest component covered 223–258 teams across the historical seasons. In 2023 it included 123 of 133 FBS teams. By checkpoint 4, all eligible FBS and FCS teams shared a component in all four seasons, with roughly seven completed games per FBS team. The official 2026 network covered 266 teams and used 1,550 games across 1,546 distinct opponent pairs, including 127 FBS–FCS games. The average FBS team had 11.9 unique opponents. Several FBS conferences averaged only two or three unique FBS opponents from outside their own conference, even late.
+At checkpoint 2, the largest component covered 223–258 teams across the historical seasons. In 2023 it included 123 of 133 FBS teams. By checkpoint 4, all eligible FBS and FCS teams shared a component in all four seasons, with roughly seven completed games per FBS team. The official 2026 network covered 266 teams and used 1,550 games across 1,546 distinct opponent pairs, including 127 FBS–FCS games. The average FBS team had 11.9 unique opponents. Several FBS conferences averaged only two or three unique FBS opponents from other conferences, even late.
 
-The predeclared schedule test removed the selected conference's direct FBS interconference games and retained its FCS games. All four perturbed networks still had one component, and all perturbed solves converged. Positive shifts mean worse expected ranks.
+The predeclared schedule test removed the selected conference's games against other named FBS conferences and retained games against independents and FCS opponents. All four perturbed networks still had one component, and all perturbed solves converged. Positive shifts mean worse expected ranks.
 
 | Season and checkpoint | Conference | Games withheld | Neutral conference mean rank shift | Context conference mean rank shift | Neutral mean PMF TV within conference |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 2023, 4 | SEC | 30 | +8.77 | −1.20 | 0.226 |
-| 2023, 7 | SEC | 42 | +11.61 | −0.11 | 0.328 |
+| 2023, 4 | ACC | 28 | +2.20 | −1.61 | 0.267 |
+| 2023, 7 | ACC | 32 | +1.16 | −1.53 | 0.217 |
 | 2025, 4 | Big 12 | 31 | +10.34 | +3.05 | 0.250 |
 | 2025, 7 | Big 12 | 31 | +12.47 | +4.91 | 0.332 |
 
-Other FBS teams shifted by 1.9–2.3 positions on average in absolute terms under the neutral model. As the 2023 SEC's external evidence grew from 30 to 42 eligible games, its neutral mean rank improved from 46.3 to 41.4 while the anchored Context mean stayed near 33.5. Additional games in the same period also contributed to these movements. The withholding results show how much conference placement depends on the cross-conference results even when paths through the wider network remain available.
+Other FBS teams shifted by 1.1–2.3 positions on average in absolute terms under the neutral model. As the 2023 ACC added four games against other FBS conferences between checkpoints, its full-evidence mean rank moved from 54.4 to 54.8 in Neutral and from 49.3 to 49.2 in Context. Withholding the ACC's interconference games shifted its mean by 1.2–2.2 ranks in Neutral and changed its team PMFs by 0.217–0.267 in mean total variation. The 2025 Big 12's neutral mean shifted by 10.3–12.5 ranks even though the wider network remained connected.
 
 ## Future-game forecasts
 

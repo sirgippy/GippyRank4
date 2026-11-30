@@ -24,6 +24,7 @@ from gippyrank.posterior.snapshots import (
     _game_from_included_row,
     _load_frozen_evidence,
     _read_included_game_rows,
+    _source_inference_configuration,
     load_pinned_likelihood,
     load_teams,
 )
@@ -269,47 +270,57 @@ def load_historical(
 
 def load_current(root: Path, slot: str | None) -> tuple[Checkpoint, dict[str, Any]]:
     manifest_path = root / "site/data/manifest.json"
-    published = read_json(manifest_path)
+    config_path = root / "site/publish_config.json"
     season = 2026
+    published = [
+        row
+        for row in read_json(manifest_path)["snapshots"]
+        if row["season"] == season
+        and row["snapshot_type"] == "weekly"
+        and row["publication_status"] == "official"
+        and row["valid"]
+    ]
     if slot is None:
         slot = max(
-            published["snapshots"],
-            key=lambda row: row["effective_cutoff"] or "",
+            (row for row in published if row.get("prior_family") == "context"),
+            key=lambda row: datetime.fromisoformat(row["effective_cutoff"]),
         )["publication_slot"]
-    sid = f"{season}-weekly-{slot}"
-    context_id = f"{sid}-context-v1.4"
-    history_id = f"{sid}-history"
-    quality_id = f"{context_id}-performance"
     publication_ids = {
-        row["snapshot_id"]
-        for row in published["snapshots"]
-        if row["publication_slot"] == slot
+        row["snapshot_id"] for row in published if row["publication_slot"] == slot
     }
-    if not {context_id, history_id, quality_id}.issubset(publication_ids):
+    sources = {
+        ("predictive", "context"): "Context",
+        ("predictive", "history"): "History",
+        ("performance",): "Quality of Play",
+    }
+    snapshots = {}
+    for row in read_json(config_path)["snapshots"]:
+        if row.get("publication_slot") != slot:
+            continue
+        path = root / row["source"]
+        for suffix, arm in sources.items():
+            if path.parts[-len(suffix) :] != suffix:
+                continue
+            metadata = read_json(path / "metadata.json")
+            snapshot_id = metadata["snapshot_id"]
+            if snapshot_id not in publication_ids:
+                continue
+            if arm in snapshots:
+                raise ValueError(f"{slot}: multiple official {arm} snapshots")
+            snapshots[arm] = Snapshot(snapshot_id, path, metadata)
+    if snapshots.keys() != set(sources.values()):
         raise ValueError(f"{slot}: incomplete official publication triplet")
 
-    base = root / f"data/processed/snapshots/{season}"
-    context_path = base / context_id / "predictive/context"
-    history_path = base / history_id / "predictive/history"
-    quality_path = base / context_id / "performance"
-    snapshots = {
-        arm: Snapshot(snapshot_id, path, read_json(path / "metadata.json"))
-        for arm, path, snapshot_id in (
-            ("Context", context_path, context_id),
-            ("History", history_path, history_id),
-            ("Quality of Play", quality_path, quality_id),
-        )
-    }
     context = snapshots["Context"]
     history = snapshots["History"]
+    quality = snapshots["Quality of Play"]
+    context_path = context.directory
     validate_context_source(context, root)
-    validate_performance_against_context(context, snapshots["Quality of Play"])
+    validate_performance_against_context(context, quality)
     meta = context.metadata
     parity_fields = (
         "effective_cutoff",
-        "included_game_rows_sha256",
         "historical_likelihood_sha256",
-        "posterior_inference_configuration",
         "fcs_population_size",
         "fcs_fallback_team_ids",
     )
@@ -335,10 +346,16 @@ def load_current(root: Path, slot: str | None) -> tuple[Checkpoint, dict[str, An
         teams=teams,
         team_rows=team_rows,
     )
+    if config != _source_inference_configuration(history.directory, history.metadata):
+        raise ValueError("official History and Context inference settings do not match")
     digest = included_game_rows_sha256(rows)
-    if digest != meta["included_game_rows_sha256"] or any(
-        _read_included_game_rows(path / "included_games.csv") != rows
-        for path in (history_path, quality_path)
+    if (
+        digest != meta["included_game_rows_sha256"]
+        or digest != history.metadata.get("included_game_rows_sha256", digest)
+        or any(
+            _read_included_game_rows(path / "included_games.csv") != rows
+            for path in (history.directory, quality.directory)
+        )
     ):
         raise ValueError("official 2026 matchup rows differ across arms")
 
@@ -372,7 +389,9 @@ def load_current(root: Path, slot: str | None) -> tuple[Checkpoint, dict[str, An
     provenance = {
         "source": "official 2026 publication",
         "publication_slot": slot,
-        "snapshot_ids": [context_id, history_id, quality_id],
+        "snapshot_ids": [
+            snapshot.snapshot_id for snapshot in (context, history, quality)
+        ],
         "evidence_ids_sha256": sha256_json([game.game_id for game in games]),
         "evidence_rows_sha256": digest,
         "likelihood_sha256": meta["historical_likelihood_sha256"],
@@ -387,7 +406,7 @@ def load_current(root: Path, slot: str | None) -> tuple[Checkpoint, dict[str, An
             )
         },
     }
-    paths = [manifest_path, context_prior, history_prior]
+    paths = [manifest_path, config_path, context_prior, history_prior]
     for snapshot in snapshots.values():
         paths.extend(
             snapshot.directory / filename

@@ -147,6 +147,10 @@ def score_season(
             games = [benchmark.game_from_outcome(row) for row in included]
             result = infer_neutral(teams, games, likelihood, config)
             report = diagnostics(result, teams)
+            if not report["converged"]:
+                raise RuntimeError(
+                    f"{season}/{cutoff}: forecast BP did not converge: {report}"
+                )
             if report["invalid_team_ids"]:
                 raise ValueError(f"{season}/{cutoff}: invalid PMFs: {report}")
             if result.raw_game_factor_count != len(games):

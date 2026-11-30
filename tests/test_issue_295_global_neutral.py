@@ -1,6 +1,7 @@
 """Contract coverage for the issue #295 research ablation."""
 
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,11 +10,17 @@ from gippyrank.posterior.engine import Game, LikelihoodV1, Team, infer_posterior
 from gippyrank.posterior.snapshots import load_pinned_likelihood
 from gippyrank.research import issue_295_neutral as neutral
 from gippyrank.research.issue_201_prebowl_forecast import _evidence_hashes, sha256_json
-from gippyrank.research.issue_295_checkpoints import LIKELIHOOD_PATH, historical_games
+from gippyrank.research.issue_295_checkpoints import (
+    LIKELIHOOD_PATH,
+    historical_games,
+    load_current,
+)
 from gippyrank.research.issue_295_forecasts import (
     affiliation_matchup,
+    score_season,
     validate_forecast_evidence,
 )
+from gippyrank.research.issue_295_network import game_connection, is_interconference_fbs
 
 CONFIGURATION = {"max_iterations": 500, "tolerance": 1e-9, "damping": 0.35}
 
@@ -156,3 +163,81 @@ def test_forecast_affiliations_follow_conference_membership():
         affiliation_matchup({**same, "away_conference": "FBS Independents"})
         == "independent"
     )
+
+
+@pytest.mark.parametrize("home_conference", ["SEC", "FBS Independents"])
+def test_independent_games_are_excluded_from_interconference_evidence(home_conference):
+    game = Game("1", "1", "2", "fbs", "fbs", 21, 10)
+    conferences = {"1": home_conference, "2": "FBS Independents"}
+    assert game_connection(game, conferences) == "independent"
+    assert not is_interconference_fbs(game, conferences)
+    assert is_interconference_fbs(game, {"1": "SEC", "2": "ACC"})
+
+
+def test_replay_official_publication_with_repaired_snapshot_ids():
+    root = Path(__file__).resolve().parents[1]
+    checkpoint, provenance = load_current(root, "2026-09-08")
+    assert provenance["publication_slot"] == "2026-09-08"
+    assert len(checkpoint.games) == 171
+    prefix = "2026-weekly-2026-09-08T11-43-00.275833Z"
+    assert provenance["snapshot_ids"] == [
+        f"{prefix}-context-v1.4-issue-238",
+        f"{prefix}-history-issue-238",
+        f"{prefix}-context-v1.4-issue-238-performance",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("slot", "game_count"), [("2026-09-13", 291), ("2026-09-20", 410)]
+)
+def test_replay_official_publication_with_legacy_history_metadata(slot, game_count):
+    root = Path(__file__).resolve().parents[1]
+    checkpoint, provenance = load_current(root, slot)
+    assert len(checkpoint.games) == game_count
+    assert provenance["publication_slot"] == slot
+
+
+def test_forecast_replay_rejects_unconverged_normalized_pmfs(tmp_path):
+    cutoff = "2024-09-08T00:00:00+00:00"
+    outcomes = [
+        {
+            "game_id": str(index),
+            "game_row_sha256": str(index),
+            "kickoff_utc": "2024-09-01T00:00:00+00:00",
+            "completed": True,
+            "season_type": "regular",
+            "home_id": str(index),
+            "away_id": str((index + 1) % 3),
+            "home_subdivision": "fbs",
+            "away_subdivision": "fbs",
+            "home_points": 34,
+            "away_points": 10,
+            "neutral_site": False,
+        }
+        for index in range(3)
+    ]
+    priors = {
+        str(index): {"population": 4, "team_name": f"Team {index}"}
+        for index in range(3)
+    }
+    job = {
+        "plan": {"season": 2024, "cutoffs_utc": [cutoff], "games": []},
+        "outcomes": outcomes,
+        "baseline": {"History_existing": {}, "Context_existing": {}},
+        "priors": {"History_existing": priors, "Context_existing": priors},
+        "fcs_support": 1,
+        "likelihood": load_pinned_likelihood(LIKELIHOOD_PATH),
+        "configuration": {**CONFIGURATION, "max_iterations": 1},
+        "evidence": {
+            (2024, cutoff, "existing"): {
+                **_evidence_hashes(outcomes, []),
+                "posterior_team_count": 3,
+                "fcs_fallback_team_count": 0,
+            }
+        },
+        "pmf_path": tmp_path / "pmfs.jsonl.gz",
+    }
+    with pytest.raises(
+        RuntimeError, match=r"forecast BP did not converge.*'invalid_team_ids': \[\]"
+    ):
+        score_season(job)

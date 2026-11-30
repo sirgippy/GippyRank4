@@ -34,7 +34,9 @@ def game_connection(game: Game, conferences: dict[str, str]) -> str:
     pair = conference_pair(game, conferences)
     if pair is None:
         return "unknown_conference"
-    if pair[0] == pair[1] and pair[0].lower() not in INDEPENDENT:
+    if any(label.casefold() in INDEPENDENT for label in pair):
+        return "independent"
+    if pair[0] == pair[1]:
         return "within_conference"
     return "cross_conference"
 
