@@ -324,6 +324,15 @@ def _load_source(
     )
 
 
+def _ranking_order(row: dict[str, Any]) -> tuple[bool, float, str, str]:
+    return (
+        not row["rated"],
+        row["expected_rank"] if row["rated"] else math.inf,
+        row["team_name"],
+        row["team_id"],
+    )
+
+
 def _rankings(source: _Source, pmfs: dict[str, np.ndarray]) -> list[dict[str, Any]]:
     ranked = []
     for team_id, row in source.rankings.items():
@@ -343,14 +352,7 @@ def _rankings(source: _Source, pmfs: dict[str, np.ndarray]) -> list[dict[str, An
                 **_summary(pmfs[team_id]),
             }
         )
-    ranked.sort(
-        key=lambda row: (
-            not row["rated"],
-            row["expected_rank"] if row["rated"] else math.inf,
-            row["team_name"],
-            row["team_id"],
-        )
-    )
+    ranked.sort(key=_ranking_order)
     for index, row in enumerate(ranked, 1):
         row["display_rank"] = index if row["rated"] else "NR"
     return ranked
@@ -413,6 +415,70 @@ def _write_pmfs(path: Path, pmfs: dict[str, np.ndarray]) -> None:
             for rank, probability in enumerate(pmfs[team_id], 1)
         ],
     )
+
+
+def _validate_ranking_artifacts(
+    directory: Path,
+    rankings: list[dict[str, Any]],
+    *,
+    use_published_expected_ranks: bool = False,
+) -> None:
+    """Check stored rankings against PMF summaries across numerical backends."""
+    stored_rankings = json.loads((directory / "rankings.json").read_text())
+    _require(
+        isinstance(stored_rankings, list) and len(stored_rankings) == len(rankings),
+        "Ranking population mismatch",
+    )
+    if use_published_expected_ranks:
+        # Floating-point reductions can turn an expected-rank near-tie into
+        # an exact tie on another backend. Use the published means for the
+        # sort, then verify every mean against the PMF within tolerance.
+        _require(
+            all(
+                isinstance(row, dict)
+                and isinstance(row.get("team_id"), str)
+                and type(row.get("expected_rank")) is float
+                and math.isfinite(row["expected_rank"])
+                for row in stored_rankings
+            ),
+            "Invalid published ranking identity or expected rank",
+        )
+        means = {row["team_id"]: row["expected_rank"] for row in stored_rankings}
+        _require(
+            means.keys() == {row["team_id"] for row in rankings},
+            "Ranking team population mismatch",
+        )
+        ordered = sorted(
+            rankings,
+            key=lambda row: _ranking_order(
+                {**row, "expected_rank": means[row["team_id"]]}
+            ),
+        )
+        rankings = [
+            {**row, "display_rank": index if row["rated"] else "NR"}
+            for index, row in enumerate(ordered, 1)
+        ]
+    for stored, expected in zip(stored_rankings, rankings, strict=True):
+        _require(
+            isinstance(stored, dict) and stored.keys() == expected.keys(),
+            "Ranking fields mismatch",
+        )
+        for key, value in expected.items():
+            actual = stored[key]
+            matches = (
+                type(actual) is float
+                and math.isclose(actual, value, rel_tol=0, abs_tol=1e-12)
+                if type(value) is float
+                else type(actual) is type(value) and actual == value
+            )
+            _require(matches, "Ranking summaries, order or evidence counts mismatch")
+    with (directory / "rankings.csv").open(newline="", encoding="utf-8") as handle:
+        csv_rows = list(csv.DictReader(handle))
+    expected_csv = [
+        {key: "" if value is None else str(value) for key, value in row.items()}
+        for row in stored_rankings
+    ]
+    _require(csv_rows == expected_csv, "Ranking CSV mismatch")
 
 
 def validate_quality_of_results_against_context(
@@ -498,33 +564,7 @@ def validate_quality_of_results_against_context(
             np.allclose(pmfs[team.team_id], expected, atol=PMF_TOLERANCE, rtol=0),
             f"Prior stripping mismatch: {team.team_id}",
         )
-    rankings = _rankings(source, pmfs)
-    stored_rankings = json.loads((directory / "rankings.json").read_text())
-    _require(
-        isinstance(stored_rankings, list) and len(stored_rankings) == len(rankings),
-        "Ranking population mismatch",
-    )
-    for stored, expected in zip(stored_rankings, rankings, strict=True):
-        _require(
-            isinstance(stored, dict) and stored.keys() == expected.keys(),
-            "Ranking fields mismatch",
-        )
-        for key, value in expected.items():
-            actual = stored[key]
-            matches = (
-                type(actual) is float
-                and math.isclose(actual, value, rel_tol=0, abs_tol=1e-12)
-                if type(value) is float
-                else type(actual) is type(value) and actual == value
-            )
-            _require(matches, "Ranking summaries, order or evidence counts mismatch")
-    with (directory / "rankings.csv").open(newline="", encoding="utf-8") as handle:
-        csv_rows = list(csv.DictReader(handle))
-    expected_csv = [
-        {key: "" if value is None else str(value) for key, value in row.items()}
-        for row in stored_rankings
-    ]
-    _require(csv_rows == expected_csv, "Ranking CSV mismatch")
+    _validate_ranking_artifacts(directory, _rankings(source, pmfs))
     diagnostics = _read_json(directory / "diagnostics.json")
     config = source.identity["posterior_inference_configuration"]
     _require(

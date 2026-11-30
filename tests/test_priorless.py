@@ -51,3 +51,64 @@ def test_priorless_record_ignores_margin_while_play_and_results_use_it():
         changed = infer_priorless(TEAMS, larger_win, LIKELIHOOD, variant, **CONFIG)
         same = np.allclose(original.pmfs["a"], changed.pmfs["a"], rtol=0, atol=1e-12)
         assert same == (variant == "quality_of_record")
+
+
+def test_snapshot_validation_allows_only_numerical_summary_roundoff(monkeypatch):
+    from pathlib import Path
+
+    from gippyrank import priorless_snapshot
+    from gippyrank.performance_snapshot import _as_snapshot
+
+    root = Path(__file__).resolve().parents[1]
+    directory = next(
+        root.glob("data/processed/snapshots/2026/*09-08*/priorless/quality_of_play")
+    )
+    snapshot = _as_snapshot(directory)
+    context = root / snapshot.metadata["source_context_path"]
+    summarize = priorless_snapshot._rankings
+    adjustment = 2e-13
+
+    def rounded_rankings(source, pmfs):
+        rows = summarize(source, pmfs)
+        rows[0]["expected_rank"] += adjustment
+        return rows
+
+    monkeypatch.setattr(priorless_snapshot, "_rankings", rounded_rankings)
+    priorless_snapshot.validate_priorless_against_context(context, snapshot, root=root)
+
+    adjustment = 1e-7
+    with pytest.raises(ValueError, match="Ranking summaries"):
+        priorless_snapshot.validate_priorless_against_context(
+            context, snapshot, root=root
+        )
+
+
+def test_snapshot_validation_preserves_published_order_of_numerical_ties(monkeypatch):
+    from pathlib import Path
+
+    from gippyrank import priorless_snapshot
+    from gippyrank.performance_snapshot import _as_snapshot
+    from gippyrank.quality_of_results_snapshot import _ranking_order
+
+    root = Path(__file__).resolve().parents[1]
+    directory = next(
+        root.glob("data/processed/snapshots/2026/*09-08*/priorless/quality_of_record")
+    )
+    snapshot = _as_snapshot(directory)
+    context = root / snapshot.metadata["source_context_path"]
+    summarize = priorless_snapshot._rankings
+
+    def tied_rankings(source, pmfs):
+        rows = summarize(source, pmfs)
+        tied_ids = {"2628", "239", "97"}
+        mean = min(row["expected_rank"] for row in rows if row["team_id"] in tied_ids)
+        for row in rows:
+            if row["team_id"] in tied_ids:
+                row["expected_rank"] = mean
+        rows.sort(key=_ranking_order)
+        for index, row in enumerate(rows, 1):
+            row["display_rank"] = index if row["rated"] else "NR"
+        return rows
+
+    monkeypatch.setattr(priorless_snapshot, "_rankings", tied_rankings)
+    priorless_snapshot.validate_priorless_against_context(context, snapshot, root=root)

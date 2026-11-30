@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import json
 import shutil
 import tempfile
@@ -40,6 +39,7 @@ from gippyrank.quality_of_results_snapshot import (
     _Source,
     _validate_convergence,
     _validate_pmfs,
+    _validate_ranking_artifacts,
     _write_csv,
     _write_pmfs,
 )
@@ -154,20 +154,9 @@ def _validate(
                 f"Unrated Priorless team {team.team_id} must be uniform",
             )
 
-    ranked = _rankings(source, pmfs)
-    stored = json.loads((directory / "rankings.json").read_text(encoding="utf-8"))
-    _require(
-        stored == ranked, "Priorless ranking summaries, order or rated status mismatch"
+    _validate_ranking_artifacts(
+        directory, _rankings(source, pmfs), use_published_expected_ranks=True
     )
-    with (directory / "rankings.csv").open(newline="", encoding="utf-8") as handle:
-        _require(
-            list(csv.DictReader(handle))
-            == [
-                {key: "" if value is None else str(value) for key, value in row.items()}
-                for row in ranked
-            ],
-            "Priorless ranking CSV mismatch",
-        )
 
     diagnostics = _read_json(directory / "diagnostics.json")
     config = source.identity["posterior_inference_configuration"]
