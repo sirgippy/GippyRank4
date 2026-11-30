@@ -1,0 +1,554 @@
+{
+  "input_sha256": {
+    ".python-version": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398",
+    "docs/issue_295_global_neutral_protocol.md": "93e6328a300f4dd69a499163e3984f39f9b4cee72a1e1725e0e08fd8f093c9b5",
+    "scripts/run_issue_295_global_neutral.py": "9a47520f2c9b3fbbbe0976697b023ff329abf04fff41eab30e2a6b59a0a7a1b5",
+    "src/gippyrank/performance_snapshot.py": "9433f64aebf7f1348b410d3050712ab276dda5a336f5bb3504a09ed6f3958e60",
+    "src/gippyrank/performance_v1.py": "a4099b6566e75dde226dc3bf0cdbc96437361d700193ea4f1b68ab0ef63101af",
+    "src/gippyrank/posterior/engine.py": "b4bd2b721f6e2508f6fe1deb338dc776cdd7b7faba7479d9f1425979bcaf415a",
+    "src/gippyrank/posterior/predictive.py": "2d72ab82990a0ee7e3089cdc4b18d18c9d78628781f4fc9b9f54b0d889467056",
+    "src/gippyrank/posterior/snapshots.py": "796ab3d2fecefe2672a6edf5e1ad61aa86284c362b0427e9224fe9abe40d94f8",
+    "src/gippyrank/research/issue_201_prebowl_forecast.py": "e63f6319b1577847f298721462004b56e5ca973c22fd8fda0402c3641f68f56e",
+    "src/gippyrank/research/issue_246_error_persistence.py": "7dda2b7b441d2efd7998e5f8c59062a0fb0da5efaa73545f6f26d454b5cd549c",
+    "src/gippyrank/research/issue_295_checkpoints.py": "7aa971d592b92a29a9779795ec4e25cb6444f4335c5501a7d5450291ae7d8bff",
+    "src/gippyrank/research/issue_295_forecasts.py": "aced2281ec46d4eb0c6599d67708be96a5a6d40edf92b207bcf76f2889692e58",
+    "src/gippyrank/research/issue_295_network.py": "0ff06cbc40c41053eb1708862e1f8a97679cb6989d28be569090590260872f07",
+    "src/gippyrank/research/issue_295_neutral.py": "05fb0204851712301cad9ae49645ef1bee00101f9297b960ac1c4ad39d075f2f",
+    "src/gippyrank/research/issue_295_rankings.py": "3c4a813ca80ced7a154e123cfdb425467654ecc2d2827acf911ec12b86dfdfb2",
+    "uv.lock": "5d4ac8b7e55111b44edd2996ccbc0d113fb0937dec21e9c6ad1b75b24e72e3ce"
+  },
+  "issue": 295,
+  "model": "Historical Likelihood V1 and posterior V1 with uniform FBS and FCS priors",
+  "outputs": {
+    "forecast_checkpoints.json": {
+      "bytes": 76195,
+      "sha256": "9b64953032296213fc2e3ea88dc69c97ab4952bc58074e8e9be41f3cfd1ba204"
+    },
+    "forecast_pmfs.jsonl.gz": {
+      "bytes": 18736121,
+      "sha256": "16ca83e8de96fc7ae59b228969510fe213961ac0bec231394a6dbe4bce17d6ad"
+    },
+    "forecast_scores.jsonl.gz": {
+      "bytes": 879343,
+      "sha256": "8270f7ca81ebdf71b492d8cb65c508eb15324a653c5b0773698e256d16f779a1"
+    },
+    "forecast_summary.json": {
+      "bytes": 369239,
+      "sha256": "39b5206652317662c711ee6f09e4409974131398b555002b28fc5affcc924683"
+    },
+    "ranking_checkpoints.json": {
+      "bytes": 3790107,
+      "sha256": "b9241a23814ce11b8efff5d4059cec6c108e66a99b2aa71e7f6de1960bcd7cf5"
+    },
+    "ranking_pmfs.jsonl.gz": {
+      "bytes": 8194630,
+      "sha256": "be53586810c4c0933ea8baa02c31e6ca8bab6c0e54e11f3e64f23b7e3e57418a"
+    },
+    "ranking_teams.jsonl.gz": {
+      "bytes": 1302570,
+      "sha256": "9c0668ac42642a1e78b8af04f69e02e2507e5acad6896ada1202d98366bbd7d5"
+    },
+    "schedule_sensitivity.json": {
+      "bytes": 138479,
+      "sha256": "152eef24b433647e7ae6c605b21e062895303fe66c4b31a0e9691d9f652c44b6"
+    }
+  },
+  "ranking": {
+    "historical": {
+      "inference": {
+        "damping": 0.35,
+        "max_iterations": 500,
+        "tolerance": 1e-09
+      },
+      "issue192_manifest_sha256": "89feed8c3ea3040648b627085bc568d8d2da70222ae1b81698e9b61584e60165",
+      "issue192_outputs": {
+        "evidence.json": "e58faa21c41042a70c740489ccaa0e9c4a1240fe0bd7fe7f2f9f59df693317e5",
+        "inference_panel.jsonl.gz": "e33e17f7de4fef7bd2dce5163925cb54f34eb453806bc40973512747c3fa2727"
+      },
+      "likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "raw_game_files": {
+        "2022-fcs.json": "a20030838476f73d1f3aea63bba57ed1ecfa03f99e95cee5c2a780deeee05816",
+        "2022.json": "3b4d9d353faa8ca9312534ded0747bdaa1cdcca21e89fcff1458980ab9f00747",
+        "2023-fcs.json": "df5bb461fe8f3e302eb1d5f52896b509d7f5660364d3d43643c5c540e5476817",
+        "2023.json": "417fb8191bec11e20fb2370e5510a2ff8a85cc67f07ec4371e873a935f9af35f",
+        "2024-fcs.json": "3cb6327c61d807fd4b8dfe669f0905694afa67164770ab2e997773ea2aaa72c5",
+        "2024.json": "9aeccada4e63f4ddf22d676eb55dbded71fd9bdb3ac07202ee44ed8f47d93f93",
+        "2025-fcs.json": "38329f854c0df38d17b34d5f7841753d6638d7377592dcf743cb4e27cbd9d32f",
+        "2025.json": "6312d8406be09dee0064069668fc40879dd0736ed3e49946c6c72192e6a0e4fc"
+      }
+    },
+    "official": {
+      "evidence_ids_sha256": "24595b2d85d4c149bba7d9d73bab1f5a6d0624e5e871ee84cfa8940e89e05f13",
+      "evidence_rows_sha256": "b11184d331ed21c5371a006bfc10bfd9b2c3b7b32504a1f0bd75501ca97f6e8f",
+      "inference": {
+        "damping": 0.35,
+        "max_iterations": 500,
+        "tolerance": 1e-09
+      },
+      "input_sha256": {
+        "data/processed/preseason/context_v1_4/annual/2026/predictions.csv": "70a8e6c49f159eb91d5108acee0829f9194a51865198ee663c6af40037027a9a",
+        "data/processed/preseason/history/annual/2026/predictions.csv": "0b3454a09288019e17739869c42aed3123fdda2163694f52f63bca65baf37f90",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/performance/diagnostics.json": "2adb91d37cb8351dd44c899a265a60f61d0a80c93990734b044ca5a01ccb8204",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/performance/included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/performance/metadata.json": "c9995b4cd353357c9119e4623815b32f07364ceab2e0948b912270aef446a475",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/performance/posterior_pmfs.csv": "e23604094bd112df0ecc0046b5a9e7a1ce5cda23de28ae110004475f747bb4f7",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/predictive/context/diagnostics.json": "b3c84872c185e5e691827b0c4c8b8fa273b13e3d53cb0ce201550d13decb267d",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/predictive/context/included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/predictive/context/metadata.json": "645e71f45b71206f12c6f6d9e073429d1452d849877e5eeeed5939eac713ec1b",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/predictive/context/posterior_pmfs.csv": "2c6ae6fa1ee3345c299631ba6fa96e2fab400c0a0374bdbb0fbe0da16fe40b08",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/predictive/context/rankings.csv": "bf1b6027c827cab0c8326aef46bcf0316787fb2ad886b7d3b0c8c24e04a87dbb",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/diagnostics.json": "914c00831db0a0954e9cb47d835c9e42b7f341d89c53851c94f1abbcb83b2d86",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/metadata.json": "1ad68d84cbf985f43a340ab3b5a89df794d3fad474e4c8cab2f88566f8a28573",
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/posterior_pmfs.csv": "3b7c53b579a2b78932af8dcf8079b05576fa1de3f7c45d8f5e1827185ef87edc",
+        "site/data/manifest.json": "c842eb791388563f5d0e9c5660481ce5d4dec6b2c7108590960ee48dd4c0f189"
+      },
+      "likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "publication_slot": "2026-11-29T12-52-07.960360Z",
+      "reference_inference": {
+        "Context": {
+          "converged": true,
+          "iterations": 128,
+          "max_message_delta": 9.618933982658007e-10
+        },
+        "History": {
+          "converged": true,
+          "iterations": 130,
+          "max_message_delta": 9.907789727536809e-10
+        }
+      },
+      "snapshot_ids": [
+        "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4",
+        "2026-weekly-2026-11-29T12-52-07.960360Z-history",
+        "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4-performance"
+      ],
+      "source": "official 2026 publication"
+    },
+    "sensitivity_conferences": {
+      "2023": "SEC",
+      "2025": "Big 12"
+    }
+  },
+  "rolling_forecast": {
+    "baseline_arms": [
+      {
+        "likelihood_sha256": "c56520a9c8fd1c62985941d9de413edecdfa89f1ab7a3baf714e5d111154e8e1",
+        "model_arm": "History_existing",
+        "policy": "existing",
+        "prior_family": "History",
+        "prior_row_sha256_by_season": {
+          "2022": "38d57ceac2ab231c1023798f4b8f9b11c3206702f10c768700c9704075c39fc3",
+          "2023": "f8f410553adc679abe0163c49a0d300a69e8a25e41bd8551a8ea8bb2b6d1b7b5",
+          "2024": "e308ef0785b7c452c62b64392eb19dd8e9c49498b8ea2682ba36d7af155f7e3c",
+          "2025": "cd17bb826b2a1453a419c00140fe3db82a2001167d39af99e97659f0174301e9"
+        }
+      },
+      {
+        "likelihood_sha256": "c56520a9c8fd1c62985941d9de413edecdfa89f1ab7a3baf714e5d111154e8e1",
+        "model_arm": "Context_existing",
+        "policy": "existing",
+        "prior_family": "Context",
+        "prior_row_sha256_by_season": {
+          "2022": "e57d4b617b10a297ad3788f46e0949fef72f8c7112004ee160873c41b8cb35c2",
+          "2023": "fe3579b94320b5bf19e8b64d1d7d092bf2d4ec8dbc2e2ab2d8dd9f0e977b1f20",
+          "2024": "bdf6eab8a92a47dc42aa3793b12a5770d75f5d7f3ea4e6f0be4bec6f448a2eb2",
+          "2025": "a3a15dfa4ff3686c3150a1d3080a97c27eeef8ed44ffd1a9a2a5617fa07f08bf"
+        }
+      }
+    ],
+    "inference": {
+      "damping": 0.35,
+      "max_iterations": 500,
+      "tolerance": 1e-09
+    },
+    "issue200_fit": {
+      "bundle_manifest_expected_sha256": "c5a80a6e5aa1415bacfe3cc373cfbbc6cfe02465f33be202d8ce26962cb8419c",
+      "bundle_sha256": "c5a80a6e5aa1415bacfe3cc373cfbbc6cfe02465f33be202d8ce26962cb8419c",
+      "fit_origin_by_season_policy": {
+        "2022": {
+          "existing": {
+            "forward_only": true,
+            "trained_through_season": 2021,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          },
+          "pre_bowl": {
+            "forward_only": true,
+            "trained_through_season": 2021,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          }
+        },
+        "2023": {
+          "existing": {
+            "forward_only": true,
+            "trained_through_season": 2022,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          },
+          "pre_bowl": {
+            "forward_only": true,
+            "trained_through_season": 2022,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          }
+        },
+        "2024": {
+          "existing": {
+            "forward_only": true,
+            "trained_through_season": 2023,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          },
+          "pre_bowl": {
+            "forward_only": true,
+            "trained_through_season": 2023,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          }
+        },
+        "2025": {
+          "existing": {
+            "forward_only": true,
+            "trained_through_season": 2024,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          },
+          "pre_bowl": {
+            "forward_only": true,
+            "trained_through_season": 2024,
+            "training_seasons": [
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ]
+          }
+        }
+      },
+      "fitted_models_sha256": "db7442a8c4ebc495bcdf47b5f646a6ef3ca1c1ef0c4782bcd91253df223d3304",
+      "fitted_prior_arm_count": 4,
+      "manifest_sha256": "12bb43aa49009a849b0ca3ebdf8110f92fa6c3bff6df1bcc32aa1e473c08dbe5",
+      "target_seasons": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "training_seasons": [
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ]
+    },
+    "issue201_inputs": {
+      "forecast_scores.csv": {
+        "bytes": 21710645,
+        "sha256": "fbc5c51f0747d4d11c3d31d8eb032f32ad65c8abe41f0307b295415a264351bb"
+      },
+      "forecast_summary.csv": {
+        "bytes": 62725,
+        "sha256": "c288b5ad6f024b3fba221536e2ed311639dd57da08478a4a758670eed1580ffd"
+      },
+      "manifest.json": {
+        "bytes": 22278,
+        "sha256": "c6103fafc8fdf0e6abc074214013bcc07f3db5afa6cdf22b03de851f2fb5653d"
+      },
+      "replay_evidence.jsonl.gz": {
+        "bytes": 4981202,
+        "sha256": "2bc922ba47ded55b20672b42e21924cf915c5a7599966b7b923489485171f89d"
+      }
+    },
+    "likelihood": {
+      "artifact_kind": "matched_historical_likelihood_issue_200",
+      "beta": [
+        -152.150766890495,
+        564.4744303999648,
+        -278.77123729114976,
+        -10.437149409423766,
+        -307.80269701502016,
+        12.522582918870675,
+        28.762542128312628,
+        -194.83882251774412,
+        3.140427894968828,
+        27.728224997780792,
+        -34.60200823566607,
+        77.8150139788382,
+        -133.58550495632738,
+        -31.964054111054633,
+        15.25365297648075,
+        93.12977719725313,
+        33.44959503070139,
+        51.76841963256221,
+        23.534715860757082,
+        -35.339100003913615,
+        9.99670508186327,
+        16.904883755385658,
+        51.48521444008005,
+        -0.8791681356620623,
+        -2.052258149130881,
+        -140.57765154283877,
+        511.8316992577334,
+        -312.2618503715853,
+        -7.821798694793537,
+        -250.84524165171044,
+        50.795684771076374,
+        -8.907568572721006,
+        -349.31198530452076,
+        2.571709616528857
+      ],
+      "degrees_of_freedom": 15.0,
+      "feature_count": 34,
+      "fit_kind": "weighted_pseudo",
+      "fitting_recipe": "eight weighted-pseudo Student-t IRLS iterations; same surface, pair weights, and fit semantics as historical likelihood V1",
+      "included_game_count": 26164,
+      "included_game_ids_sha256": "d764f670e598a30297705ffb9e154629e24ef39612d0c893cadfb864f201015a",
+      "missing_rank_or_score_games": {
+        "away": 16,
+        "home": 16
+      },
+      "optimizer": {
+        "convergence_assessed": false,
+        "convergence_status": "not_assessed_fixed_iteration_recipe",
+        "iterations": 8,
+        "method": "iteratively reweighted least squares",
+        "objective": "weighted_pseudo"
+      },
+      "pairing_game_counts": {
+        "fbs-fbs": 13690,
+        "fbs-fcs": 1716,
+        "fcs-fcs": 10758
+      },
+      "pairing_method_game_counts": {
+        "same_system": 26164
+      },
+      "policy": "existing",
+      "rank_pair_pseudo_observations": 1887398,
+      "scale": 13.230607130297555,
+      "student_t_df": 15.0,
+      "training_seasons": "2003-2021"
+    },
+    "raw_game_files": {
+      "2022-fcs.json": {
+        "bytes": 638280,
+        "row_count": 822,
+        "sha256": "a20030838476f73d1f3aea63bba57ed1ecfa03f99e95cee5c2a780deeee05816"
+      },
+      "2022.json": {
+        "bytes": 702663,
+        "row_count": 896,
+        "sha256": "3b4d9d353faa8ca9312534ded0747bdaa1cdcca21e89fcff1458980ab9f00747"
+      },
+      "2023-fcs.json": {
+        "bytes": 631762,
+        "row_count": 811,
+        "sha256": "df5bb461fe8f3e302eb1d5f52896b509d7f5660364d3d43643c5c540e5476817"
+      },
+      "2023.json": {
+        "bytes": 713333,
+        "row_count": 910,
+        "sha256": "417fb8191bec11e20fb2370e5510a2ff8a85cc67f07ec4371e873a935f9af35f"
+      },
+      "2024-fcs.json": {
+        "bytes": 680618,
+        "row_count": 871,
+        "sha256": "3cb6327c61d807fd4b8dfe669f0905694afa67164770ab2e997773ea2aaa72c5"
+      },
+      "2024.json": {
+        "bytes": 723364,
+        "row_count": 920,
+        "sha256": "9aeccada4e63f4ddf22d676eb55dbded71fd9bdb3ac07202ee44ed8f47d93f93"
+      },
+      "2025-fcs.json": {
+        "bytes": 689424,
+        "row_count": 879,
+        "sha256": "38329f854c0df38d17b34d5f7841753d6638d7377592dcf743cb4e27cbd9d32f"
+      },
+      "2025.json": {
+        "bytes": 736267,
+        "row_count": 934,
+        "sha256": "6312d8406be09dee0064069668fc40879dd0736ed3e49946c6c72192e6a0e4fc"
+      }
+    },
+    "schedule_plan": {
+      "bytes": 6139318,
+      "manifest_sha256": "dc3b454cfef41a121b15e3eb9b72f0bfbf44c6bc616727caaccdb90df2db62f1",
+      "path_label": "issue_201_schedule_plan.json",
+      "sha256": "ec498d8d533b48c6e820b140be69d0310430ce50c4423c99379dc4c5d5018a93"
+    },
+    "scored_games": 3483
+  },
+  "runtime": {
+    "architecture": "x86_64",
+    "blas_threads": 1,
+    "numpy": "2.5.2",
+    "platform": "Linux",
+    "python": "3.13.15",
+    "scipy": "1.18.1"
+  },
+  "schema_version": 1
+}
