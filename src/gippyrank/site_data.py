@@ -1596,7 +1596,7 @@ def _validate_metadata(metadata: dict[str, Any], source: Path) -> None:
                 f"{source}: Priorless requires in-season evidence and pinned likelihood"
             )
         return
-    if metadata["ranking_family"] == "predictive":
+    if metadata["ranking_family"] != "performance":
         if metadata.get("prior_family") not in {"context", "history"}:
             raise SiteDataValidationError(
                 f"{metadata['snapshot_id']}: unsupported prior family"
@@ -1969,7 +1969,7 @@ def _validate_artifact_methodology_versions(
         metadata = prepared.metadata
         snapshot_id = prepared.snapshot_id
         ranking_family = metadata.get("ranking_family")
-        if ranking_family not in RANKING_FAMILIES:
+        if ranking_family not in {"predictive", "performance", "priorless"}:
             continue
         _require_supported_methodology_version(
             metadata.get("schema_version"),
@@ -5114,7 +5114,7 @@ def build_site_data(
             selected_snapshot.publication_slot,
             (
                 _context_lineage_version(metadata)
-                if metadata["ranking_family"] == "predictive"
+                if metadata["ranking_family"] not in {"performance", "priorless"}
                 else str(
                     metadata.get("prior_model_version") or metadata.get("model_version")
                 )
@@ -5309,7 +5309,7 @@ def build_site_data(
         }
         if metadata["ranking_family"] == "priorless":
             consumer_snapshot.update(_priorless_public_metadata(metadata))
-        elif metadata["ranking_family"] == "predictive":
+        elif metadata["ranking_family"] != "performance":
             consumer_snapshot.update(
                 {
                     "prior_family": metadata["prior_family"],
@@ -5575,7 +5575,7 @@ def build_site_data(
         }
         if metadata["ranking_family"] == "priorless":
             manifest_entry.update(_priorless_public_metadata(metadata))
-        elif metadata["ranking_family"] == "predictive":
+        elif metadata["ranking_family"] != "performance":
             manifest_entry.update(
                 {
                     "prior_family": metadata["prior_family"],
