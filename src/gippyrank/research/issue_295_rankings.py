@@ -107,6 +107,8 @@ def describe_checkpoint(
     network = describe_network(cell.teams, cell.games, cell.conferences)
     result = infer_neutral(cell.teams, cell.games, cell.likelihood, cell.configuration)
     status = diagnostics(result, cell.teams)
+    if not status["converged"]:
+        raise RuntimeError(f"{cell.key}: ranking BP did not converge: {status}")
     if status["invalid_team_ids"]:
         raise ValueError(f"{cell.key}: invalid PMFs: {status}")
     if (result.raw_game_factor_count, result.unique_pair_factor_count) != (

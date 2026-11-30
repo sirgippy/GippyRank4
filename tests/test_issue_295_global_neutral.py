@@ -1,5 +1,7 @@
 """Contract coverage for the issue #295 research ablation."""
 
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -12,6 +14,7 @@ from gippyrank.research import issue_295_neutral as neutral
 from gippyrank.research.issue_201_prebowl_forecast import _evidence_hashes, sha256_json
 from gippyrank.research.issue_295_checkpoints import (
     LIKELIHOOD_PATH,
+    Checkpoint,
     historical_games,
     load_current,
 )
@@ -20,7 +23,12 @@ from gippyrank.research.issue_295_forecasts import (
     score_season,
     validate_forecast_evidence,
 )
-from gippyrank.research.issue_295_network import game_connection, is_interconference_fbs
+from gippyrank.research.issue_295_network import (
+    game_connection,
+    is_interconference_fbs,
+    sensitivity,
+)
+from gippyrank.research.issue_295_rankings import describe_checkpoint
 
 CONFIGURATION = {"max_iterations": 500, "tolerance": 1e-9, "damping": 0.35}
 
@@ -241,3 +249,75 @@ def test_forecast_replay_rejects_unconverged_normalized_pmfs(tmp_path):
         RuntimeError, match=r"forecast BP did not converge.*'invalid_team_ids': \[\]"
     ):
         score_season(job)
+
+
+@pytest.mark.parametrize("explicit_output", [False, True])
+def test_alternate_slot_cannot_overwrite_committed_report_artifacts(
+    tmp_path, explicit_output
+):
+    root = Path(__file__).resolve().parents[1]
+    output = root / neutral.OUTPUT
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/run_issue_295_global_neutral.py"),
+            "--game-root",
+            str(tmp_path),
+            "--publication-slot",
+            "2026-09-08",
+            *(
+                ["--output", str(output / ".." / output.name)]
+                if explicit_output
+                else []
+            ),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 2
+    assert (
+        "alternate publication slots require a separate --output directory"
+        in result.stderr
+    )
+
+
+@pytest.fixture
+def unconverged_checkpoint():
+    teams = [Team(str(index), f"Team {index}", "fbs", [0.25] * 4) for index in range(3)]
+    games = [
+        Game(str(index), str(index), str((index + 1) % 3), "fbs", "fbs", 34, 10)
+        for index in range(3)
+    ]
+    pmfs = {team.team_id: team.prior for team in teams}
+    return Checkpoint(
+        season=2023,
+        name="4",
+        cutoff="2023-10-21T23:59:59+00:00",
+        teams=teams,
+        games=games,
+        conferences={"0": "ACC", "1": "SEC", "2": "SEC"},
+        reference_pmfs={"Context": pmfs, "History": pmfs, "Quality of Play": pmfs},
+        likelihood=load_pinned_likelihood(LIKELIHOOD_PATH),
+        configuration={**CONFIGURATION, "max_iterations": 1},
+        provenance={},
+    )
+
+
+def test_ranking_rejects_unconverged_normalized_pmfs(unconverged_checkpoint):
+    with pytest.raises(
+        RuntimeError, match=r"ranking BP did not converge.*'invalid_team_ids': \[\]"
+    ):
+        describe_checkpoint(unconverged_checkpoint, None)
+
+
+def test_sensitivity_rejects_unconverged_normalized_pmfs(unconverged_checkpoint):
+    with pytest.raises(
+        RuntimeError,
+        match=r"Neutral: sensitivity BP did not converge.*'invalid_team_ids': \[\]",
+    ):
+        sensitivity(
+            unconverged_checkpoint,
+            "ACC",
+            unconverged_checkpoint.reference_pmfs["Context"],
+        )

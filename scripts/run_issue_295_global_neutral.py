@@ -23,6 +23,7 @@ from gippyrank.research.issue_295_neutral import OUTPUT, write_json
 from gippyrank.research.issue_295_rankings import run_rankings
 
 ROOT = Path(__file__).resolve().parents[1]
+REPORT_PUBLICATION_SLOT = "2026-11-29T12-52-07.960360Z"
 PROTOCOL = Path("docs/issue_295_global_neutral_protocol.md")
 IMPLEMENTATION = (
     ".python-version",
@@ -59,7 +60,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / OUTPUT)
     parser.add_argument(
         "--publication-slot",
-        help="2026 slot to replay (default is the latest in the site manifest)",
+        help="official 2026 weekly slot to replay (defaults to the report slot for "
+        "the committed output directory and the latest slot elsewhere)",
     )
     parser.add_argument(
         "--workers", type=int, default=4, help="maximum parallel season workers"
@@ -67,6 +69,12 @@ def main() -> None:
     args = parser.parse_args()
     if not 1 <= args.workers <= 5:
         parser.error("--workers must be between 1 and 5")
+    if args.output.resolve() == (ROOT / OUTPUT).resolve():
+        if args.publication_slot not in (None, REPORT_PUBLICATION_SLOT):
+            parser.error(
+                "alternate publication slots require a separate --output directory"
+            )
+        args.publication_slot = REPORT_PUBLICATION_SLOT
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".issue295-", dir=args.output.parent) as temporary:

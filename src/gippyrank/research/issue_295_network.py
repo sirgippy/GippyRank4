@@ -244,6 +244,10 @@ def sensitivity(
         ("Context", cell.reference_pmfs["Context"], context),
     ):
         status = diagnostics(rerun, cell.teams)
+        if not status["converged"]:
+            raise RuntimeError(
+                f"{cell.key}/{arm}: sensitivity BP did not converge: {status}"
+            )
         if status["invalid_team_ids"]:
             raise ValueError(f"{cell.key}/{arm}: invalid sensitivity PMFs")
         rows = {
