@@ -1,0 +1,5416 @@
+{
+  "comparison_display_label": null,
+  "comparison_snapshot_id": null,
+  "effective_cutoff": "2026-09-08T11:43:00.275833+00:00",
+  "evidence_mode": "win_loss",
+  "excluded_lower_division_games": 37,
+  "generation_timestamp": "2026-10-04T14:28:29.851109+00:00",
+  "included_game_count": 171,
+  "method": "uniform_prior_inference",
+  "methodology_version": "1.0",
+  "model": "priorless_quality_of_record_v1",
+  "model_version": "1.0",
+  "model_versions": {
+    "priorless": "1.0"
+  },
+  "prior_policy": "globally_uniform",
+  "publication_slot": "2026-09-08",
+  "publication_status": "official",
+  "rank_count": 138,
+  "ranking_family": "priorless",
+  "ranking_variant": "quality_of_record",
+  "rankings": [
+    {
+      "conference": "American Athletic",
+      "display_rank": 1,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 36.031253450112374,
+      "interval_50": [
+        12,
+        54
+      ],
+      "interval_80": [
+        5.0,
+        80.0
+      ],
+      "interval_95": [
+        2,
+        105
+      ],
+      "interval_widths": {
+        "50": 43,
+        "80": 76,
+        "95": 104
+      },
+      "median_rank": 29.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.024264233900150974,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "2-0",
+      "team_id": "235",
+      "team_name": "Memphis",
+      "top10_probability": 0.21951267953998,
+      "top25_probability": 0.46097849745542735,
+      "top5_probability": 0.11625669233543823
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 2,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 37.80637498353863,
+      "interval_50": [
+        13,
+        57
+      ],
+      "interval_80": [
+        5.0,
+        83.0
+      ],
+      "interval_95": [
+        2,
+        107
+      ],
+      "interval_widths": {
+        "50": 45,
+        "80": 79,
+        "95": 106
+      },
+      "median_rank": 31.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.02231310325217327,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "2-0",
+      "team_id": "30",
+      "team_name": "USC",
+      "top10_probability": 0.20494023179903678,
+      "top25_probability": 0.43772496480776285,
+      "top5_probability": 0.10767222737849114
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 3,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 44.77973327884088,
+      "interval_50": [
+        16,
+        68
+      ],
+      "interval_80": [
+        6.0,
+        95.0
+      ],
+      "interval_95": [
+        2,
+        119
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 90,
+        "95": 118
+      },
+      "median_rank": 38.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01777701611006192,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2567",
+      "team_name": "SMU",
+      "top10_probability": 0.16550522077650148,
+      "top25_probability": 0.36601868026868845,
+      "top5_probability": 0.08620775563359306
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 4,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 45.97862795954125,
+      "interval_50": [
+        17,
+        70
+      ],
+      "interval_80": [
+        7.0,
+        97.0
+      ],
+      "interval_95": [
+        2,
+        120
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 91,
+        "95": 119
+      },
+      "median_rank": 39.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.016793187619434602,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2390",
+      "team_name": "Miami",
+      "top10_probability": 0.15754195117688857,
+      "top25_probability": 0.35263817212118437,
+      "top5_probability": 0.08170680575663952
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 5,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 49.43104964564654,
+      "interval_50": [
+        19,
+        75
+      ],
+      "interval_80": [
+        8.0,
+        102.0
+      ],
+      "interval_95": [
+        2,
+        123
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 43.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.014619313130277785,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "38",
+      "team_name": "Colorado",
+      "top10_probability": 0.13911162533994323,
+      "top25_probability": 0.31898318182821556,
+      "top5_probability": 0.0715633689271226
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 6,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 49.43104964564654,
+      "interval_50": [
+        19,
+        75
+      ],
+      "interval_80": [
+        8.0,
+        102.0
+      ],
+      "interval_95": [
+        2,
+        123
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 43.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.014619313130277785,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "113",
+      "team_name": "Massachusetts",
+      "top10_probability": 0.13911162533994323,
+      "top25_probability": 0.31898318182821556,
+      "top5_probability": 0.0715633689271226
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 7,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 49.43104964564654,
+      "interval_50": [
+        19,
+        75
+      ],
+      "interval_80": [
+        8.0,
+        102.0
+      ],
+      "interval_95": [
+        2,
+        123
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 43.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.014619313130277785,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "26",
+      "team_name": "UCLA",
+      "top10_probability": 0.13911162533994323,
+      "top25_probability": 0.31898318182821556,
+      "top5_probability": 0.0715633689271226
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 8,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 51.380093555933655,
+      "interval_50": [
+        21,
+        78
+      ],
+      "interval_80": [
+        8.0,
+        104.0
+      ],
+      "interval_95": [
+        2,
+        125
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 97,
+        "95": 124
+      },
+      "median_rank": 46.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.013445907126651396,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2",
+      "team_name": "Auburn",
+      "top10_probability": 0.12927146180504895,
+      "top25_probability": 0.300735268433435,
+      "top5_probability": 0.06612575705078587
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 9,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 51.380093555933655,
+      "interval_50": [
+        21,
+        78
+      ],
+      "interval_80": [
+        8.0,
+        104.0
+      ],
+      "interval_95": [
+        2,
+        125
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 97,
+        "95": 124
+      },
+      "median_rank": 46.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.013445907126651396,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "153",
+      "team_name": "North Carolina",
+      "top10_probability": 0.12927146180504895,
+      "top25_probability": 0.300735268433435,
+      "top5_probability": 0.06612575705078585
+    },
+    {
+      "conference": "FBS Independents",
+      "display_rank": 10,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 51.380093555933655,
+      "interval_50": [
+        21,
+        78
+      ],
+      "interval_80": [
+        8.0,
+        104.0
+      ],
+      "interval_95": [
+        2,
+        125
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 97,
+        "95": 124
+      },
+      "median_rank": 46.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.013445907126651396,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "87",
+      "team_name": "Notre Dame",
+      "top10_probability": 0.12927146180504895,
+      "top25_probability": 0.300735268433435,
+      "top5_probability": 0.06612575705078587
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 11,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 51.380093555933655,
+      "interval_50": [
+        21,
+        78
+      ],
+      "interval_80": [
+        8.0,
+        104.0
+      ],
+      "interval_95": [
+        2,
+        125
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 97,
+        "95": 124
+      },
+      "median_rank": 46.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.013445907126651396,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "145",
+      "team_name": "Ole Miss",
+      "top10_probability": 0.12927146180504895,
+      "top25_probability": 0.300735268433435,
+      "top5_probability": 0.06612575705078587
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 12,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 51.83742811310247,
+      "interval_50": [
+        21,
+        78
+      ],
+      "interval_80": [
+        8.0,
+        104.0
+      ],
+      "interval_95": [
+        2,
+        124
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 97,
+        "95": 123
+      },
+      "median_rank": 47.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.012893325047587084,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "2-0",
+      "team_id": "2449",
+      "team_name": "North Dakota State",
+      "top10_probability": 0.12487856613832198,
+      "top25_probability": 0.2933758255744816,
+      "top5_probability": 0.06361953869384385
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 13,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "333",
+      "team_name": "Alabama",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 14,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2132",
+      "team_name": "Cincinnati",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 15,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "36",
+      "team_name": "Colorado State",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 16,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "150",
+      "team_name": "Duke",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 17,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "57",
+      "team_name": "Florida",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 18,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "248",
+      "team_name": "Houston",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 19,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "356",
+      "team_name": "Illinois",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 20,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "84",
+      "team_name": "Indiana",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 21,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2294",
+      "team_name": "Iowa",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 22,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "256",
+      "team_name": "James Madison",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 23,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "99",
+      "team_name": "LSU",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 24,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "130",
+      "team_name": "Michigan",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 25,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "127",
+      "team_name": "Michigan State",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 26,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "344",
+      "team_name": "Mississippi State",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 27,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "158",
+      "team_name": "Nebraska",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 28,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2440",
+      "team_name": "Nevada",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 29,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "167",
+      "team_name": "New Mexico",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 30,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "194",
+      "team_name": "Ohio State",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 31,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "201",
+      "team_name": "Oklahoma",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 32,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2483",
+      "team_name": "Oregon",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 33,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "213",
+      "team_name": "Penn State",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 34,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "221",
+      "team_name": "Pittsburgh",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 35,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2579",
+      "team_name": "South Carolina",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 36,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "58",
+      "team_name": "South Florida",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 37,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "251",
+      "team_name": "Texas",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 38,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "245",
+      "team_name": "Texas A&M",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 39,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2653",
+      "team_name": "Troy",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 40,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "202",
+      "team_name": "Tulsa",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 41,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "258",
+      "team_name": "Virginia",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 42,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "154",
+      "team_name": "Wake Forest",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 43,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "264",
+      "team_name": "Washington",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 44,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 53.29405539201103,
+      "interval_50": [
+        22,
+        81
+      ],
+      "interval_80": [
+        9.0,
+        106.0
+      ],
+      "interval_95": [
+        3,
+        126
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.01241643796688115,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "277",
+      "team_name": "West Virginia",
+      "top10_probability": 0.12042783555146243,
+      "top25_probability": 0.283842665195429,
+      "top5_probability": 0.06130110609569443
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 45,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 58.40178658422694,
+      "interval_50": [
+        30,
+        84
+      ],
+      "interval_80": [
+        15.0,
+        107.0
+      ],
+      "interval_95": [
+        5,
+        125
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 56.0,
+      "mode_rank": 36,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00480997865790826,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "23",
+      "team_name": "San Jos\u00e9 State",
+      "top10_probability": 0.06345723458280876,
+      "top25_probability": 0.20041053148861293,
+      "top5_probability": 0.02763739084106651
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 46,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 63.63149192790999,
+      "interval_50": [
+        31,
+        95
+      ],
+      "interval_80": [
+        12.0,
+        118.0
+      ],
+      "interval_95": [
+        3,
+        132
+      ],
+      "interval_widths": {
+        "50": 65,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 62.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008362489083906955,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "349",
+      "team_name": "Army",
+      "top10_probability": 0.08349812642802798,
+      "top25_probability": 0.2075916388330885,
+      "top5_probability": 0.04178846063854945
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 47,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.33913209763622,
+      "interval_50": [
+        31,
+        96
+      ],
+      "interval_80": [
+        13.0,
+        119.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00821453125869031,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "12",
+      "team_name": "Arizona",
+      "top10_probability": 0.0820394266086484,
+      "top25_probability": 0.20413144043454176,
+      "top5_probability": 0.041052633828612246
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 48,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.56023697234832,
+      "interval_50": [
+        31,
+        96
+      ],
+      "interval_80": [
+        13.0,
+        119.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008169575751894944,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2026",
+      "team_name": "App State",
+      "top10_probability": 0.08159580934368313,
+      "top25_probability": 0.20307574980428916,
+      "top5_probability": 0.04082898226782239
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 49,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.56023697234832,
+      "interval_50": [
+        31,
+        96
+      ],
+      "interval_80": [
+        13.0,
+        119.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008169575751894944,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "9",
+      "team_name": "Arizona State",
+      "top10_probability": 0.08159580934368313,
+      "top25_probability": 0.20307574980428916,
+      "top5_probability": 0.04082898226782239
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 50,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.56023697234832,
+      "interval_50": [
+        31,
+        96
+      ],
+      "interval_80": [
+        13.0,
+        119.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008169575751894944,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "66",
+      "team_name": "Iowa State",
+      "top10_probability": 0.08159580934368313,
+      "top25_probability": 0.20307574980428916,
+      "top5_probability": 0.04082898226782239
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 51,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.56023697234832,
+      "interval_50": [
+        31,
+        96
+      ],
+      "interval_80": [
+        13.0,
+        119.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008169575751894944,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "135",
+      "team_name": "Minnesota",
+      "top10_probability": 0.08159580934368313,
+      "top25_probability": 0.20307574980428916,
+      "top5_probability": 0.04082898226782239
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 52,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.56023697234832,
+      "interval_50": [
+        31,
+        96
+      ],
+      "interval_80": [
+        13.0,
+        119.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008169575751894944,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "242",
+      "team_name": "Rice",
+      "top10_probability": 0.08159580934368313,
+      "top25_probability": 0.20307574980428916,
+      "top5_probability": 0.04082898226782239
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 53,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.56023697234832,
+      "interval_50": [
+        31,
+        96
+      ],
+      "interval_80": [
+        13.0,
+        119.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 107,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008169575751894944,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "218",
+      "team_name": "Temple",
+      "top10_probability": 0.08159580934368313,
+      "top25_probability": 0.20307574980428916,
+      "top5_probability": 0.04082898226782239
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 54,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.81827950636257,
+      "interval_50": [
+        32,
+        97
+      ],
+      "interval_80": [
+        13.0,
+        120.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 108,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0081171565574728,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "77",
+      "team_name": "Northwestern",
+      "top10_probability": 0.08107852245121029,
+      "top25_probability": 0.2018445956467558,
+      "top5_probability": 0.040568195619232694
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 55,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.87553727263331,
+      "interval_50": [
+        32,
+        97
+      ],
+      "interval_80": [
+        13.0,
+        120.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 108,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008105250507157765,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2084",
+      "team_name": "Buffalo",
+      "top10_probability": 0.08096112135171353,
+      "top25_probability": 0.2015659354581349,
+      "top5_probability": 0.040508980241473744
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 56,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.87553727263331,
+      "interval_50": [
+        32,
+        97
+      ],
+      "interval_80": [
+        13.0,
+        120.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 108,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008105250507157765,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "309",
+      "team_name": "Louisiana",
+      "top10_probability": 0.08096112135171353,
+      "top25_probability": 0.2015659354581349,
+      "top5_probability": 0.040508980241473744
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 57,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.90764902761127,
+      "interval_50": [
+        32,
+        97
+      ],
+      "interval_80": [
+        13.0,
+        120.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 108,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008098608204154529,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "96",
+      "team_name": "Kentucky",
+      "top10_probability": 0.08089561230477893,
+      "top25_probability": 0.2014103472034638,
+      "top5_probability": 0.04047594212809649
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 58,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 64.90963830232842,
+      "interval_50": [
+        32,
+        97
+      ],
+      "interval_80": [
+        13.0,
+        120.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 108,
+        "95": 130
+      },
+      "median_rank": 63.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00809819767096665,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2306",
+      "team_name": "Kansas State",
+      "top10_probability": 0.08089156314428114,
+      "top25_probability": 0.20140072754432517,
+      "top5_probability": 0.04047390011828783
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 59,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 65.02945055103996,
+      "interval_50": [
+        32,
+        97
+      ],
+      "interval_80": [
+        13.0,
+        120.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 108,
+        "95": 130
+      },
+      "median_rank": 64.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008073800050162998,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "238",
+      "team_name": "Vanderbilt",
+      "top10_probability": 0.08065081894651151,
+      "top25_probability": 0.20082790267755488,
+      "top5_probability": 0.04035252490770581
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 60,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 65.13174667717428,
+      "interval_50": [
+        32,
+        97
+      ],
+      "interval_80": [
+        13.0,
+        120.0
+      ],
+      "interval_95": [
+        4,
+        133
+      ],
+      "interval_widths": {
+        "50": 66,
+        "80": 108,
+        "95": 130
+      },
+      "median_rank": 64.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.008053182558644454,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "8",
+      "team_name": "Arkansas",
+      "top10_probability": 0.08044730427522778,
+      "top25_probability": 0.2003430692083846,
+      "top5_probability": 0.0402499417578245
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 61,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2005",
+      "team_name": "Air Force",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 62,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2348",
+      "team_name": "Louisiana Tech",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 63,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "120",
+      "team_name": "Maryland",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 64,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "142",
+      "team_name": "Missouri",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 65,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "295",
+      "team_name": "Old Dominion",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 66,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2572",
+      "team_name": "Southern Miss",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 67,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2633",
+      "team_name": "Tennessee",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 68,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2116",
+      "team_name": "UCF",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "FBS Independents",
+      "display_rank": 69,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "41",
+      "team_name": "UConn",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 70,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 66.23817539536962,
+      "interval_50": [
+        33,
+        99
+      ],
+      "interval_80": [
+        13.0,
+        121.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 67,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 65.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00783929813791854,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2636",
+      "team_name": "UTSA",
+      "top10_probability": 0.07833339914672811,
+      "top25_probability": 0.19528479290562734,
+      "top5_probability": 0.039185241073510985
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 71,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.10244585327507,
+      "interval_50": [
+        33,
+        100
+      ],
+      "interval_80": [
+        14.0,
+        122.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 66.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007663324578422561,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "259",
+      "team_name": "Virginia Tech",
+      "top10_probability": 0.07659709217605463,
+      "top25_probability": 0.19115432388709602,
+      "top5_probability": 0.038309816522295266
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 72,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.41644405613793,
+      "interval_50": [
+        33,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        122.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 69,
+        "80": 109,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007604272402906897,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2305",
+      "team_name": "Kansas",
+      "top10_probability": 0.07601285078532315,
+      "top25_probability": 0.18975131849502472,
+      "top5_probability": 0.038015742935202705
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 73,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.58846854011712,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007572865683684049,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "254",
+      "team_name": "Utah",
+      "top10_probability": 0.07570184985370146,
+      "top25_probability": 0.1890021625591085,
+      "top5_probability": 0.03785928825378084
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 74,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.59735554273192,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007570182343404134,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "21",
+      "team_name": "San Diego State",
+      "top10_probability": 0.07567562560092135,
+      "top25_probability": 0.18894189638425993,
+      "top5_probability": 0.03784598764877219
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 75,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.63305141585793,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007563683736245957,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "252",
+      "team_name": "BYU",
+      "top10_probability": 0.07561126593151889,
+      "top25_probability": 0.1887867965121411,
+      "top5_probability": 0.037813612855227934
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 76,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.64885478883927,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007561626551304646,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "183",
+      "team_name": "Syracuse",
+      "top10_probability": 0.07559061980825754,
+      "top25_probability": 0.18873476568081363,
+      "top5_probability": 0.037803312035354406
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 77,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.64885478883927,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007561626551304646,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2641",
+      "team_name": "Texas Tech",
+      "top10_probability": 0.07559061980825754,
+      "top25_probability": 0.18873476568081363,
+      "top5_probability": 0.037803312035354406
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 78,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.79527657532446,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.007534590112282303,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "61",
+      "team_name": "Georgia",
+      "top10_probability": 0.07532301312503174,
+      "top25_probability": 0.18809111295517286,
+      "top5_probability": 0.037668650898386814
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 79,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.8589709281185,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00752295999590237,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "48",
+      "team_name": "Delaware",
+      "top10_probability": 0.07520784413686843,
+      "top25_probability": 0.1878136620016882,
+      "top5_probability": 0.03761071406288413
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 80,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.8589709281185,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00752295999590237,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2247",
+      "team_name": "Georgia State",
+      "top10_probability": 0.07520784413686843,
+      "top25_probability": 0.1878136620016882,
+      "top5_probability": 0.03761071406288413
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 81,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.8589709281185,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00752295999590237,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2393",
+      "team_name": "Middle Tennessee",
+      "top10_probability": 0.07520784413686843,
+      "top25_probability": 0.1878136620016882,
+      "top5_probability": 0.03761071406288413
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 82,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.8589709281185,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00752295999590237,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2426",
+      "team_name": "Navy",
+      "top10_probability": 0.07520784413686843,
+      "top25_probability": 0.1878136620016882,
+      "top5_probability": 0.03761071406288413
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 83,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.8589709281185,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00752295999590237,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "2509",
+      "team_name": "Purdue",
+      "top10_probability": 0.07520784413686843,
+      "top25_probability": 0.1878136620016882,
+      "top5_probability": 0.03761071406288413
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 84,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.8589709281185,
+      "interval_50": [
+        34,
+        101
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 68,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00752295999590237,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "6",
+      "team_name": "South Alabama",
+      "top10_probability": 0.07520784413686843,
+      "top25_probability": 0.1878136620016882,
+      "top5_probability": 0.03761071406288413
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 85,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 67.9161646878869,
+      "interval_50": [
+        34,
+        102
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 69,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 67.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00751315540568064,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "290",
+      "team_name": "Georgia Southern",
+      "top10_probability": 0.07511054225175579,
+      "top25_probability": 0.18757749828166234,
+      "top5_probability": 0.037561830898158705
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 86,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 68.05943254419641,
+      "interval_50": [
+        34,
+        102
+      ],
+      "interval_80": [
+        14.0,
+        123.0
+      ],
+      "interval_95": [
+        4,
+        134
+      ],
+      "interval_widths": {
+        "50": 69,
+        "80": 110,
+        "95": 131
+      },
+      "median_rank": 68.0,
+      "mode_rank": 1,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0074870226728892385,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-0",
+      "team_id": "338",
+      "team_name": "Kennesaw State",
+      "top10_probability": 0.07485177976531755,
+      "top25_probability": 0.18695427014448138,
+      "top5_probability": 0.037431651565838685
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 87,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 70.33145597187514,
+      "interval_50": [
+        43,
+        98
+      ],
+      "interval_80": [
+        23.0,
+        117.0
+      ],
+      "interval_95": [
+        9,
+        131
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 95,
+        "95": 123
+      },
+      "median_rank": 71.0,
+      "mode_rank": 73,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0020088135399083137,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "2439",
+      "team_name": "UNLV",
+      "top10_probability": 0.030265707254821257,
+      "top25_probability": 0.11624069217011623,
+      "top5_probability": 0.012230552482248658
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 88,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 72.75902272696564,
+      "interval_50": [
+        45,
+        101
+      ],
+      "interval_80": [
+        25.0,
+        120.0
+      ],
+      "interval_95": [
+        10,
+        132
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 96,
+        "95": 123
+      },
+      "median_rank": 74.0,
+      "mode_rank": 82,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0018477550249674378,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "52",
+      "team_name": "Florida State",
+      "top10_probability": 0.027701219657691813,
+      "top25_probability": 0.10612246896574203,
+      "top5_probability": 0.011221065339015244
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 89,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 76.72754378728395,
+      "interval_50": [
+        50,
+        105
+      ],
+      "interval_80": [
+        28.0,
+        122.0
+      ],
+      "interval_95": [
+        12,
+        133
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 79.0,
+      "mode_rank": 92,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013846841749105875,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "2199",
+      "team_name": "Eastern Michigan",
+      "top10_probability": 0.021071776921511867,
+      "top25_probability": 0.08444674745198684,
+      "top5_probability": 0.008446095622849703
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 90,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 77.27384041593926,
+      "interval_50": [
+        50,
+        106
+      ],
+      "interval_80": [
+        28.0,
+        123.0
+      ],
+      "interval_95": [
+        12,
+        133
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 96,
+        "95": 122
+      },
+      "median_rank": 80.0,
+      "mode_rank": 98,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013899035530574443,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "24",
+      "team_name": "Stanford",
+      "top10_probability": 0.021326797978682654,
+      "top25_probability": 0.08560615334144472,
+      "top5_probability": 0.008518638070858255
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 91,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 81.41460932387974,
+      "interval_50": [
+        52,
+        113
+      ],
+      "interval_80": [
+        28.0,
+        129.0
+      ],
+      "interval_95": [
+        11,
+        136
+      ],
+      "interval_widths": {
+        "50": 62,
+        "80": 102,
+        "95": 126
+      },
+      "median_rank": 85.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0017224789641442475,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2032",
+      "team_name": "Arkansas State",
+      "top10_probability": 0.024409593900646818,
+      "top25_probability": 0.0881069623805569,
+      "top5_probability": 0.010191560632072853
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 92,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 81.8513253032406,
+      "interval_50": [
+        53,
+        114
+      ],
+      "interval_80": [
+        28.0,
+        129.0
+      ],
+      "interval_95": [
+        11,
+        136
+      ],
+      "interval_widths": {
+        "50": 62,
+        "80": 102,
+        "95": 126
+      },
+      "median_rank": 86.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0016671528460810135,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "278",
+      "team_name": "Fresno State",
+      "top10_probability": 0.023692689592877583,
+      "top25_probability": 0.08595581294941657,
+      "top5_probability": 0.009875779860246976
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 93,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 83.6242774453935,
+      "interval_50": [
+        56,
+        114
+      ],
+      "interval_80": [
+        31.0,
+        129.0
+      ],
+      "interval_95": [
+        12,
+        136
+      ],
+      "interval_widths": {
+        "50": 59,
+        "80": 99,
+        "95": 125
+      },
+      "median_rank": 88.0,
+      "mode_rank": 129,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013930375490098783,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "55",
+      "team_name": "Jacksonville State",
+      "top10_probability": 0.020038449308637057,
+      "top25_probability": 0.07478615367283825,
+      "top5_probability": 0.008288565304764376
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 94,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2006",
+      "team_name": "Akron",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 95,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2050",
+      "team_name": "Ball State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 96,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "68",
+      "team_name": "Boise State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 97,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "103",
+      "team_name": "Boston College",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 98,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2117",
+      "team_name": "Central Michigan",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 99,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "228",
+      "team_name": "Clemson",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 100,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "324",
+      "team_name": "Coastal Carolina",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 101,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "151",
+      "team_name": "East Carolina",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 102,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2226",
+      "team_name": "Florida Atlantic",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 103,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2229",
+      "team_name": "Florida International",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 104,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2309",
+      "team_name": "Kent State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 105,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2335",
+      "team_name": "Liberty",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 106,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "276",
+      "team_name": "Marshall",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 107,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "193",
+      "team_name": "Miami (OH)",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 108,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2623",
+      "team_name": "Missouri State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 109,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "152",
+      "team_name": "NC State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 110,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "249",
+      "team_name": "North Texas",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 111,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2459",
+      "team_name": "Northern Illinois",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 112,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "195",
+      "team_name": "Ohio",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 113,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "197",
+      "team_name": "Oklahoma State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 114,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "204",
+      "team_name": "Oregon State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 115,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2534",
+      "team_name": "Sam Houston",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 116,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "326",
+      "team_name": "Texas State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 117,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2649",
+      "team_name": "Toledo",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 118,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2655",
+      "team_name": "Tulane",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 119,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "5",
+      "team_name": "UAB",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 120,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2433",
+      "team_name": "UL Monroe",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 121,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2638",
+      "team_name": "UTEP",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 122,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "265",
+      "team_name": "Washington State",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 123,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "98",
+      "team_name": "Western Kentucky",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 124,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2711",
+      "team_name": "Western Michigan",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 125,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 85.68146073821956,
+      "interval_50": [
+        58,
+        117
+      ],
+      "interval_80": [
+        32.0,
+        130.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 60,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 91.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0013016274619955107,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2751",
+      "team_name": "Wyoming",
+      "top10_probability": 0.018726045618527462,
+      "top25_probability": 0.0700330411445239,
+      "top5_probability": 0.007744343596785198
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 126,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 87.61990644406634,
+      "interval_50": [
+        61,
+        118
+      ],
+      "interval_80": [
+        34.0,
+        131.0
+      ],
+      "interval_95": [
+        14,
+        137
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 93.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0010468464965370096,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2628",
+      "team_name": "TCU",
+      "top10_probability": 0.0156560744268351,
+      "top25_probability": 0.06158357214627513,
+      "top5_probability": 0.006338011065156166
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 127,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 87.61990644406636,
+      "interval_50": [
+        61,
+        118
+      ],
+      "interval_80": [
+        34.0,
+        131.0
+      ],
+      "interval_95": [
+        14,
+        137
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 93.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0010468464965370102,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "239",
+      "team_name": "Baylor",
+      "top10_probability": 0.015656074426835104,
+      "top25_probability": 0.06158357214627513,
+      "top5_probability": 0.006338011065156167
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 128,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 87.61990644406636,
+      "interval_50": [
+        61,
+        118
+      ],
+      "interval_80": [
+        34.0,
+        131.0
+      ],
+      "interval_95": [
+        14,
+        137
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 93.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0010468464965370102,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "97",
+      "team_name": "Louisville",
+      "top10_probability": 0.015656074426835104,
+      "top25_probability": 0.06158357214627513,
+      "top5_probability": 0.006338011065156167
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 129,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 87.61990644406636,
+      "interval_50": [
+        61,
+        118
+      ],
+      "interval_80": [
+        34.0,
+        131.0
+      ],
+      "interval_95": [
+        14,
+        137
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 93.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0010468464965370102,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "275",
+      "team_name": "Wisconsin",
+      "top10_probability": 0.015656074426835104,
+      "top25_probability": 0.06158357214627513,
+      "top5_probability": 0.006338011065156167
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 130,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 88.65203574256728,
+      "interval_50": [
+        63,
+        118
+      ],
+      "interval_80": [
+        37.0,
+        131.0
+      ],
+      "interval_95": [
+        16,
+        137
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 94.0,
+      "mode_rank": 134,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0009362606230848657,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "166",
+      "team_name": "New Mexico State",
+      "top10_probability": 0.01371360289375784,
+      "top25_probability": 0.05406668818216159,
+      "top5_probability": 0.005601489326358222
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 131,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 89.59931631295477,
+      "interval_50": [
+        64,
+        120
+      ],
+      "interval_80": [
+        37.0,
+        131.0
+      ],
+      "interval_95": [
+        16,
+        137
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 96.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0008342424355328187,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "25",
+      "team_name": "California",
+      "top10_probability": 0.012976648644536664,
+      "top25_probability": 0.053807200513642954,
+      "top5_probability": 0.005139946152203601
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 132,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 89.59931631295477,
+      "interval_50": [
+        64,
+        120
+      ],
+      "interval_80": [
+        37.0,
+        131.0
+      ],
+      "interval_95": [
+        16,
+        137
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 96.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0008342424355328187,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "59",
+      "team_name": "Georgia Tech",
+      "top10_probability": 0.012976648644536664,
+      "top25_probability": 0.053807200513642954,
+      "top5_probability": 0.005139946152203601
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 133,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 89.59931631295477,
+      "interval_50": [
+        64,
+        120
+      ],
+      "interval_80": [
+        37.0,
+        131.0
+      ],
+      "interval_95": [
+        16,
+        137
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 96.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0008342424355328187,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "164",
+      "team_name": "Rutgers",
+      "top10_probability": 0.012976648644536664,
+      "top25_probability": 0.053807200513642954,
+      "top5_probability": 0.005139946152203601
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 134,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 89.63842064301478,
+      "interval_50": [
+        65,
+        119
+      ],
+      "interval_80": [
+        38.0,
+        131.0
+      ],
+      "interval_95": [
+        16,
+        137
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 94,
+        "95": 122
+      },
+      "median_rank": 96.0,
+      "mode_rank": 135,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0008825993381059362,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "16",
+      "team_name": "Sacramento State",
+      "top10_probability": 0.01287318523023346,
+      "top25_probability": 0.05089496713077866,
+      "top5_probability": 0.005266978919333945
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 135,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 106.1970873675713,
+      "interval_50": [
+        91,
+        129
+      ],
+      "interval_80": [
+        63.0,
+        135.0
+      ],
+      "interval_95": [
+        30,
+        138
+      ],
+      "interval_widths": {
+        "50": 39,
+        "80": 73,
+        "95": 109
+      },
+      "median_rank": 115.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.0003439203849656477,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "189",
+      "team_name": "Bowling Green",
+      "top10_probability": 0.004199634073821792,
+      "top25_probability": 0.017439794423010867,
+      "top5_probability": 0.0018634119793378228
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 136,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 106.35792915402602,
+      "interval_50": [
+        91,
+        128
+      ],
+      "interval_80": [
+        65.0,
+        135.0
+      ],
+      "interval_95": [
+        38,
+        138
+      ],
+      "interval_widths": {
+        "50": 38,
+        "80": 71,
+        "95": 101
+      },
+      "median_rank": 114.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 4.93351560106639e-05,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-2",
+      "team_id": "62",
+      "team_name": "Hawai'i",
+      "top10_probability": 0.001198823342075963,
+      "top25_probability": 0.009012830868622224,
+      "top5_probability": 0.0003707799305739086
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 137,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 106.7202917175607,
+      "interval_50": [
+        92,
+        129
+      ],
+      "interval_80": [
+        64.0,
+        135.0
+      ],
+      "interval_95": [
+        30,
+        138
+      ],
+      "interval_widths": {
+        "50": 38,
+        "80": 72,
+        "95": 109
+      },
+      "median_rank": 115.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00033367551372629514,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "328",
+      "team_name": "Utah State",
+      "top10_probability": 0.004072263003170997,
+      "top25_probability": 0.01691624388640169,
+      "top5_probability": 0.0018073947628309541
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 138,
+      "eligible_evidence_count": 1,
+      "eligible_games": 1,
+      "expected_rank": 110.16271454712677,
+      "interval_50": [
+        98,
+        131
+      ],
+      "interval_80": [
+        70.0,
+        136.0
+      ],
+      "interval_95": [
+        34,
+        138
+      ],
+      "interval_widths": {
+        "50": 34,
+        "80": 67,
+        "95": 105
+      },
+      "median_rank": 119.0,
+      "mode_rank": 138,
+      "previous_official_rank": null,
+      "rank_1_probability": 0.00027250805015050286,
+      "rank_change": null,
+      "rank_change_accessible": "No earlier official ranking baseline",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "no_comparison",
+      "rated": true,
+      "record": "0-1",
+      "team_id": "2429",
+      "team_name": "Charlotte",
+      "top10_probability": 0.003304455866332681,
+      "top25_probability": 0.013710166335203,
+      "top5_probability": 0.001471506709805948
+    }
+  ],
+  "rated_count": 138,
+  "requested_cutoff": "2026-09-08T11:43:00.275833+00:00",
+  "schema_version": "1.0",
+  "season": 2026,
+  "snapshot_id": "2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238-priorless-quality-of-record",
+  "snapshot_type": "weekly",
+  "source_context_snapshot_id": "2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238",
+  "source_retrieved_at": "2026-09-08T11:43:00.275833+00:00",
+  "team_seasons_path": "data/team-seasons/2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238-priorless-quality-of-record.json",
+  "unrated_count": 0
+}

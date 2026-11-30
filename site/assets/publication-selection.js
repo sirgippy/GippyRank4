@@ -1,12 +1,12 @@
-import { performanceLabel, requestedVariant, variantFor } from "./ranking-variants.js";
+import { variantRankingLabel, requestedVariant, variantFor } from "./ranking-variants.js";
 
-const families = new Set(["predictive", "performance"]);
+const families = new Set(["predictive", "performance", "priorless"]);
 const priors = new Set(["context", "history"]);
 const variants = new Set(["quality_of_play", "quality_of_record", "quality_of_results"]);
 
 function entryLabel(entry) {
-  const family = entry.ranking_family === "performance"
-    ? performanceLabel(entry)
+  const family = entry.ranking_family !== "predictive"
+    ? variantRankingLabel(entry)
     : `Predictive ${entry.prior_family === "history" ? "History" : "Context"}`;
   return `${entry.season} ${entry.display_label} · ${family}`;
 }
@@ -20,7 +20,7 @@ function candidatesFor(manifest, selection, slot = null) {
     entry.season === selection.season
     && entry.ranking_family === selection.family
     && (selection.family !== "predictive" || entry.prior_family === selection.prior)
-    && (selection.family !== "performance" || variantFor(entry) === selection.variant)
+    && (selection.family === "predictive" || variantFor(entry) === selection.variant)
     && (slot === null || entry.publication_slot === slot)
   ));
 }
@@ -65,7 +65,9 @@ export function resolvePublication(manifest, params) {
     ? exact.ranking_family
     : familyExplicit
       ? familyValue
-      : variantExplicit || inferredVariant !== "quality_of_play"
+      : /-priorless-quality-of-(?:play|record|results)$/.test(raw ?? "")
+        ? "priorless"
+        : variantExplicit || inferredVariant !== "quality_of_play"
         ? "performance"
         : "predictive";
   let season = exact && !seasonExplicit
@@ -78,9 +80,11 @@ export function resolvePublication(manifest, params) {
   let prior = exact && !priorExplicit && exact.ranking_family === "predictive"
     ? exact.prior_family
     : params.get("prior") ?? "context";
-  let variant = exact && !variantExplicit && exact.ranking_family === "performance"
+  let variant = exact && !variantExplicit && exact.ranking_family !== "predictive"
     ? variantFor(exact)
     : params.get("variant") ?? inferredVariant;
+  const familyNames = { predictive: "Predictive", performance: "Performance", priorless: "Priorless" };
+  const variantLabel = (value) => variantRankingLabel({ ranking_family: family, ranking_variant: value });
   const selection = { family, season, prior, variant, requested: raw, explicit: hasSnapshot || hasSlot };
 
   if (hasSnapshot && hasSlot && params.get("snapshot") !== params.get("slot")) {
@@ -99,22 +103,22 @@ export function resolvePublication(manifest, params) {
     return result(selection, null, { code: "invalid-prior", message: `The requested Predictive starting point “${prior}” is unavailable.` });
   }
   if (variantExplicit && !variants.has(variant)) {
-    return result(selection, null, { code: "invalid-variant", message: `The requested Performance variant “${variant}” is unavailable.` });
+    return result(selection, null, { code: "invalid-variant", message: `The requested ranking variant “${variant}” is unavailable.` });
   }
 
   if (exact) {
     const mismatches = [];
     if (familyExplicit && family !== exact.ranking_family) {
-      mismatches.push(`Snapshot “${raw}” belongs to ${exact.ranking_family === "performance" ? "Performance" : "Predictive"}, but ${family === "performance" ? "Performance" : "Predictive"} was requested.`);
+      mismatches.push(`Snapshot “${raw}” belongs to ${familyNames[exact.ranking_family]}, but ${familyNames[family]} was requested.`);
     }
     if (seasonExplicit && season !== exact.season) {
       mismatches.push(`Snapshot “${raw}” belongs to season ${exact.season}, but season ${season} was requested.`);
     }
     if (priorExplicit && (exact.ranking_family !== "predictive" || prior !== exact.prior_family)) {
-      mismatches.push(`Snapshot “${raw}” uses ${exact.ranking_family === "predictive" ? `${exact.prior_family} starting point` : "Performance, which has no Predictive starting point"}, but ${exact.ranking_family === "predictive" ? `${prior} was requested` : `prior=${prior} was requested`}.`);
+      mismatches.push(`Snapshot “${raw}” uses ${exact.ranking_family === "predictive" ? `${exact.prior_family} starting point` : `${familyNames[exact.ranking_family]}, which has no Predictive starting point`}, but ${exact.ranking_family === "predictive" ? `${prior} was requested` : `prior=${prior} was requested`}.`);
     }
-    if (variantExplicit && (exact.ranking_family !== "performance" || variant !== variantFor(exact))) {
-      mismatches.push(`Snapshot “${raw}” is ${exact.ranking_family === "performance" ? performanceLabel(exact) : "Predictive"}, but ${performanceLabel({ performance_variant: variant })} was requested.`);
+    if (variantExplicit && (exact.ranking_family === "predictive" || variant !== variantFor(exact))) {
+      mismatches.push(`Snapshot “${raw}” is ${exact.ranking_family !== "predictive" ? variantRankingLabel(exact) : "Predictive"}, but ${variantLabel(variant)} was requested.`);
     }
     if (mismatches.length) return mismatchResult(selection, exact, mismatches);
     selection.family = exact.ranking_family;
@@ -124,16 +128,16 @@ export function resolvePublication(manifest, params) {
     return result(selection, exact);
   }
 
-  if (priorExplicit && family === "performance") {
+  if (priorExplicit && family !== "predictive") {
     return result(selection, null, {
       code: "selector-mismatch",
-      message: `The prior=${prior} selector applies to Predictive publications, not Performance.`,
+      message: `The prior=${prior} selector applies to Predictive publications, not ${familyNames[family]}.`,
     }, selectorAlternatives(manifest, selection));
   }
-  if (variantExplicit && family !== "performance") {
+  if (variantExplicit && family === "predictive") {
     return result(selection, null, {
       code: "selector-mismatch",
-      message: `The variant=${variant} selector applies to Performance publications, not Predictive.`,
+      message: `The variant=${variant} selector applies to Performance and Priorless publications.`,
     }, selectorAlternatives(manifest, selection));
   }
 
@@ -159,12 +163,12 @@ export function resolvePublication(manifest, params) {
     const samePrior = sameFamily.filter((entry) => family !== "predictive" || entry.prior_family === prior);
     const alternatives = samePrior.length ? samePrior : sameFamily.length ? sameFamily : sameSeason.length ? sameSeason : slotEntries;
 
-    if (family === "performance" && sameFamily.length && !sameFamily.some((entry) => variantFor(entry) === variant)) {
+    if (family !== "predictive" && sameFamily.length && !sameFamily.some((entry) => variantFor(entry) === variant)) {
       const available = [...new Set(sameFamily.map(variantFor))];
-      const labels = available.map((item) => performanceLabel({ performance_variant: item }));
+      const labels = available.map((item) => variantLabel(item));
       return result(selection, null, {
         code: "variant-unavailable",
-        message: `${performanceLabel({ performance_variant: variant })} is unavailable for publication slot “${raw}”. Available variant${labels.length === 1 ? "" : "s"}: ${labels.join(", ")}.`,
+        message: `${variantLabel(variant)} is unavailable for publication slot “${raw}”. Available variant${labels.length === 1 ? "" : "s"}: ${labels.join(", ")}.`,
       }, sameFamily);
     }
     if (family === "predictive" && sameFamily.length && !samePrior.length) {
@@ -177,11 +181,11 @@ export function resolvePublication(manifest, params) {
     }
 
     const actual = alternatives[0];
-    const actualDescription = actual.ranking_family === "performance"
-      ? performanceLabel(actual)
+    const actualDescription = actual.ranking_family !== "predictive"
+      ? variantRankingLabel(actual)
       : `Predictive ${actual.prior_family === "history" ? "History" : "Context"}`;
-    const requestedDescription = family === "performance"
-      ? performanceLabel({ performance_variant: variant })
+    const requestedDescription = family !== "predictive"
+      ? variantLabel(variant)
       : `Predictive ${prior === "history" ? "History" : "Context"}`;
     let message = `The requested ${requestedDescription} publication is unavailable for slot “${raw}”.`;
     if (actual.season !== season) message = `Publication slot “${raw}” belongs to season ${actual.season}, not season ${season}.`;
@@ -196,10 +200,10 @@ export function resolvePublication(manifest, params) {
 
   const broader = manifest.snapshots.filter((entry) => entry.season === season && entry.ranking_family === family);
   const alternatives = broader.length ? broader : manifest.snapshots.filter((entry) => entry.season === season);
-  let message = `No ${family === "performance" ? performanceLabel({ performance_variant: variant }) : `Predictive ${prior === "history" ? "History" : "Context"}`} publication is available for season ${season}.`;
-  if (family === "performance" && broader.length) {
-    const availableVariants = [...new Set(broader.map(variantFor))].map((item) => performanceLabel({ performance_variant: item }));
-    message = `${performanceLabel({ performance_variant: variant })} is unavailable for season ${season}. Available variant${availableVariants.length === 1 ? "" : "s"}: ${availableVariants.join(", ")}.`;
+  let message = `No ${family !== "predictive" ? variantLabel(variant) : `Predictive ${prior === "history" ? "History" : "Context"}`} publication is available for season ${season}.`;
+  if (family !== "predictive" && broader.length) {
+    const availableVariants = [...new Set(broader.map(variantFor))].map((item) => variantLabel(item));
+    message = `${variantLabel(variant)} is unavailable for season ${season}. Available variant${availableVariants.length === 1 ? "" : "s"}: ${availableVariants.join(", ")}.`;
   } else if (family === "predictive" && broader.length) {
     const availablePriors = [...new Set(broader.map((entry) => entry.prior_family))].map((item) => item === "history" ? "History" : "Context");
     message = `Predictive ${prior === "history" ? "History" : "Context"} is unavailable for season ${season}. Available starting point${availablePriors.length === 1 ? "" : "s"}: ${availablePriors.join(", ")}.`;

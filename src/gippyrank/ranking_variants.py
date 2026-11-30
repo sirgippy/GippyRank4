@@ -18,3 +18,12 @@ def performance_variant(metadata: Mapping[str, Any]) -> str | None:
     if not isinstance(variant, str) or variant not in PERFORMANCE_VARIANTS:
         raise ValueError(f"Unsupported Performance variant: {variant}")
     return str(variant)
+
+
+def ranking_variant(metadata: Mapping[str, Any]) -> str | None:
+    if metadata.get("ranking_family") != "priorless":
+        return performance_variant(metadata)
+    variant = metadata.get("ranking_variant")
+    if not isinstance(variant, str) or variant not in PERFORMANCE_VARIANTS:
+        raise ValueError(f"Unsupported Priorless variant: {variant}")
+    return variant

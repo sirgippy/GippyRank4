@@ -1,0 +1,165 @@
+"""Reconstruct the retained 2026 Priorless publication history from frozen inputs."""
+
+import json
+import tempfile
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from gippyrank.performance_snapshot import _as_snapshot, _read_json
+from gippyrank.posterior.snapshots import Snapshot, _read_included_game_rows, sha256
+from gippyrank.priorless import PRIORLESS_EVIDENCE_MODES, PRIORLESS_POLICY
+from gippyrank.priorless_snapshot import (
+    build_priorless_snapshots,
+    priorless_directory,
+    validate_priorless_against_context,
+)
+from gippyrank.ranking_variants import performance_variant
+from gippyrank.site_data import _parse_publish_config, _retained_publications
+
+
+def _replace_json(
+    path: Path, value: dict[str, Any], *, original: bytes | None = None
+) -> None:
+    data = (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
+    if data == original:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as staging:
+        candidate = Path(staging) / path.name
+        candidate.write_bytes(data)
+        if original is not None and path.read_bytes() != original:
+            raise ValueError(f"{path} changed during reconstruction")
+        candidate.replace(path)
+
+
+def backfill_priorless(*, root: Path) -> dict[str, Any]:
+    config_path = root / "site/publish_config.json"
+    original = config_path.read_bytes()
+    config = json.loads(original)
+    selected, _ = _parse_publish_config(config, root)
+    metadata = {
+        item.source: _read_json(item.source / "metadata.json") for item in selected
+    }
+    retained, retired = _retained_publications(selected, metadata)
+    by_slot = defaultdict(list)
+    for item in sorted(retained, key=lambda entry: entry.publication_order):
+        if metadata[item.source]["season"] == 2026:
+            by_slot[item.publication_slot].append(item)
+    report: dict[str, Any] = {
+        "schema_version": "1.0",
+        "season": 2026,
+        "prior_policy": PRIORLESS_POLICY,
+        "retired_interim_slots_excluded": len(
+            {
+                item.publication_slot
+                for item in retired
+                if metadata[item.source]["season"] == 2026
+            }
+        ),
+        "publications": [],
+        "blockers": [],
+    }
+    registered_paths = {
+        (entry["publication_slot"], root / entry["source"])
+        for entry in config["snapshots"]
+    }
+    for slot, entries in by_slot.items():
+        if all(
+            metadata[item.source]["snapshot_type"] == "preseason" for item in entries
+        ):
+            continue
+        audit: dict[str, Any] = {
+            "publication_slot": slot,
+            "publication_status": entries[0].publication_status,
+            "publication_order": entries[0].publication_order,
+        }
+        try:
+            (item,) = [
+                item
+                for item in entries
+                if metadata[item.source]["ranking_family"] == "predictive"
+                and metadata[item.source].get("prior_family") == "context"
+            ]
+            context = _as_snapshot(item.source)
+            audit.update(
+                source_context_snapshot_id=context.snapshot_id,
+                source_context_metadata_sha256=sha256(item.source / "metadata.json"),
+                effective_cutoff=context.metadata["effective_cutoff"],
+                historical_likelihood_sha256=context.metadata[
+                    "historical_likelihood_sha256"
+                ],
+                included_game_count=context.metadata["included_game_count"],
+            )
+            context_rows = _read_included_game_rows(item.source / "included_games.csv")
+            performance = {
+                variant: entry.source
+                for entry in entries
+                if (variant := performance_variant(metadata[entry.source])) is not None
+            }
+            for variant in PRIORLESS_EVIDENCE_MODES:
+                source = performance[variant]
+                if (
+                    metadata[source]["effective_cutoff"] != audit["effective_cutoff"]
+                    or _read_included_game_rows(source / "included_games.csv")
+                    != context_rows
+                ):
+                    raise ValueError(
+                        f"{variant} Performance evidence differs from Context"
+                    )
+            destination = priorless_directory(
+                context, root / "data/processed/snapshots"
+            )
+            results: tuple[Snapshot, ...]
+            if destination.exists():
+                results = tuple(
+                    _as_snapshot(destination / variant)
+                    for variant in PRIORLESS_EVIDENCE_MODES
+                )
+            else:
+                results = build_priorless_snapshots(
+                    context,
+                    root=root,
+                    generation_timestamp=datetime.fromisoformat(
+                        context.metadata["generation_timestamp"]
+                    ),
+                )
+            for result in results:
+                validate_priorless_against_context(context, result, root=root)
+            audit["variants"] = {
+                result.metadata["ranking_variant"]: {
+                    "snapshot_id": result.snapshot_id,
+                    "source": result.directory.relative_to(root).as_posix(),
+                    "metadata_sha256": sha256(result.directory / "metadata.json"),
+                    "artifact_sha256": result.metadata["artifact_sha256"],
+                    "posterior_pmfs_sha256": result.metadata["posterior_pmfs_sha256"],
+                    "included_game_rows_sha256": result.metadata[
+                        "included_game_rows_sha256"
+                    ],
+                    "convergence": {
+                        key: _read_json(result.directory / "diagnostics.json")[key]
+                        for key in ("converged", "iterations", "max_message_delta")
+                    },
+                }
+                for result in results
+            }
+            for result in results:
+                if (slot, result.directory) not in registered_paths:
+                    config["snapshots"].append(
+                        {
+                            "source": result.directory.relative_to(root).as_posix(),
+                            "display_label": item.display_label,
+                            "publication_slot": slot,
+                        }
+                    )
+            audit["validation_status"] = "valid"
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
+            audit["validation_status"] = "blocked"
+            audit["error"] = str(error)
+            report["blockers"].append(f"{slot}: {error}")
+        report["publications"].append(audit)
+    report["status"] = "blocked" if report["blockers"] else "complete"
+    _replace_json(config_path, config, original=original)
+    _replace_json(root / "data/processed/priorless_backfill/manifest.json", report)
+    return report

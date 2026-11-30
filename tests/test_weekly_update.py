@@ -243,7 +243,7 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         "Publication status: `Interim`" in first.candidate_paths.report_md.read_text()
     )
     entries = config["snapshots"]
-    assert len(entries) == 5 and {entry["publication_slot"] for entry in entries} == {
+    assert len(entries) == 8 and {entry["publication_slot"] for entry in entries} == {
         slot
     }
     assert {entry["source"].rsplit("/", 1)[-1] for entry in entries} == {
@@ -252,6 +252,8 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         "performance",
         "quality_of_record",
         "quality_of_results_v2",
+        "quality_of_play",
+        "quality_of_results",
     }
     assert (
         first.quality_of_record.metadata["performance_variant"] == "quality_of_record"
@@ -290,6 +292,32 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         for entry in inventory["publications"]
         if entry.get("performance_variant") == "quality_of_results"
     )
+    priorless_entries = [
+        entry
+        for entry in inventory["publications"]
+        if entry["ranking_family"] == "priorless"
+    ]
+    assert {entry["ranking_variant"] for entry in priorless_entries} == {
+        "quality_of_play",
+        "quality_of_record",
+        "quality_of_results",
+    }
+    for entry in priorless_entries:
+        assert entry["prior_policy"] == "globally_uniform"
+        assert entry["anchor_family"] is None
+        assert entry["source_context_snapshot_id"] == first.context.snapshot_id
+        assert (
+            entry["included_game_count"]
+            == first.context.metadata["included_game_count"]
+        )
+        ranking = json.loads(
+            (root / "site/api/v1" / entry["links"]["rankings"]).read_text()
+        )
+        assert ranking["publication"]["ranking_variant"] == entry["ranking_variant"]
+        assert (
+            f"priorless {entry['ranking_variant'].replace('_', ' ')}"
+            in first.candidate_paths.report_md.read_text().casefold()
+        )
     assert api_entry["margin_weight"] == 0.25
     assert api_entry["model"] == "quality_of_results_v2"
     assert api_entry["model_version"] == "2.0"
@@ -412,7 +440,7 @@ def test_same_day_interim_publications_keep_distinct_slots_and_artifacts(
         first.publication_slot,
         second.publication_slot,
     }
-    assert len(config["snapshots"]) == 10
+    assert len(config["snapshots"]) == 16
 
     manifest = json.loads((root / "site/data/manifest.json").read_text())
     assert {entry["publication_slot"] for entry in manifest["snapshots"]} == {
@@ -480,7 +508,7 @@ def test_official_status_change_is_publishable_without_ranking_changes(
     assert official.published
     config = json.loads((root / "site/publish_config.json").read_text())
     assert config["publication_slots"] == [{"id": "2026-09-12", "status": "official"}]
-    assert len(config["snapshots"]) == 5
+    assert len(config["snapshots"]) == 8
     assert {entry["publication_slot"] for entry in config["snapshots"]} == {
         "2026-09-12"
     }
@@ -714,6 +742,7 @@ def test_update_workflow_commits_only_a_published_non_dry_run_candidate() -> Non
         ("performance_snapshot_path", "PERFORMANCE_SNAPSHOT_PATH"),
         ("quality_of_record_snapshot_path", "QUALITY_OF_RECORD_SNAPSHOT_PATH"),
         ("quality_of_results_snapshot_path", "QUALITY_OF_RESULTS_SNAPSHOT_PATH"),
+        ("priorless_snapshots_path", "PRIORLESS_SNAPSHOTS_PATH"),
         ("report_md_path", "REPORT_MD_PATH"),
         ("report_json_path", "REPORT_JSON_PATH"),
         ("publish_config_path", "PUBLISH_CONFIG_PATH"),
@@ -745,6 +774,7 @@ def _candidate_environment() -> dict[str, str]:
         "PERFORMANCE_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance",
         "QUALITY_OF_RECORD_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance/quality_of_record",
         "QUALITY_OF_RESULTS_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance/quality_of_results_v2",
+        "PRIORLESS_SNAPSHOTS_PATH": "data/processed/snapshots/2026/actual-context/priorless",
         "REPORT_MD_PATH": "data/processed/weekly_updates/2026-09-12.md",
         "REPORT_JSON_PATH": "data/processed/weekly_updates/2026-09-12.json",
         "PUBLISH_CONFIG_PATH": "site/publish_config.json",
@@ -759,6 +789,16 @@ def _candidate_repo(tmp_path: Path) -> dict[str, str]:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     environment = _candidate_environment()
     for relative_path in environment.values():
+        if relative_path == environment["PRIORLESS_SNAPSHOTS_PATH"]:
+            for variant in (
+                "quality_of_play",
+                "quality_of_record",
+                "quality_of_results",
+            ):
+                _write_candidate_file(
+                    tmp_path, f"{relative_path}/{variant}/metadata.json"
+                )
+            continue
         if relative_path.endswith(
             (
                 "context",
@@ -809,6 +849,9 @@ def test_candidate_staging_force_adds_only_durable_ignored_publication_artifacts
         "data/processed/snapshots/2026/actual-performance/performance/artifact.json",
         "data/processed/snapshots/2026/actual-performance/performance/quality_of_record/artifact.json",
         "data/processed/snapshots/2026/actual-performance/performance/quality_of_results_v2/artifact.json",
+        "data/processed/snapshots/2026/actual-context/priorless/quality_of_play/metadata.json",
+        "data/processed/snapshots/2026/actual-context/priorless/quality_of_record/metadata.json",
+        "data/processed/snapshots/2026/actual-context/priorless/quality_of_results/metadata.json",
         "data/processed/weekly_updates/2026-09-12.md",
         "data/processed/weekly_updates/2026-09-12.json",
         "site/publish_config.json",
@@ -1121,3 +1164,35 @@ def test_results_change_triggers_publication(
         publication_slot=update.publication_slot,
         publication_status="temporary",
     )
+
+
+def test_priorless_nonconvergence_prevents_weekly_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    from gippyrank import priorless_snapshot
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    config_path = root / "site/publish_config.json"
+    original = config_path.read_bytes()
+    infer = priorless_snapshot.infer_priorless
+
+    def nonconvergent(teams, games, likelihood, variant, **configuration):
+        result = infer(teams, games, likelihood, variant, **configuration)
+        return (
+            replace(result, converged=False)
+            if variant == "quality_of_results"
+            else result
+        )
+
+    monkeypatch.setattr(priorless_snapshot, "infer_priorless", nonconvergent)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    with pytest.raises(ValueError, match="Inference did not converge"):
+        prepare_weekly_update(season=2026, root=root)
+
+    assert config_path.read_bytes() == original
+    assert not list((root / "data/processed/snapshots").rglob("priorless"))

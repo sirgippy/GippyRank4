@@ -1,0 +1,920 @@
+{
+  "blockers": [],
+  "prior_policy": "globally_uniform",
+  "publications": [
+    {
+      "effective_cutoff": "2026-09-08T11:43:00.275833+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 171,
+      "publication_order": 4,
+      "publication_slot": "2026-09-08",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "eaac422c29b0be46d4496b55edbe54cd38dd1055bc674e5d9bf4a045525a57d6",
+      "source_context_snapshot_id": "2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "0bbc25d248f887361adeb97f1cef046ea0039c63150d7c19c1a7ac5708984132",
+            "included_games.csv": "f5b0c46b488cd26b32cb7f38b1a61e9fb57ac512daef469111f432b36420ffa4",
+            "posterior_pmfs.csv": "6c9626ef43e1eae56a6b5d0560ff90e0cee31b84f09aef01798c3cd247206b71",
+            "rankings.csv": "2aff65822bd0464c301d65b234c222e157e707419f8f184b6f83f2834481c078",
+            "rankings.json": "1a5bda979738eab9a93d0c7d2be13128329340d39f71e0ea713a4fd61ce3890b"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 28,
+            "max_message_delta": 6.385314048340529e-10
+          },
+          "included_game_rows_sha256": "c59b39478ad7c9cab00a8856bd639272cb00d18a76cab1cc1d10035d8c14d0c5",
+          "metadata_sha256": "e82870676c9e541a426626d3c00ee5dc189738ebef07b3c12b2dc9860f4100bf",
+          "posterior_pmfs_sha256": "3ed9926efd8aee7d979806c050488674f675aa29f2a9eeaa99e97008af3feba9",
+          "snapshot_id": "2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "685f29e48f23aacaeaea8d312fb2f21c97da19f64958b396a5e9dac411afaa37",
+            "included_games.csv": "f5b0c46b488cd26b32cb7f38b1a61e9fb57ac512daef469111f432b36420ffa4",
+            "posterior_pmfs.csv": "aca4aeb2d5d97c7fda9e5873125587132655cfda27203e2721a3fe2b6d8cdd7b",
+            "rankings.csv": "77e5112bd5361a07e34c37c6db01fb33974c02cf78345f1081823cb00814fb56",
+            "rankings.json": "92cd0637fe60bc0137bd37d5306d77b132ad1c4cc4a7d14b4ce4a0458c906c82"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 25,
+            "max_message_delta": 6.280510798928329e-10
+          },
+          "included_game_rows_sha256": "c59b39478ad7c9cab00a8856bd639272cb00d18a76cab1cc1d10035d8c14d0c5",
+          "metadata_sha256": "f30062ee34899ac2c6b0b37a9b41eb7cc2aec5e5873b48346bd8d934e2cab1e9",
+          "posterior_pmfs_sha256": "7fc53f341e2d59ad1ddb1deb76954f9bd580fbd1a1b3ecd0d0b4ea78e7c3206d",
+          "snapshot_id": "2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "a458d09b4d48744f9ca374509dda13d62de18eeec4e2491585e45c5b83ea1d42",
+            "included_games.csv": "f5b0c46b488cd26b32cb7f38b1a61e9fb57ac512daef469111f432b36420ffa4",
+            "posterior_pmfs.csv": "0754d6963e179065087668d641f292086b0d529175717ab3bd7c12ca78dfd5a4",
+            "rankings.csv": "0c70c5873d236432e56e6d618349996f1e6209fb933904ed60d8df991212755b",
+            "rankings.json": "57f2ea6508b57c904f0e7c9300bf32fb413410c5988655adfbcb48bf9d46dc96"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 26,
+            "max_message_delta": 6.296867749444601e-10
+          },
+          "included_game_rows_sha256": "c59b39478ad7c9cab00a8856bd639272cb00d18a76cab1cc1d10035d8c14d0c5",
+          "metadata_sha256": "6e973c43ac675fd94dec30a8f44d6533b508774800f21074ae511835f943cf0e",
+          "posterior_pmfs_sha256": "3e0ccfbaf13a9705408aff8a88e899230ab46538017fbe95f019a6fc85f57020",
+          "snapshot_id": "2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-08T11-43-00.275833Z-context-v1.4-issue-238/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-09-13T12:02:55.255941+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 291,
+      "publication_order": 7,
+      "publication_slot": "2026-09-13",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "ff4c6a6bcf128c78b8f651df0d8c761c432d0d0ee2bc3484e56dc6db3fb1665d",
+      "source_context_snapshot_id": "2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "13c4ee3c4f3ec55c57b6b64eb1efd2709e548cd8609d07f7c143f954b9fe62b3",
+            "included_games.csv": "a4add0352070c764e177ef74273219efea2d68336d47e4c69b4fc70b979e388f",
+            "posterior_pmfs.csv": "78f40dfb9d5df1c225f3769b43926da1811e16af5cf6c93122e3f5ce626f7781",
+            "rankings.csv": "1c256ab8259c5b86530327caf990cbf26eb1c1b938d8d2099cd4349b082c5ea8",
+            "rankings.json": "b57a8e766b8d1df1ec7a63092c80eceaf3ec03c97d93554f01749d7228455fb8"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 33,
+            "max_message_delta": 7.290500425582991e-10
+          },
+          "included_game_rows_sha256": "53224e723aeddef345b2189f302d33ee9859198bc20f9ccf0971d67dd98eedb0",
+          "metadata_sha256": "fbd98a17ec392a8f4c537eecaf98996870405180ada0cb1c73a479b42fcb45e8",
+          "posterior_pmfs_sha256": "e817661d9296b662921c650132800c376031430925b9622aaa0330a20a8973e2",
+          "snapshot_id": "2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "76d92229ee07c99a476683e627782bceac3672aa3e917e8ecaaf220cae74919b",
+            "included_games.csv": "a4add0352070c764e177ef74273219efea2d68336d47e4c69b4fc70b979e388f",
+            "posterior_pmfs.csv": "bdbf8cecc9466c643bca5be9569d70e98b3896ef8426797ba48bdc23ae835f33",
+            "rankings.csv": "de6b5496d7d53f45a5b9ae2513e1ba086a87c04a308da2f077a8f148efcb6c16",
+            "rankings.json": "4d0da86f780c10990bbbd6a017031e9224584c9120082ea6247169e099404836"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 27,
+            "max_message_delta": 5.926335880368505e-10
+          },
+          "included_game_rows_sha256": "53224e723aeddef345b2189f302d33ee9859198bc20f9ccf0971d67dd98eedb0",
+          "metadata_sha256": "2e6b6c729b109e761b46b8df3882a848c5f9e119d61eb0a80f36020e63c75194",
+          "posterior_pmfs_sha256": "61e30d4665bc868af0141bf0c2f80d8af229ce6b7fcc398a5d4f30bfeb1e49aa",
+          "snapshot_id": "2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "0fb4cae71b6fd54327a52231e24e317bbcde5129ed4127cee3cdb2906e0a086a",
+            "included_games.csv": "a4add0352070c764e177ef74273219efea2d68336d47e4c69b4fc70b979e388f",
+            "posterior_pmfs.csv": "73b102a74893acaa6cd015541074e606808653cc5e76ba89a0aaef81c4de803b",
+            "rankings.csv": "04a0dc9158b9c0ecfefe95d105e9fae82489fb4900722518ab0b2e3de8201201",
+            "rankings.json": "2df92d5afeb975114a1781781afa0b84e8c9a2cdb0ee182e78519f1f78de68f8"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 27,
+            "max_message_delta": 6.163689281191154e-10
+          },
+          "included_game_rows_sha256": "53224e723aeddef345b2189f302d33ee9859198bc20f9ccf0971d67dd98eedb0",
+          "metadata_sha256": "c4cab2e352aad1311b0af6e6ecd480e235924054ac88628c49a5eb8e5e80b7e8",
+          "posterior_pmfs_sha256": "8bb811a6c5b62061ab714a0f755d24fe5d227cbc4786fd13f048b83bf8266347",
+          "snapshot_id": "2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-09-20T11:00:14.294077+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 410,
+      "publication_order": 9,
+      "publication_slot": "2026-09-20",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "6b7d2ce0e81b6d095e28293f2f2cea5db928ce34e727bee329570d14e80b3e26",
+      "source_context_snapshot_id": "2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "005827d958e502b445237c745a93d1b571b819b7a344cdcc09454ab549962c6f",
+            "included_games.csv": "d2b391736d818c4deb404b9fa4bd2cd1b6e889f22b783b9ae116730ea33b6dde",
+            "posterior_pmfs.csv": "ff636242b25816a68cc6a00e6bd9d452dcb02b7e188afc3e2b1433148b9e9b31",
+            "rankings.csv": "24b80e60b633115b1cab97b4cba4890376048950c53e3577bfd16eccc4755d68",
+            "rankings.json": "5ebfab038d815ef6a226ec64e76b848299d8e5919295f9788767c460860ad24e"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 35,
+            "max_message_delta": 7.3605915112962e-10
+          },
+          "included_game_rows_sha256": "14c2e5eab7154be99d78af9fd237faff2c4322a53ee90ddb51ebb5e1b5d3d834",
+          "metadata_sha256": "677692cdeb3739ebe52a923fe053301915718675ffb1bd87bf2c5fee9a638e2f",
+          "posterior_pmfs_sha256": "8dad922ba07b12e8026a8ec5d4a1be246a1b7d0980158879c6f0aaba1aede2fe",
+          "snapshot_id": "2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "d2fe1731c9978560dd66a77c1ccbb69902121340f1b291790e3713265a3214ed",
+            "included_games.csv": "d2b391736d818c4deb404b9fa4bd2cd1b6e889f22b783b9ae116730ea33b6dde",
+            "posterior_pmfs.csv": "1def73bd4a639268f7a5d0f23a2a8e6f32d03bf926c1dfd91a0bc0fd8c863e55",
+            "rankings.csv": "80f4c954b2a38539113eba5bf17d387cc8f7fdf7fe15db544f2c375b18c64cd0",
+            "rankings.json": "125238b9902c77683ee387dc5a1dcf6fdd609e8d56e6303a68f582917a9239f2"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 28,
+            "max_message_delta": 8.823050380579733e-10
+          },
+          "included_game_rows_sha256": "14c2e5eab7154be99d78af9fd237faff2c4322a53ee90ddb51ebb5e1b5d3d834",
+          "metadata_sha256": "690c282f8b266707323870ce95be991c50de1b6e1527519cd04426a6c7cfb332",
+          "posterior_pmfs_sha256": "c4579b93cb68ba2ebde888d24b703d4ee616cd6fa68b19b45f23901fcd2d1667",
+          "snapshot_id": "2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "aa211362df05de315eb335e09d53bbb0b04e6a273fd3b4f91a2699553364f394",
+            "included_games.csv": "d2b391736d818c4deb404b9fa4bd2cd1b6e889f22b783b9ae116730ea33b6dde",
+            "posterior_pmfs.csv": "a5356e458375753c87029ffaa8b8dcf26d14ebbcd1185a104f518f424984b3c8",
+            "rankings.csv": "eecdcfbdab2e31a265b818f899ee6e74c837f4c90d257029759d57f74b8864a2",
+            "rankings.json": "e79ef12cebd0abda0544acf7a26f826a0af8ca703db7851cc145578a9b5ef240"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 29,
+            "max_message_delta": 9.324414816658244e-10
+          },
+          "included_game_rows_sha256": "14c2e5eab7154be99d78af9fd237faff2c4322a53ee90ddb51ebb5e1b5d3d834",
+          "metadata_sha256": "136d79d334af81c7b34af305a394cc366a1693ed8567cc211859914607b21791",
+          "posterior_pmfs_sha256": "6121a820927f63566a390996e1e6625eb0c965e430ebbc369b2f756d09d3ccda",
+          "snapshot_id": "2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-09-27T12:27:35.698895+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 530,
+      "publication_order": 11,
+      "publication_slot": "2026-09-27",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "ab846fcb033234c5bbd0c74304ca8a385ce112fa204551a7f292dc18f6530b8c",
+      "source_context_snapshot_id": "2026-weekly-2026-09-27T12-27-35.698895Z-context-v1.4-db-repair",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "302292051c16d6bb6b8bca7fcaa6dbbc0326b166ffa180d77f2e2673d122a50d",
+            "included_games.csv": "75c2ee81cbefd750e6dce6d681433bf8c1731c7f92ce268406e9b6f0926d4414",
+            "posterior_pmfs.csv": "ec26e22d4ec71b60bf875f5057cdd8faf22aad00e6dbe4dbe79825e08a9108ba",
+            "rankings.csv": "413b08f31020d4462a410d4ba0b11e6edfebae4844193b579b40b0e4a4ea37cd",
+            "rankings.json": "bf8f602570bbf3ebad686bb76eb4458197b1ba6bf5a5473e0efe98fa355135cf"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 45,
+            "max_message_delta": 9.382276067171347e-10
+          },
+          "included_game_rows_sha256": "9281006ca0ba69ddcd71aab6a716adb2fe1584014de043a660ae74fdd3d3a7a3",
+          "metadata_sha256": "65a3ee6ce6eaf4044a6a3956cd71e3ec4758b2180d45471c202a6186b6884b53",
+          "posterior_pmfs_sha256": "0f3ccbc422ad30ca8a88d85b8c91e69c4041c85b8da28ce52e3a4d0d4fe6e9a1",
+          "snapshot_id": "2026-weekly-2026-09-27T12-27-35.698895Z-context-v1.4-db-repair-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-27T12-27-35.698895Z-context-v1.4-db-repair/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "75a1c5860bcd2635587f45d1f53250afbf132ac52aa9421729e4f1c869a3d587",
+            "included_games.csv": "75c2ee81cbefd750e6dce6d681433bf8c1731c7f92ce268406e9b6f0926d4414",
+            "posterior_pmfs.csv": "d1ea65008bc0306708df7b8483c5a07f7f7ecb15aa88b84c8aebaa36bf612f47",
+            "rankings.csv": "836d659799d42fb383a608061bd7ca930600d569a78e24a968101b73b1f6ba15",
+            "rankings.json": "5ddd6440a19013f6fce799f4900d4ca559a02ea436e827b44a5fb2724cead011"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 32,
+            "max_message_delta": 8.55836929103404e-10
+          },
+          "included_game_rows_sha256": "9281006ca0ba69ddcd71aab6a716adb2fe1584014de043a660ae74fdd3d3a7a3",
+          "metadata_sha256": "709b741abcb13f2ef737daada1c1ea5611d0fa660ff6a12b7d33b3ee6261496a",
+          "posterior_pmfs_sha256": "67cec668b34325e58a46385ed9902d13a4edd0aa3f96d0a3fb77fdb1fd250ad6",
+          "snapshot_id": "2026-weekly-2026-09-27T12-27-35.698895Z-context-v1.4-db-repair-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-27T12-27-35.698895Z-context-v1.4-db-repair/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "6b17d87e524638509fd541ccea00203a58e72fa940a0c862ec911bf6788a3800",
+            "included_games.csv": "75c2ee81cbefd750e6dce6d681433bf8c1731c7f92ce268406e9b6f0926d4414",
+            "posterior_pmfs.csv": "3c7595decf46ca8d0f8b61c7fa940d88f5fd5fb23f7f26bd8df0001d24fb6705",
+            "rankings.csv": "b8aeb330a327cccb933cd20700e30bf45b9d043d3e66c65d19fe4fc4a44d1eea",
+            "rankings.json": "4c87d3d0efc933385df9223bd16e4442032730ff7268f3c4c9c27f28a255a07e"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 36,
+            "max_message_delta": 6.982638148245179e-10
+          },
+          "included_game_rows_sha256": "9281006ca0ba69ddcd71aab6a716adb2fe1584014de043a660ae74fdd3d3a7a3",
+          "metadata_sha256": "eb0024af4348dae377e15bd70d91745398f22ffc142dc5f58840bbc757393d10",
+          "posterior_pmfs_sha256": "2c3c5815de943e33f3fd1cfc2d45f01f0b705ddbab1aa0ab30188fc845a73091",
+          "snapshot_id": "2026-weekly-2026-09-27T12-27-35.698895Z-context-v1.4-db-repair-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-09-27T12-27-35.698895Z-context-v1.4-db-repair/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-10-04T14:51:53.251364+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 644,
+      "publication_order": 12,
+      "publication_slot": "2026-10-04",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "8babf2787654311d029b8091aca82fa80c79d6ecb741fef4c8bc76631ba72050",
+      "source_context_snapshot_id": "2026-weekly-2026-10-04T14-51-53.251364Z-context-v1.4-db-repair",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "c8c6958dbd71214f0581523b27627127e44bf552e52be1471fe7721b5843139f",
+            "included_games.csv": "cfe4469fc24d536f6503b0c6b7eeee934393465490c851e23385aee484bfd362",
+            "posterior_pmfs.csv": "03d57776abccece12c8d17f8102700c3cd95bae09eeb5848b7c67c51223c5a8a",
+            "rankings.csv": "7470d84f66439ac08ef41f28a2970d0ff45c1ce2e74a1381248cb05795b3bb25",
+            "rankings.json": "6a0e53f6f47ad7c0a34e35ebfad1d03547806f5f7865ed0c9d5ec5deab698b78"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 52,
+            "max_message_delta": 8.416157770696486e-10
+          },
+          "included_game_rows_sha256": "5e7402c1c9efad76ead50a592225967f61fc07381b72df1a865a01880de420a8",
+          "metadata_sha256": "7405adfd50800ab5468cb4f2316f48463fa539eb9319996953e5e5b0788d52bc",
+          "posterior_pmfs_sha256": "4cc93b3cddcedcc6db1c3c66b08a676927a0f5945049f8b3da1077b9b40b43dc",
+          "snapshot_id": "2026-weekly-2026-10-04T14-51-53.251364Z-context-v1.4-db-repair-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-04T14-51-53.251364Z-context-v1.4-db-repair/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "399aae6ae314c7a7eb29cdf96be0c77bbb87409b93e87cc096bbe4451c30b6db",
+            "included_games.csv": "cfe4469fc24d536f6503b0c6b7eeee934393465490c851e23385aee484bfd362",
+            "posterior_pmfs.csv": "eb075a7ffd82798876610b287f0dcfec07caa2de06d293e54761a02865e68625",
+            "rankings.csv": "80a3bcdd6bb0a851e82a7a8560452a7761efef57730aafb72a23604028cd03e2",
+            "rankings.json": "210b95956d0a4f2f226a5f978466710a1d1bf5441b886fc1f67d5476ba5bf432"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 39,
+            "max_message_delta": 6.94408787416112e-10
+          },
+          "included_game_rows_sha256": "5e7402c1c9efad76ead50a592225967f61fc07381b72df1a865a01880de420a8",
+          "metadata_sha256": "029e8981bdf6a1ac3e74e9dc786f826d989b872bcb30d929ad4aa5fc21e0e5ac",
+          "posterior_pmfs_sha256": "4f8d45845041881b141e70be9c12c4fb3b0bff45de7aa92f361195714e877174",
+          "snapshot_id": "2026-weekly-2026-10-04T14-51-53.251364Z-context-v1.4-db-repair-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-04T14-51-53.251364Z-context-v1.4-db-repair/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "2d95a27e81a24594bfca82fa2d17f6b5f926ad147cd2e2fbee595e7dc648f3a4",
+            "included_games.csv": "cfe4469fc24d536f6503b0c6b7eeee934393465490c851e23385aee484bfd362",
+            "posterior_pmfs.csv": "f206bc08573282fe2034bf60d5b64519cf25be39f5cae14a05fca2b21e4917ef",
+            "rankings.csv": "f4b560d75cba0773114a6d8db3ecba820e13459410239f3c963bbed6a3d1f42f",
+            "rankings.json": "7f43bc8e0154342fe03afbff91a7cead29bf45e1afcc0f53ce14329d7a4a7bb0"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 42,
+            "max_message_delta": 8.288479624862788e-10
+          },
+          "included_game_rows_sha256": "5e7402c1c9efad76ead50a592225967f61fc07381b72df1a865a01880de420a8",
+          "metadata_sha256": "8b7a1d36f6ef257972e22108ee1a00b1c432eb87eb947b7009f4f2da99e106dc",
+          "posterior_pmfs_sha256": "ca9f9c43dafca57e6e01108703a505f0447a4bef14ee6530f1b21d155d04823b",
+          "snapshot_id": "2026-weekly-2026-10-04T14-51-53.251364Z-context-v1.4-db-repair-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-04T14-51-53.251364Z-context-v1.4-db-repair/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-10-11T12:47:27.781981+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 748,
+      "publication_order": 14,
+      "publication_slot": "2026-10-11T12-47-27.781981Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "3d90c75d4923435bdd29bad9dd8a1a01c93992507d2072bd691abe18d68cb5f3",
+      "source_context_snapshot_id": "2026-weekly-2026-10-11T12-47-27.781981Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "815a70567f2f4d7b26f3e188ca22b07d2df1683c234f008b0ba80992b6f5179a",
+            "included_games.csv": "6963901680c6d32237ad01c429aac031c1ce5897191385e9cdc2fd3952e0e7da",
+            "posterior_pmfs.csv": "ce257079fffbf37474f064203522aff1749ba51b2044c908c6ee1e73efc7e1c1",
+            "rankings.csv": "9d4418a6a0df9834577b8f80e3d1d6143118ddb63c6b0efd000bd40a908548fe",
+            "rankings.json": "299fee727a3751fa65b0018e2431b2792d1a835ccc6f547fb51dca593c942f47"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 54,
+            "max_message_delta": 9.702550568535528e-10
+          },
+          "included_game_rows_sha256": "a77091eacd96697d1cf70a6c58d0cbe815f48a3963ab48c306b23883c7d39132",
+          "metadata_sha256": "78bda54074ab94be73269c00ad3dc776f38b849e3792bf1761ba4b7e8af5d9c8",
+          "posterior_pmfs_sha256": "61604d467be0cb592d5f1520d8d1feeef26e8394b1e2c81da86d0a9bff85f0bd",
+          "snapshot_id": "2026-weekly-2026-10-11T12-47-27.781981Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-11T12-47-27.781981Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "003c1248518ed51c7ac0058a47ac6a6b028573b441c2396db0a0d483b1b32b15",
+            "included_games.csv": "6963901680c6d32237ad01c429aac031c1ce5897191385e9cdc2fd3952e0e7da",
+            "posterior_pmfs.csv": "5987fd0928acde05a5286c26628a9a276b0b353f8d5116b5ba8716bcb212e287",
+            "rankings.csv": "ce584e45b948abb17df0fa0009e140303ca4cda7459df912dc0c7a2839b7678f",
+            "rankings.json": "b4c502f2ad120eb03cbf1bfe6609272be1995bbb6137fabd07e828074f599611"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 43,
+            "max_message_delta": 9.274513934620643e-10
+          },
+          "included_game_rows_sha256": "a77091eacd96697d1cf70a6c58d0cbe815f48a3963ab48c306b23883c7d39132",
+          "metadata_sha256": "16b5b565cbfe15b725e86c348c0eee6080bdf918cb23dad3212e7a6b2a6c57e1",
+          "posterior_pmfs_sha256": "f1e41bb1b3c4e40c5b3360da66523e7a2e7d57ef458caf1778c01a2a0ea41266",
+          "snapshot_id": "2026-weekly-2026-10-11T12-47-27.781981Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-11T12-47-27.781981Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "da99c8c29cd102f1b01cff3f003316c7413a2922c17c147fd8935ca5b1d6b01f",
+            "included_games.csv": "6963901680c6d32237ad01c429aac031c1ce5897191385e9cdc2fd3952e0e7da",
+            "posterior_pmfs.csv": "fcb455207ac8ba00e89a9ed6c1a5fa02aa2fafcbc75ece603d4b9998aa19bd64",
+            "rankings.csv": "9a06fdf6c4a3d494626883e51edbdd3fa4d67f1a541d3da7e7eeb48bd4e0f32b",
+            "rankings.json": "f38a1b25834c42a929cc182d94a061115b75e145219056f2771d4fa3f060cba8"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 47,
+            "max_message_delta": 9.979778808899553e-10
+          },
+          "included_game_rows_sha256": "a77091eacd96697d1cf70a6c58d0cbe815f48a3963ab48c306b23883c7d39132",
+          "metadata_sha256": "0bd53d6b9b303cd0c8e8ca3b1c78d523ea4996f36d451bfa3ad3a64af88100b0",
+          "posterior_pmfs_sha256": "e2e54ffb58799caf6557cbf97d8bb17afd2ac7d669e607ac4d91618b56cd1a40",
+          "snapshot_id": "2026-weekly-2026-10-11T12-47-27.781981Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-11T12-47-27.781981Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-10-18T13:04:45.309059+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 864,
+      "publication_order": 17,
+      "publication_slot": "2026-10-18T13-04-45.309059Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "cef7e7d6008bcabe37430ca720c2515cc72a925b558a720649ca03d3e0eca024",
+      "source_context_snapshot_id": "2026-weekly-2026-10-18T13-04-45.309059Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "f3a2c63eea9c8dc18a4682b44000bdb458f7de62ff70154ab5839764278290a1",
+            "included_games.csv": "e610e4baea9ce83bd841b8d79776f0eaff6ebbaeaf7943467b5a2b99da2ed344",
+            "posterior_pmfs.csv": "c1df975dde45712deb9ddcd36f44a46007beeef0d7629a052c1b894ba18ad6d4",
+            "rankings.csv": "38193be2440e396c51efbc119eda8a7eacbfd39a8af6197536777513a77cb35e",
+            "rankings.json": "61fbe7834d9eb9be219608ee1c71a649b939e2041347a621855bcea5fc2dbc00"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 78,
+            "max_message_delta": 8.656357991521091e-10
+          },
+          "included_game_rows_sha256": "f5d9a5368325f04508bebacbf63f2bb4408ee6a74bfe7c08fcde97864fd1f1f4",
+          "metadata_sha256": "804d611d876d92dd90362baa1f5f74aeffcc7e11bae4d137de6238e752bb0d7e",
+          "posterior_pmfs_sha256": "9aa03afdcd851ad7ad476a43be88c9788b3fe356f97497a94c6a5cb7b9388c3a",
+          "snapshot_id": "2026-weekly-2026-10-18T13-04-45.309059Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-18T13-04-45.309059Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "9666e0586ea8e143a821bce7bcac10d1cdab63c84aa5b999e03e75a3937ab985",
+            "included_games.csv": "e610e4baea9ce83bd841b8d79776f0eaff6ebbaeaf7943467b5a2b99da2ed344",
+            "posterior_pmfs.csv": "a9d1493b56c1d57d8d87749495faf92e93e40474ba76e735022da21deca25361",
+            "rankings.csv": "b8aaffc70182b38d7cd07083903f400e3be2c494feeb8ce034ff3ec85ff6628f",
+            "rankings.json": "ef3d9912fc5bafb16ec1a7799c21f93e01935b3b08d2a5e305c082a78807f41f"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 48,
+            "max_message_delta": 8.81936280949791e-10
+          },
+          "included_game_rows_sha256": "f5d9a5368325f04508bebacbf63f2bb4408ee6a74bfe7c08fcde97864fd1f1f4",
+          "metadata_sha256": "820ec460058a5c38ad553f5ff1d0bba3e7f2389033fb8025554c1fcb68bf23e7",
+          "posterior_pmfs_sha256": "1406688df2ce16049ae9ad263101d3d365b6a7ebe13c9dbee3097007c488bd2a",
+          "snapshot_id": "2026-weekly-2026-10-18T13-04-45.309059Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-18T13-04-45.309059Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "67fe7ced8846f64034adba08be64a1f0ea13c5452acca4d96252fabc153fe5dc",
+            "included_games.csv": "e610e4baea9ce83bd841b8d79776f0eaff6ebbaeaf7943467b5a2b99da2ed344",
+            "posterior_pmfs.csv": "4b43b465937037b6979c7e4b978580668f6551eeb9e68030358599b7ae34aba3",
+            "rankings.csv": "f7548216b8fe15cd86395502fdd59b67b93f691444609b841c7f8171524b2d43",
+            "rankings.json": "79f2995bcca7a3942f1ec599e57d29154ba6c598b420ed30848e2522f51ce152"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 55,
+            "max_message_delta": 8.396312325964495e-10
+          },
+          "included_game_rows_sha256": "f5d9a5368325f04508bebacbf63f2bb4408ee6a74bfe7c08fcde97864fd1f1f4",
+          "metadata_sha256": "7f3df368c337d184fd816f6937e474d67b2222bb82b073160d848177fb3d4af1",
+          "posterior_pmfs_sha256": "634786cb7c26ec0da03c75a7083f42c0df1636c0962a253acfd39e39fea35db7",
+          "snapshot_id": "2026-weekly-2026-10-18T13-04-45.309059Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-18T13-04-45.309059Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-10-25T12:59:22.246522+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 975,
+      "publication_order": 21,
+      "publication_slot": "2026-10-25T12-59-22.246522Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "510336356c9121b38f3dc0e93d44099926c688b0842b9acb789c9731fde8a5de",
+      "source_context_snapshot_id": "2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "d3dda5928da5103a6dd053bee87deb19d9ca9315579c94e328b058912781d6a0",
+            "included_games.csv": "d9fa21ae420d9ef680b418e330a9308fa61347697b69078fd8de9c191d93d537",
+            "posterior_pmfs.csv": "e0ff62db8def898b4a4e8e276befcdf26df8936093c2f1f08b7913ddca6804ce",
+            "rankings.csv": "dcca7dc7e941bc7f6a9287658e4a2fa4682b745a7c0b287c49cf38e74c6966ff",
+            "rankings.json": "b808947ed33e861f068c40a0491d9ad3dac23c66bce309835a95ecfc053a04b1"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 90,
+            "max_message_delta": 9.451021631967649e-10
+          },
+          "included_game_rows_sha256": "c8365867a99001313dfa06a8106bcddb86d0ca7b92557120099a1eaa00d5a7f5",
+          "metadata_sha256": "d3057be74de4e9c8cb41b1d68b253645b6182671b0d51e6a1434fbc9dfa921b8",
+          "posterior_pmfs_sha256": "c041fa6057cdfaaaa188a83b818ec29b489f5e9f6ec2c0b13470ef972dd47407",
+          "snapshot_id": "2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "aa00c74fbd7ae15b38234112a3e8764ad48666e7452a3c3650a6f7748fb12528",
+            "included_games.csv": "d9fa21ae420d9ef680b418e330a9308fa61347697b69078fd8de9c191d93d537",
+            "posterior_pmfs.csv": "03e53376c746ff385a0f23add6fcc6b52b7f92f642f90ec85226bdfabf6745c3",
+            "rankings.csv": "7837cfc6b386e91e769038faf920dc756e69187dcc06fce740eabc3434cfaa51",
+            "rankings.json": "4bd0fde85283a82a3a1946ab4824e95cc8ed83528e8278c381f9d4333f4abbe2"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 55,
+            "max_message_delta": 8.866136297358551e-10
+          },
+          "included_game_rows_sha256": "c8365867a99001313dfa06a8106bcddb86d0ca7b92557120099a1eaa00d5a7f5",
+          "metadata_sha256": "abed53a8c89b3ff0dbeacf6374276f9e4809d485e13311baf1d8f3065f939a63",
+          "posterior_pmfs_sha256": "5936bcda5895c7b1611f2f6ae205c67378bf8510357660f48dbabc94df73d0ae",
+          "snapshot_id": "2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "2cf2e6bf5194d3791bc091cad903cb4307cb1c94e89bd5280db5aad5b7fb76a6",
+            "included_games.csv": "d9fa21ae420d9ef680b418e330a9308fa61347697b69078fd8de9c191d93d537",
+            "posterior_pmfs.csv": "dfcce749dd2087022238995635bed169e6c00107537ccc1ccc15934634733f6d",
+            "rankings.csv": "0869991186f4c344b125630889753d8e670da323722e8056918033cedf3453a3",
+            "rankings.json": "76533a9b5dd70bba6b074af054feb0db8c09b68403aeef4e4330111a2c23e4ae"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 62,
+            "max_message_delta": 9.39953989642639e-10
+          },
+          "included_game_rows_sha256": "c8365867a99001313dfa06a8106bcddb86d0ca7b92557120099a1eaa00d5a7f5",
+          "metadata_sha256": "bda9cc418ea72d3c043bd7e959850dbf7dda81ba6fd637f713ae2954f77a0db2",
+          "posterior_pmfs_sha256": "6d569c5ea7a85a1dd94a9fa77e8a5e131d67223181b0a645f1f55402aca4645a",
+          "snapshot_id": "2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-10-25T12-59-22.246522Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-11-01T12:39:43.137894+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 1089,
+      "publication_order": 22,
+      "publication_slot": "2026-11-01T12-39-43.137894Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "f1c6c2f3a684444a9a82084c628a90cb7baaa86f6b1f0fb7dc3b2070a83a645b",
+      "source_context_snapshot_id": "2026-weekly-2026-11-01T12-39-43.137894Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "62a9dc9fbdd6b7cf06c4d1df7e9a4ede1b378ae0f709f1d671f6278317c6145b",
+            "included_games.csv": "ee244319371b3c7c93fb524c6bec2be1ae6d42e61371a77da1a7b5fb5c115cad",
+            "posterior_pmfs.csv": "6affc141bfd83830a14d75c47b7c1e19741c3d02c36c621a9752d22b422e3c4b",
+            "rankings.csv": "f1fdef6b3b0bc4c36b52d27171955352eacdfca25e239acb65217137db71d820",
+            "rankings.json": "66277c498d09a908cfa1fdd0a8074bd9e2d1afb02a4b817fa160d117f18e4bb7"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 92,
+            "max_message_delta": 9.629319147608228e-10
+          },
+          "included_game_rows_sha256": "0e7899b9d727ce0eda45711b295c0f3b87036b87191c4c4710de6be4667257c3",
+          "metadata_sha256": "8771a4c0ddb061b0e7c14a33bed1c97383db2a5f22ef3762a3f4a07ccc21c4a2",
+          "posterior_pmfs_sha256": "6db2000d8f880384f3d205dfa923d722f8d255ce63b97c016cb27ef573d57232",
+          "snapshot_id": "2026-weekly-2026-11-01T12-39-43.137894Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-01T12-39-43.137894Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "b18fe8a30972eeb30da6702370b994f7227c3a41075c4601285c1b94f4a5da60",
+            "included_games.csv": "ee244319371b3c7c93fb524c6bec2be1ae6d42e61371a77da1a7b5fb5c115cad",
+            "posterior_pmfs.csv": "5232f82415b9514bd573a530541856e9b9ef5e5d90ddf5595eab996b1065fee8",
+            "rankings.csv": "017d1b4358fcbdd0bae37f78c99e6c34faa8347e48a22dd90ed6165737bcbef3",
+            "rankings.json": "600838cc783b455f7722485c0d6218dfe9d312f4f6eaea73b199bfce86f21bf0"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 60,
+            "max_message_delta": 9.271086398587869e-10
+          },
+          "included_game_rows_sha256": "0e7899b9d727ce0eda45711b295c0f3b87036b87191c4c4710de6be4667257c3",
+          "metadata_sha256": "12fd6dcb14ae0729276a697f624597e14ce64a5077d220b81092c2bc4a6deba2",
+          "posterior_pmfs_sha256": "6207448404e456860a91fedcfd7fae676343bc1793faa35d5970a87587de7763",
+          "snapshot_id": "2026-weekly-2026-11-01T12-39-43.137894Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-01T12-39-43.137894Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "524a67f79eb00aee637c25682ff68f3aefcb137772b1e6cb7e2439e62899bf35",
+            "included_games.csv": "ee244319371b3c7c93fb524c6bec2be1ae6d42e61371a77da1a7b5fb5c115cad",
+            "posterior_pmfs.csv": "bfc375c0adb0c3a38f26e97afbf0c921be73275fcbe0b9105f0fe29e7c30b4ac",
+            "rankings.csv": "573164270b2bbf49c4f2191d73a8aef49331c046a1c736fe1dd28b9beb0eebf0",
+            "rankings.json": "8452f3be38c59af27c08c2005f562011bace18343bab9fc6ec0bee2b260ea67c"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 69,
+            "max_message_delta": 8.488320255017889e-10
+          },
+          "included_game_rows_sha256": "0e7899b9d727ce0eda45711b295c0f3b87036b87191c4c4710de6be4667257c3",
+          "metadata_sha256": "96a18e69bfba0cec4272a0662d4d90532b2f61b3771f947c039e7ac4e2ab3d2a",
+          "posterior_pmfs_sha256": "52a34c7f1cda3d87540a790d89403c87977415d73505fa6d1bfe2e060c62dd34",
+          "snapshot_id": "2026-weekly-2026-11-01T12-39-43.137894Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-01T12-39-43.137894Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-11-08T13:06:17.039313+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 1213,
+      "publication_order": 23,
+      "publication_slot": "2026-11-08T13-06-17.039313Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "a989e49e94e8ef328a868db63455deaaf8d97d91b6e0b4344d51dd3fb961709f",
+      "source_context_snapshot_id": "2026-weekly-2026-11-08T13-06-17.039313Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "cc2bf68277782f1094c6070960be45958ee84ba54dd98dba7ff95ef6f018c804",
+            "included_games.csv": "a382b02d019726b0efa0e3cf2bd084f89c40511fa903e512ac1691b63c9f5b6d",
+            "posterior_pmfs.csv": "fb7dc63b196a344d5602e998171b35e988362c28742a689935c8ddc138235463",
+            "rankings.csv": "af4c1e742555825e763abbc141de29c99a82ed8622df2068eb5001f916b17c68",
+            "rankings.json": "b1a65504132877129155d4d65898eedfbbf0a33e4a2c40ebeecea56ca99b5627"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 107,
+            "max_message_delta": 9.711360604569563e-10
+          },
+          "included_game_rows_sha256": "79887053222a6a051b06daf194e1db782af71a7c8d085ba354a9bf44b5f06185",
+          "metadata_sha256": "9dc42a3230e8c487e647a54d66e8c47e1349b6f76ade1f2c9d2fe8803e38d773",
+          "posterior_pmfs_sha256": "66953780a2cd5e142c0f97d032ec8fc0de863a97220a6b01da7c631b5b477ed4",
+          "snapshot_id": "2026-weekly-2026-11-08T13-06-17.039313Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-08T13-06-17.039313Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "9eb2078a4560907c89e159ef6e482e2f81fc19556681b51334d8d838e6c21e21",
+            "included_games.csv": "a382b02d019726b0efa0e3cf2bd084f89c40511fa903e512ac1691b63c9f5b6d",
+            "posterior_pmfs.csv": "d17ab42765d0caca0f1de66c70b66cbc366f3867022764488d414b13114d7e89",
+            "rankings.csv": "c9e32122c873ddb3683b7637d43ccf8c25ea465e08cd55c80015066e108c89d5",
+            "rankings.json": "d43b6671631940b75ff6f53fbe70bb8b911d067bd10f182dcbffbdc1165c22c7"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 68,
+            "max_message_delta": 8.630312089974446e-10
+          },
+          "included_game_rows_sha256": "79887053222a6a051b06daf194e1db782af71a7c8d085ba354a9bf44b5f06185",
+          "metadata_sha256": "d1d1b470eb060a83224f2590084f2dea63fd817810ca1b8e71a12c805dd039f2",
+          "posterior_pmfs_sha256": "47600a2935fe8602eb639918c354992da41ead1aa18cf53d1eefc0dcb1a01209",
+          "snapshot_id": "2026-weekly-2026-11-08T13-06-17.039313Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-08T13-06-17.039313Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "c2e5a127ffc676c3795b78c6be7df8327720027220cd575f1a5302880b5ebfc3",
+            "included_games.csv": "a382b02d019726b0efa0e3cf2bd084f89c40511fa903e512ac1691b63c9f5b6d",
+            "posterior_pmfs.csv": "843a27b4d727c1997c31dadaece4650679afa2c5e7b1b7b6d476359a5e0b8489",
+            "rankings.csv": "6349479bd3889124fe9ee050759d7c5f04d1f646899c00626ce6309e6ab6ed82",
+            "rankings.json": "120be5d75db6ce000692d1fbca4729168974f1ad2ceffcadc92b09c09afe40ae"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 77,
+            "max_message_delta": 8.742586238286165e-10
+          },
+          "included_game_rows_sha256": "79887053222a6a051b06daf194e1db782af71a7c8d085ba354a9bf44b5f06185",
+          "metadata_sha256": "0a841235524b08eb0d121b008972468d00beb1e1fa8893c1ae18d2f17458f34b",
+          "posterior_pmfs_sha256": "2a88afaa71aa850caa166c18a03974f9b707dadd86a21c5677ed215459f4c668",
+          "snapshot_id": "2026-weekly-2026-11-08T13-06-17.039313Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-08T13-06-17.039313Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-11-15T22:12:23.974630+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 1342,
+      "publication_order": 25,
+      "publication_slot": "2026-11-15T22-12-23.974630Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "8b1331f376fe916f6a31def4fa5f4853a49115abd7aa8eb071baec2119a01ff4",
+      "source_context_snapshot_id": "2026-weekly-2026-11-15T22-12-23.974630Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "2be6cf84a4dd49404cf297103098b50bd69cd83363be9e53726505909f5d673c",
+            "included_games.csv": "6ba7ec59aca05f38c6a492dc119a586e94da9de9821d56e8358f98109430670e",
+            "posterior_pmfs.csv": "895231485b0b7ea6c4eb73021daf2c531ab9dd8eeb19fafce6d3648b6296e63b",
+            "rankings.csv": "18703282c5701d35ea53d8c6a0811ab9fed9c2a49655f40ffad09a8af5aa52aa",
+            "rankings.json": "3c5c5eeeef5a6cb4bd04a107c4453ad0fc16235d83d2a56d9ef6055ed2cc4d41"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 124,
+            "max_message_delta": 9.818929141980348e-10
+          },
+          "included_game_rows_sha256": "14eaae528e431871d3f4337e54eaa42024c00872eaa2e26919dadc4a6632412d",
+          "metadata_sha256": "f8cac65bfe630280ab655ff369af7cc038791baa2583558fce70c7a5d03f6f8e",
+          "posterior_pmfs_sha256": "f9fe2afd6299873aebd11bc886bf4bac3f876f96366160f3001c730a11f68785",
+          "snapshot_id": "2026-weekly-2026-11-15T22-12-23.974630Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-15T22-12-23.974630Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "a2e91083d54d6f9e90ab3035ae1dba3fe72aff374812d0f93fba72248662671d",
+            "included_games.csv": "6ba7ec59aca05f38c6a492dc119a586e94da9de9821d56e8358f98109430670e",
+            "posterior_pmfs.csv": "f32301e10de9620c9b8be2be611e4ad157ad7a7ae9e0ba8ff6ed0b3e35940b75",
+            "rankings.csv": "dea4c6a4e904e98456edf7c235aca4afc0da2b83add3417a9cde0c13f14d2d4f",
+            "rankings.json": "e61d736937d821ee5241cf6c41a27d93555e802910f5ad566e15acfe00cc4889"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 75,
+            "max_message_delta": 9.571985148948414e-10
+          },
+          "included_game_rows_sha256": "14eaae528e431871d3f4337e54eaa42024c00872eaa2e26919dadc4a6632412d",
+          "metadata_sha256": "970716c0133a7ffd9d8b800a9076a8134582617e14b39e5444db6a76ad142d19",
+          "posterior_pmfs_sha256": "5ce91771c665caaf1dfe98a3dad1d06cdb50da2eaacee4f0ed3fbda982b3d4d1",
+          "snapshot_id": "2026-weekly-2026-11-15T22-12-23.974630Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-15T22-12-23.974630Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "2a04c3ff45cbec2fb422768e9dba077f8764cbec314414653cd1a9c67144a51a",
+            "included_games.csv": "6ba7ec59aca05f38c6a492dc119a586e94da9de9821d56e8358f98109430670e",
+            "posterior_pmfs.csv": "c67c6302db3dd3a1035847468bd9514a986b6a9b2dd00a8384560d64ec3487af",
+            "rankings.csv": "ed852d993091752dcff90f4ca190628cc8ffdf0e31889896c88a3f5d2d4ec21d",
+            "rankings.json": "eb3112179fa7023f8fb0785719d476fbdc93de31e531078f87e84f2091c4f2c4"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 83,
+            "max_message_delta": 9.468031289538992e-10
+          },
+          "included_game_rows_sha256": "14eaae528e431871d3f4337e54eaa42024c00872eaa2e26919dadc4a6632412d",
+          "metadata_sha256": "2637bee0711bbaa4c3e78ea26d198333f984b8100be3a3168f8f0f236c3fc044",
+          "posterior_pmfs_sha256": "7c2e8f2b8353718237ffa29d5fc2aa54d98604cf77bd57e448946861f84e1fc1",
+          "snapshot_id": "2026-weekly-2026-11-15T22-12-23.974630Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-15T22-12-23.974630Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-11-22T13:43:46.999875+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 1472,
+      "publication_order": 27,
+      "publication_slot": "2026-11-22T13-43-46.999875Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "aeade9e60d5cce73e2f7fa8954bddce07031b41cd16017b245cbfc9f8669b22d",
+      "source_context_snapshot_id": "2026-weekly-2026-11-22T13-43-46.999875Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "58dcdacc5721fb4be029f3471ee02cf6f816e997b8b8593ff80606879c864317",
+            "included_games.csv": "a2ab77324296d5cecef28316caa950ee7ac21ec5ad236f2c0bb7bf6405a06c05",
+            "posterior_pmfs.csv": "dbf7556b26b4adc0a4718206ee8c96dd4700a9289f44061b5a50161d09b43ae7",
+            "rankings.csv": "f9006cd56d157543514a5598a05d4aa823a40383b2144f6c957161d4c8b3fe99",
+            "rankings.json": "b8b0f3fdcecddc2d6cbfcdab18c97a073d66f41febfde140cabcf6340bd21228"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 138,
+            "max_message_delta": 9.359655966934e-10
+          },
+          "included_game_rows_sha256": "6d28043e2691a1a01487e6ab1f7cb8abbcb26392fef141063e2bd4335a4aca55",
+          "metadata_sha256": "add667d17b6cdaa388638a4b21e82cb10be4922231e3c65750e1ece13b136baa",
+          "posterior_pmfs_sha256": "4c66803c4795322c7ebe54f8113fa62d3a9418f3dcede247b99ac52cd20082dc",
+          "snapshot_id": "2026-weekly-2026-11-22T13-43-46.999875Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-22T13-43-46.999875Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "f78497783fa92c7357b5b3ad1d5983d1808ab05bc4c58fceb37bbe9ccf249379",
+            "included_games.csv": "a2ab77324296d5cecef28316caa950ee7ac21ec5ad236f2c0bb7bf6405a06c05",
+            "posterior_pmfs.csv": "02d12e344cfd1e136e5abd316999e9be9081f711e4dd960e1c7878a718ef024c",
+            "rankings.csv": "5210e5d23ae0d15b0eaabfa83f919e7e6ef5b62fc5e1e45d1ff8f78db4b25cdf",
+            "rankings.json": "8fda515b04ec6bc0fd81e178564962fdbe74cc799b2a242a74520cce0fa9dbc2"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 82,
+            "max_message_delta": 9.881919796339567e-10
+          },
+          "included_game_rows_sha256": "6d28043e2691a1a01487e6ab1f7cb8abbcb26392fef141063e2bd4335a4aca55",
+          "metadata_sha256": "d95f377206187fd8288f564ebb9555f38b04ba528678f587b493c1ee1ae07b59",
+          "posterior_pmfs_sha256": "453ca4882b54cc98162138ef484e7838af12460a84f95d3ff2c6a2b848cc93d5",
+          "snapshot_id": "2026-weekly-2026-11-22T13-43-46.999875Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-22T13-43-46.999875Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "37aa4be55d133457c42e4b9ffd12318c74b60f04880fb533f10bd21e76cdb9b1",
+            "included_games.csv": "a2ab77324296d5cecef28316caa950ee7ac21ec5ad236f2c0bb7bf6405a06c05",
+            "posterior_pmfs.csv": "1cc2eb223d52d424dc1e1d23a717393a6ada2189af9df68d4a9b59ad8d3fb855",
+            "rankings.csv": "39a9901625b3d12e0f1917a1ce35557c245d22c89c661b8e960f372d351b8e79",
+            "rankings.json": "a1d6eb3e0aa715b800dcc506588f8d0f5f67234c9dea1cbf0ce2e9e2731d0930"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 88,
+            "max_message_delta": 8.94268152584754e-10
+          },
+          "included_game_rows_sha256": "6d28043e2691a1a01487e6ab1f7cb8abbcb26392fef141063e2bd4335a4aca55",
+          "metadata_sha256": "e8dab50b353d8f32ba46e3f7cb85df1313774ca111028e7a14dae90b30b2325f",
+          "posterior_pmfs_sha256": "a73dbad8a7aff621fd2c971a198a8f5a77a798085d4be30f4e76470eacec4306",
+          "snapshot_id": "2026-weekly-2026-11-22T13-43-46.999875Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-22T13-43-46.999875Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    },
+    {
+      "effective_cutoff": "2026-11-29T12:52:07.960360+00:00",
+      "historical_likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
+      "included_game_count": 1550,
+      "publication_order": 29,
+      "publication_slot": "2026-11-29T12-52-07.960360Z",
+      "publication_status": "official",
+      "source_context_metadata_sha256": "645e71f45b71206f12c6f6d9e073429d1452d849877e5eeeed5939eac713ec1b",
+      "source_context_snapshot_id": "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4",
+      "validation_status": "valid",
+      "variants": {
+        "quality_of_play": {
+          "artifact_sha256": {
+            "diagnostics.json": "91982afa752ed2c8646a1e6681eb9dd033032f1562f256749197ae3a404a56b3",
+            "included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
+            "posterior_pmfs.csv": "f0f84aac4d9b2c83d1d3ccccaa85d65fb0c3a5d6fc9ca95efeda0b40c464195a",
+            "rankings.csv": "fc853e1e1e4321a6a1a9b1771bb8473c953cf8c9056c0c77e6a7b1a2b921b64d",
+            "rankings.json": "45ebfba7a17e2de9ae85f5691fc2e79dfdc4760b402eccf45ef666ac496ece81"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 138,
+            "max_message_delta": 9.7880381577653e-10
+          },
+          "included_game_rows_sha256": "b11184d331ed21c5371a006bfc10bfd9b2c3b7b32504a1f0bd75501ca97f6e8f",
+          "metadata_sha256": "6ae53b4d503ea4bb14abb75ad490a3b8bc834d8ca446add94532b6fae9ff4904",
+          "posterior_pmfs_sha256": "48e227c667eace0867b851f1e1b95692965d05a3d5673551ab3db000cdcc8676",
+          "snapshot_id": "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4-priorless-quality-of-play",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/priorless/quality_of_play"
+        },
+        "quality_of_record": {
+          "artifact_sha256": {
+            "diagnostics.json": "3b71b4a10630713cdf01629234aa8efc1c9a7da2bfcdb67edfd40f686e91a4ac",
+            "included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
+            "posterior_pmfs.csv": "32d18209b856febd97bf2af5631fb64f7a94762b9204161dfd13163212b1ee15",
+            "rankings.csv": "c4abedff69ad9fff726d10d3b67953ff3ab9f05cafe8c77ef152d58a58df2f70",
+            "rankings.json": "96be3e61cf2fc70465d5f300d2ea9f0e2fdfc6436631f13904f1c88255d408ca"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 85,
+            "max_message_delta": 8.980500024180493e-10
+          },
+          "included_game_rows_sha256": "b11184d331ed21c5371a006bfc10bfd9b2c3b7b32504a1f0bd75501ca97f6e8f",
+          "metadata_sha256": "97cf962177f946cf766afe227f5d2e8a7280face2da05819ae972eddb6c0d354",
+          "posterior_pmfs_sha256": "340a691d74bafcaad4ed76aebbe66efb8dfe99828c7fb03c55bf191f7a06187c",
+          "snapshot_id": "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4-priorless-quality-of-record",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/priorless/quality_of_record"
+        },
+        "quality_of_results": {
+          "artifact_sha256": {
+            "diagnostics.json": "9cf8b89ec143acbf1aaf634ca45dde2bce9362009938efaee071765862c78310",
+            "included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
+            "posterior_pmfs.csv": "5e54ba3e23227fd8711845e23bc25333a7b255147627881541ada40284c25e0f",
+            "rankings.csv": "bad72a788dfc1744df52bd229fed64b89709d72a8d05107720bcd02e3e68f043",
+            "rankings.json": "99bbfd60cada1d44dcc7e88110e2aeb90a8a39fc328f04a85aa4eaa88fa17290"
+          },
+          "convergence": {
+            "converged": true,
+            "iterations": 98,
+            "max_message_delta": 9.839962109015055e-10
+          },
+          "included_game_rows_sha256": "b11184d331ed21c5371a006bfc10bfd9b2c3b7b32504a1f0bd75501ca97f6e8f",
+          "metadata_sha256": "77b004f29376d7faab8ae64279a21769d89da5b204c8a51859402f9773fac32b",
+          "posterior_pmfs_sha256": "be075f33cb5e95c0b925bfce59e6bd006e044929e1128338cf744c3bc31275a2",
+          "snapshot_id": "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4-priorless-quality-of-results",
+          "source": "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/priorless/quality_of_results"
+        }
+      }
+    }
+  ],
+  "retired_interim_slots_excluded": 16,
+  "schema_version": "1.0",
+  "season": 2026,
+  "status": "complete"
+}

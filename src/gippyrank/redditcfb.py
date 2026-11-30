@@ -28,7 +28,11 @@ MANUALLY_RESOLVED_ALIASES: tuple[dict[str, str], ...] = (
         "team_name": "App State",
         "redditcfb_handle": "appalachianstate",
     },
-    {"cfbd_team_id": "2226", "team_name": "Florida Atlantic", "redditcfb_handle": "fau"},
+    {
+        "cfbd_team_id": "2226",
+        "team_name": "Florida Atlantic",
+        "redditcfb_handle": "fau",
+    },
     {"cfbd_team_id": "41", "team_name": "UConn", "redditcfb_handle": "connecticut"},
     {
         "cfbd_team_id": "2229",
@@ -117,7 +121,9 @@ def validate_team_handle_identities(
 ) -> None:
     """Require every mapped published ID to retain its checked-in team name."""
     mismatches = []
-    for team_id, team_name in sorted({(str(team_id), str(team_name)) for team_id, team_name in identities}):
+    for team_id, team_name in sorted(
+        {(str(team_id), str(team_name)) for team_id, team_name in identities}
+    ):
         mapped_name = table.team_names.get(team_id)
         if mapped_name is None or team_name == mapped_name:
             continue
@@ -144,7 +150,9 @@ def load_team_handle_mapping(path: Path) -> TeamHandleTable:
                 )
             return TeamHandleTable.from_rows(reader)
     except OSError as error:
-        raise TeamHandleMappingError(f"Cannot read r/CFB team-handle mapping {path}: {error}") from error
+        raise TeamHandleMappingError(
+            f"Cannot read r/CFB team-handle mapping {path}: {error}"
+        ) from error
 
 
 def audit_team_handle_coverage(
@@ -220,10 +228,12 @@ def build_ballot(
     generated JSON without requiring a browser runtime in CI.
     Pass the selected Quality of Results snapshot's margin weight when available.
     """
-    if ranking_family not in {"predictive", "performance"}:
+    if ranking_family not in {"predictive", "performance", "priorless"}:
         raise BallotExportError(f"Unsupported ballot ranking family: {ranking_family}")
     if ranking_family == "predictive" and prior_family not in {"context", "history"}:
-        raise BallotExportError("Predictive ballot export requires a Context or History prior")
+        raise BallotExportError(
+            "Predictive ballot export requires a Context or History prior"
+        )
     rated = [row for row in rankings if row.get("rated", True) is not False]
     try:
         ordered = sorted(
@@ -235,7 +245,9 @@ def build_ballot(
             ),
         )
     except (KeyError, TypeError, ValueError) as error:
-        raise BallotExportError("Published ranking rows are missing ballot ordering fields") from error
+        raise BallotExportError(
+            "Published ranking rows are missing ballot ordering fields"
+        ) from error
     if len(ordered) < 25:
         raise BallotExportError(
             f"A ballot requires 25 rated teams; this snapshot has only {len(ordered)}"
@@ -251,9 +263,18 @@ def build_ballot(
             "Canonical r/CFB handles are unavailable for: " + ", ".join(missing)
         )
 
-    if ranking_family == "performance" and performance_variant not in PERFORMANCE_VARIANTS:
-        raise BallotExportError(f"Unsupported Performance variant: {performance_variant}")
-    family_label = "Predictive" if ranking_family == "predictive" else PERFORMANCE_VARIANTS[performance_variant]
+    if (
+        ranking_family != "predictive"
+        and performance_variant not in PERFORMANCE_VARIANTS
+    ):
+        raise BallotExportError(f"Unsupported ranking variant: {performance_variant}")
+    family_label = (
+        "Predictive"
+        if ranking_family == "predictive"
+        else PERFORMANCE_VARIANTS[performance_variant]
+    )
+    if ranking_family == "priorless":
+        family_label = f"Priorless {family_label}"
     prior_label = ""
     if ranking_family == "predictive":
         prior_label = " History" if prior_family == "history" else " Context"
@@ -271,9 +292,22 @@ def build_ballot(
         and math.isfinite(margin_weight)
     ):
         semantics += f" The conditional scoring-margin likelihood uses an exponent of {margin_weight:.2f}."
+    if ranking_family == "priorless":
+        evidence = {
+            "quality_of_play": "scoring margins",
+            "quality_of_record": "wins and losses",
+            "quality_of_results": "wins and losses with tempered conditional scoring margins",
+        }[performance_variant]
+        semantics = (
+            f"{family_label} uses {evidence} to infer team and opponent quality "
+            "from current-season games. Every team starts with a uniform rank distribution."
+        )
+        if performance_variant == "quality_of_results" and margin_weight is not None:
+            semantics += f" The conditional scoring-margin likelihood uses an exponent of {margin_weight:.2f}."
     description = (
         "a probabilistic college-football ranking model that expresses uncertainty in season accomplishments"
-        if ranking_family == "performance" and performance_variant == "quality_of_results"
+        if ranking_family == "performance"
+        and performance_variant == "quality_of_results"
         else "a probabilistic college-football ranking model that estimates underlying team quality from game performance and expresses uncertainty rather than treating rank as perfectly known"
     )
     overall = (
@@ -289,10 +323,12 @@ def build_ballot(
             low, high = (int(float(interval[0])), int(float(interval[1])))
             probability = _ballot_percentage(row["top25_probability"])
         except (KeyError, TypeError, ValueError, IndexError) as error:
-            raise BallotExportError("Published ranking rows are missing ballot rationale fields") from error
+            raise BallotExportError(
+                "Published ranking rows are missing ballot rationale fields"
+            ) from error
         prefix = (
             f"GippyRank {family_label} expected rank"
-            if ranking_family == "performance"
+            if ranking_family != "predictive"
             else "GippyRank expected rank"
         )
         entries.append(

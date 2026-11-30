@@ -170,7 +170,12 @@ class _Source:
     counts: dict[str, int]
 
 
-def _load_source(source_context: Snapshot | Path, root: Path) -> _Source:
+def _load_source(
+    source_context: Snapshot | Path,
+    root: Path,
+    *,
+    validate_context_posterior: bool = True,
+) -> _Source:
     context = _as_snapshot(source_context)
     _require(
         context.metadata == _read_json(context.directory / "metadata.json"),
@@ -198,13 +203,14 @@ def _load_source(source_context: Snapshot | Path, root: Path) -> _Source:
     )
     config = _retained_configuration(context)
     _configuration(config)
-    source_diagnostics = _read_json(context.directory / "diagnostics.json")
-    _validate_convergence(source_diagnostics, config)
-    _require(
-        source_diagnostics.get("converged") is True
-        and source_diagnostics.get("inference") == _ENGINE,
-        "Source Context inference did not converge",
-    )
+    if validate_context_posterior:
+        source_diagnostics = _read_json(context.directory / "diagnostics.json")
+        _validate_convergence(source_diagnostics, config)
+        _require(
+            source_diagnostics.get("converged") is True
+            and source_diagnostics.get("inference") == _ENGINE,
+            "Source Context inference did not converge",
+        )
     teams, team_rows, _ = load_teams(
         root, int(source["season"]), "context", str(source["prior_model_version"])
     )
@@ -264,12 +270,13 @@ def _load_source(source_context: Snapshot | Path, root: Path) -> _Source:
                 f"Game/prior identity mismatch: {game.game_id}/{team_id}",
             )
     _validate_binary_evidence_rows(rows)
-    context_pmfs = _pmfs(context.directory / "posterior_pmfs.csv")
-    _validate_pmfs(context_pmfs, teams, "Context posterior")
-    _require(
-        posterior_pmfs_sha256(context_pmfs) == source.get("posterior_pmfs_sha256"),
-        "Context posterior PMF hash mismatch",
-    )
+    if validate_context_posterior:
+        context_pmfs = _pmfs(context.directory / "posterior_pmfs.csv")
+        _validate_pmfs(context_pmfs, teams, "Context posterior")
+        _require(
+            posterior_pmfs_sha256(context_pmfs) == source.get("posterior_pmfs_sha256"),
+            "Context posterior PMF hash mismatch",
+        )
     with (context.directory / "rankings.csv").open(
         newline="", encoding="utf-8"
     ) as handle:

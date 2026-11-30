@@ -1,4 +1,4 @@
-import { variantFor, performanceLabel } from "./ranking-variants.js";
+import { priorlessDescription, variantFor, variantRankingLabel } from "./ranking-variants.js";
 import { rankingPercentage as percentage } from "./probability.js";
 import { publicationParams, renderPublicationAlternatives, resolvePublication } from "./publication-selection.js";
 
@@ -6,7 +6,7 @@ const pageParams = new URLSearchParams(window.location.search);
 const requestedSeason = pageParams.has("season") ? Number(pageParams.get("season")) : null;
 const state = {
   manifest: null,
-  family: pageParams.get("family") === "performance" ? "performance" : "predictive",
+  family: "predictive",
   season: Number.isSafeInteger(requestedSeason) && requestedSeason > 0 ? requestedSeason : null,
   slot: pageParams.get("snapshot") || pageParams.get("slot") || null,
   variant: "quality_of_play",
@@ -74,9 +74,9 @@ function svgElement(name, attributes = {}) {
 
 function publicationStatusLabel(entry) { return entry.publication_status === "official" ? "Official" : "Interim"; }
 function labelFor(entry) { return `${entry.display_label} · ${publicationStatusLabel(entry)}`; }
-function choices() { return state.manifest.snapshots.filter((entry) => entry.ranking_family === state.family && entry.season === state.season && (state.family !== "performance" || variantFor(entry) === state.variant)); }
-function selectedEntry() { return choices().find((entry) => entry.publication_slot === state.slot && (state.family === "performance" || entry.prior_family === state.prior)); }
-function familyLabel() { return state.family === "performance" ? performanceLabel({ performance_variant: state.variant }) : "Predictive"; }
+function choices() { return state.manifest.snapshots.filter((entry) => entry.ranking_family === state.family && entry.season === state.season && (state.family === "predictive" || variantFor(entry) === state.variant)); }
+function selectedEntry() { return choices().find((entry) => entry.publication_slot === state.slot && (state.family !== "predictive" || entry.prior_family === state.prior)); }
+function familyLabel() { return state.family === "predictive" ? "Predictive" : variantRankingLabel({ ranking_family: state.family, ranking_variant: state.variant }); }
 function formatDate(value) { return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(value)); }
 function formatTimestamp(value) { return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" }).format(new Date(value)); }
 
@@ -134,6 +134,7 @@ function overallBallotRationale(entry) {
     : "";
   const semantics = state.family === "predictive"
     ? "Predictive estimates current underlying team quality using preseason information plus games."
+    : state.family === "priorless" ? priorlessDescription(state.variant, entry.margin_weight)
     : state.variant === "quality_of_results" ? resultsEvidence + resultsMethod : `${familyLabel()} asks what quality is implied by ${state.variant === "quality_of_record" ? "wins and losses" : "scoring margins"}, with Context preseason priors anchoring the game network and the focal prior stripped. Quality of Record is not ESPN's Strength of Record methodology.`;
   const description = state.family === "performance" && state.variant === "quality_of_results"
     ? "a probabilistic college-football ranking model that expresses uncertainty in season accomplishments"
@@ -142,7 +143,7 @@ function overallBallotRationale(entry) {
 }
 
 function teamBallotRationale(row) {
-  const expectedLabel = state.family === "performance"
+  const expectedLabel = state.family !== "predictive"
     ? `GippyRank ${familyLabel()} expected rank`
     : "GippyRank expected rank";
   const probability = Number.isFinite(row.top25_probability)
@@ -159,7 +160,7 @@ function ballotFilename(entry) {
       .replace(/\./g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-  const family = state.family === "predictive" ? `predictive-${entry.prior_family}` : `performance-${state.variant.replaceAll("_", "-")}`;
+  const family = state.family === "predictive" ? `predictive-${entry.prior_family}` : `${state.family}-${state.variant.replaceAll("_", "-")}`;
   return `gippyrank-${entry.season}-${label || "snapshot"}-${family}.json`;
 }
 
@@ -201,16 +202,16 @@ function ordinal(rank) {
 function chooseDefault() {
   const available = choices();
   const preferred = state.manifest.default_publication_slot;
-  const requestedSnapshot = available.find((item) => item.snapshot_id === state.slot && (state.family === "performance" || item.prior_family === state.prior));
+  const requestedSnapshot = available.find((item) => item.snapshot_id === state.slot && (state.family !== "predictive" || item.prior_family === state.prior));
   const entry = requestedSnapshot
-    ?? available.find((item) => item.publication_slot === state.slot && (state.family === "performance" || item.prior_family === state.prior))
-    ?? available.find((item) => item.publication_slot === preferred && (state.family === "performance" || item.prior_family === state.prior))
+    ?? available.find((item) => item.publication_slot === state.slot && (state.family !== "predictive" || item.prior_family === state.prior))
+    ?? available.find((item) => item.publication_slot === preferred && (state.family !== "predictive" || item.prior_family === state.prior))
     ?? available.find((item) => item.publication_slot === preferred)
-    ?? available.find((item) => state.family === "performance" || item.prior_family === state.prior)
+    ?? available.find((item) => state.family !== "predictive" || item.prior_family === state.prior)
     ?? available[0];
   if (!entry) return null;
   state.slot = entry.publication_slot;
-  if (state.family !== "performance") state.prior = entry.prior_family;
+  if (state.family === "predictive") state.prior = entry.prior_family;
   return entry;
 }
 
@@ -223,7 +224,7 @@ function syncUrl(entry) {
   url.searchParams.delete("slot");
   if (state.family === "predictive") url.searchParams.set("prior", entry.prior_family);
   else url.searchParams.delete("prior");
-  if (state.family === "performance") url.searchParams.set("variant", state.variant);
+  if (state.family !== "predictive") url.searchParams.set("variant", state.variant);
   else url.searchParams.delete("variant");
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
@@ -319,20 +320,21 @@ function populate() {
   $("#snapshot-select").replaceChildren(...snapshotOptions);
   $("#snapshot-select").value = entry?.publication_slot ?? (unavailableRequest || (state.selectionError && requestedIsSlot) ? state.slot : "");
   const priorSelector = $("#prior-select");
-  const performance = state.family === "performance";
-  priorSelector.hidden = performance;
-  priorSelector.disabled = performance;
-  $("#performance-variant-select").hidden = !performance;
-  $("#performance-variant-select").disabled = !performance;
+  const hasVariants = state.family !== "predictive";
+  priorSelector.hidden = hasVariants;
+  priorSelector.disabled = hasVariants;
+  $("#performance-variant-select").hidden = !hasVariants;
+  $("#performance-variant-select legend").textContent = state.family === "priorless" ? "Priorless variant" : "Performance variant";
+  $("#performance-variant-select").disabled = !hasVariants;
   document.querySelectorAll("[data-variant]").forEach((button) => {
     const requestedSlot = entry?.publication_slot ?? (requestedIsSlot ? state.slot : null);
-    const available = state.manifest.snapshots.some((item) => item.season === state.season && item.publication_slot === requestedSlot && item.ranking_family === "performance" && variantFor(item) === button.dataset.variant);
+    const available = state.manifest.snapshots.some((item) => item.season === state.season && item.publication_slot === requestedSlot && item.ranking_family === state.family && variantFor(item) === button.dataset.variant);
     button.disabled = !available;
     button.title = available ? "" : "This variant is unavailable for the selected publication.";
     button.classList.toggle("is-active", button.dataset.variant === state.variant);
     button.setAttribute("aria-pressed", String(button.dataset.variant === state.variant));
   });
-  document.querySelectorAll("[data-prior]").forEach((button) => { button.classList.toggle("is-active", button.dataset.prior === state.prior); button.disabled = performance; });
+  document.querySelectorAll("[data-prior]").forEach((button) => { button.classList.toggle("is-active", button.dataset.prior === state.prior); button.disabled = hasVariants; });
   updatePriorExplanation();
   const scheduleLink = $("#schedule-view-link");
   if (scheduleLink && entry) scheduleLink.href = schedulePageUrl(entry, entry.default_week);
@@ -354,7 +356,7 @@ function updateSnapshotSummary(entry, snapshot) {
   $("#snapshot-comparison").textContent = baseline;
   $("#section-context").textContent = `FBS rankings · sorted by expected rank · ${baseline}`;
   const gameEvidence = `${snapshot.included_game_count} eligible games included`;
-  const evidence = current ? `Effective cutoff: ${formatTimestamp(snapshot.effective_cutoff)} · ${gameEvidence} · ${snapshot.excluded_lower_division_games ?? 0} lower-division games excluded.${state.family === "performance" ? ` ${snapshot.rated_count} rated, ${snapshot.unrated_count} NR.` : ""}` : `Snapshot generated ${formatTimestamp(snapshot.generation_timestamp)} · 0 eligible games included.`;
+  const evidence = current ? `Effective cutoff: ${formatTimestamp(snapshot.effective_cutoff)} · ${gameEvidence} · ${snapshot.excluded_lower_division_games ?? 0} lower-division games excluded.${state.family !== "predictive" ? ` ${snapshot.rated_count} rated, ${snapshot.unrated_count} NR.` : ""}` : `Snapshot generated ${formatTimestamp(snapshot.generation_timestamp)} · 0 eligible games included.`;
   $("#snapshot-evidence").textContent = state.notice ? `${evidence} ${state.notice}` : evidence;
   updateBallotExport(entry, snapshot);
 }
@@ -386,7 +388,7 @@ function teamPageUrl(row, entry) {
   url.searchParams.set("season", String(entry.season));
   url.searchParams.set("snapshot", entry.snapshot_id);
   url.searchParams.set("family", state.family);
-  if (state.family === "performance") url.searchParams.set("variant", state.variant);
+  if (state.family !== "predictive") url.searchParams.set("variant", state.variant);
   if (state.family === "predictive") url.searchParams.set("prior", entry.prior_family);
   return `${url.pathname}${url.search}`;
 }
@@ -397,7 +399,7 @@ function schedulePageUrl(entry, week = null) {
   url.searchParams.set("season", String(entry.season));
   url.searchParams.set("snapshot", entry.snapshot_id);
   url.searchParams.set("family", state.family);
-  if (state.family === "performance") url.searchParams.set("variant", state.variant);
+  if (state.family !== "predictive") url.searchParams.set("variant", state.variant);
   if (state.family === "predictive") url.searchParams.set("prior", entry.prior_family);
   if (week !== null && week !== undefined) url.searchParams.set("week", String(week));
   return `${url.pathname}${url.search}`;
@@ -467,7 +469,7 @@ function renderRankings(snapshot) {
 }
 
 function summaryText(row, summary) {
-  const lead = state.family === "performance"
+  const lead = state.family !== "predictive"
     ? `Based on the games ${row.team_name} has played, its expected ${familyLabel()} rank is ${summary.expected_rank.toFixed(1)}.`
     : `Expected rank: ${summary.expected_rank.toFixed(1)}.`;
   return `${lead} Median: ${ordinal(summary.median_rank)}. Most likely rank: ${ordinal(summary.modal_rank)}. The central 50% interval spans ${ordinal(summary.interval_50[0])}–${ordinal(summary.interval_50[1])}. The central 80% interval spans ${ordinal(summary.interval_80[0])}–${ordinal(summary.interval_80[1])}. The central 95% interval spans ${ordinal(summary.interval_95[0])}–${ordinal(summary.interval_95[1])}. The model gives ${row.team_name} a ${percentage(summary.top10_probability)} chance of landing in the Top 10 and a ${percentage(summary.top25_probability)} chance of landing in the Top 25.`;
@@ -546,10 +548,12 @@ function renderDetail(row, entry, distribution) {
   $("#detail-team-name").textContent = row.team_name;
   $("#detail-team-meta").textContent = `${rankLabel} by expected rank · ${row.conference || "Independent"} · ${row.record} modeled record · ${familyLabel()}${state.family === "predictive" ? ` · ${entry.prior_family === "context" ? "Context" : "History"}` : ""}`;
   const heading = element("h3", "detail-section-title", "Rank uncertainty");
-  const explainer = element("p", "detail-explainer", state.family === "performance"
+  const explainer = element("p", "detail-explainer", state.family === "priorless"
+    ? priorlessDescription(state.variant, entry.margin_weight)
+    : state.family === "performance"
     ? state.variant === "quality_of_results" ? resultsEvidence : `${familyLabel()} uses ${state.variant === "quality_of_record" ? "wins and losses throughout the eligible game network" : "scoring margins in the eligible game network"}. Context preseason priors anchor opponent beliefs; ${row.team_name}'s own prior is stripped as a direct factor. Quality of Record is not ESPN's Strength of Record methodology.`
     : `GippyRank does not assign ${row.team_name} one certain rank. It maintains a probability distribution over possible ranks. The table orders teams by expected rank; this distribution shows how uncertain that estimate is.`);
-  const currentBelief = element("p", "detail-current-belief", state.family === "performance" && row.rated === false
+  const currentBelief = element("p", "detail-current-belief", state.family !== "predictive" && row.rated === false
     ? "No eligible games have been played by this team in the selected snapshot. It is shown as NR with a neutral uniform distribution."
     : entry.snapshot_type === "preseason" ? "This preseason distribution is the model's belief before any eligible game evidence." : `This is the model's current belief after all eligible games through ${formatDate(entry.effective_cutoff)}. It is not a prediction of AP, Coaches, or CFP voters.`);
   const legend = element("ul", "chart-legend");
@@ -654,6 +658,7 @@ $("#family-select").addEventListener("change", (event) => {
   if (previousSlot && !choices().some((entry) => entry.publication_slot === previousSlot)) {
     state.slot = null;
     if (state.family === "performance") state.notice = "Performance begins after eligible games have been played; showing the nearest available Performance snapshot.";
+    if (state.family === "priorless") state.notice = "Priorless begins after eligible games have been played. Showing the nearest available Priorless snapshot.";
   }
   prepareSnapshotChange();
   void render();
@@ -664,7 +669,7 @@ document.querySelectorAll("[data-prior]").forEach((button) => button.addEventLis
 document.querySelectorAll("[data-variant]").forEach((button) => button.addEventListener("click", () => {
   state.variant = button.dataset.variant;
   const requested = new URLSearchParams();
-  requested.set("family", "performance");
+  requested.set("family", state.family);
   requested.set("season", String(state.season));
   requested.set("variant", state.variant);
   if (state.slot) requested.set("snapshot", state.slot);

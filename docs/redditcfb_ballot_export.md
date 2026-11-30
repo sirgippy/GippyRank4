@@ -83,3 +83,9 @@ For example, a downloaded filename is
 `gippyrank-2026-week-2-predictive-context.json`; the Performance equivalent
 ends in `-performance.json`.  Historical published snapshots use their own
 ranking rows, uncertainty values, and snapshot label.
+
+
+Selecting Priorless exports the selected variant’s published Top 25. The
+rationale identifies the evidence mode and uniform starting distributions.
+The filename ends in `-priorless-quality-of-play.json`,
+`-priorless-quality-of-record.json`, or `-priorless-quality-of-results.json`.

@@ -5,7 +5,7 @@ published manifest entry additionally exposes a relative `distribution_path`.
 The ranking snapshot JSON remains a compact table payload. The linked file is
 loaded only when a visitor opens a team's uncertainty detail.
 
-The manifest registry contains `predictive` and `performance`. Predictive
+The manifest registry supports `predictive`, `performance`, and `priorless`. Predictive
 entries carry `prior_family` (`context` or `history`); Performance entries do
 not carry a prior family and instead expose `anchor_family: "context"`,
 `model_version: "1.0"`, and `method: "prior_stripping"`.
@@ -107,3 +107,10 @@ remains `performance`; variant joins publication identity and official movement
 comparison keys. Predictive entries continue using `prior_family`. Rank PMF and
 summary schemas are identical for both variants. Existing Performance IDs and
 URLs remain valid; browser links may add `variant=quality_of_record`.
+
+
+Priorless entries expose `ranking_variant`, `evidence_mode`, and
+`prior_policy: "globally_uniform"`. The variant identifies the corresponding
+Quality of Play, Quality of Record, or Quality of Results evidence. Movement
+compares Priorless publications within the same variant. The paired Predictive
+Context snapshot supplies game forecasts and season simulation.

@@ -54,7 +54,13 @@ snapshot ID and resources remain valid. Select the desired variant from the
 inventory and use its exact snapshot ID in resource paths. Convenience selectors
 with `family=performance` and no variant retain Quality of Play semantics.
 
-For example, discover available Quality of Results publications with:
+Priorless entries use `ranking_family: priorless`, `ranking_variant` for the same
+three evidence modes, and `prior_policy: globally_uniform`. The
+`source_context_snapshot_id` identifies the frozen publication context and
+the source of game forecasts and season simulations. Priorless rankings are
+computed from current-season games starting with uniform team priors.
+
+To discover available Performance Quality of Results publications:
 
 ```bash
 curl -s https://sirgippy.github.io/GippyRank4/api/v1/publications.json | jq '.publications[] | select(.performance_variant == "quality_of_results") | {snapshot_id, model, model_version, margin_weight, links}'

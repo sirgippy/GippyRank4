@@ -6,7 +6,7 @@ const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(window.location.search);
 const state = {
   manifest: null,
-  family: params.get("family") === "performance" ? "performance" : "predictive",
+  family: "predictive",
   season: Number(params.get("season")) || null,
   slot: params.get("snapshot") || params.get("slot") || null,
   variant: "quality_of_play",
@@ -86,11 +86,11 @@ function labelFor(entry) {
 }
 
 function choices() {
-  return state.manifest.snapshots.filter((entry) => entry.season === state.season && entry.ranking_family === state.family && (state.family !== "performance" || variantFor(entry) === state.variant));
+  return state.manifest.snapshots.filter((entry) => entry.season === state.season && entry.ranking_family === state.family && (state.family === "predictive" || variantFor(entry) === state.variant));
 }
 
 function matchesContext(entry) {
-  return state.family === "performance" || entry.prior_family === state.prior;
+  return state.family !== "predictive" || entry.prior_family === state.prior;
 }
 
 function selectedEntry() {
@@ -376,20 +376,21 @@ function populateControls(entry) {
   }
   $("#snapshot-select").replaceChildren(...options);
   $("#snapshot-select").value = entry?.publication_slot || (unavailableRequest || (state.resolution?.error && requestedIsSlot) ? state.slot : "");
-  const performance = state.family === "performance";
-  $("#prior-select").hidden = performance;
-  $("#prior-select").disabled = performance;
-  $("#performance-variant-select").hidden = !performance;
-  $("#performance-variant-select").disabled = !performance;
+  const hasVariants = state.family !== "predictive";
+  $("#prior-select").hidden = hasVariants;
+  $("#prior-select").disabled = hasVariants;
+  $("#performance-variant-select").hidden = !hasVariants;
+  $("#performance-variant-select legend").textContent = state.family === "priorless" ? "Priorless variant" : "Performance variant";
+  $("#performance-variant-select").disabled = !hasVariants;
   document.querySelectorAll("[data-variant]").forEach((button) => {
     const requestedSlot = entry?.publication_slot ?? (requestedIsSlot ? state.slot : null);
-    const available = state.manifest.snapshots.some((item) => item.season === state.season && item.publication_slot === requestedSlot && item.ranking_family === "performance" && variantFor(item) === button.dataset.variant);
+    const available = state.manifest.snapshots.some((item) => item.season === state.season && item.publication_slot === requestedSlot && item.ranking_family === state.family && variantFor(item) === button.dataset.variant);
     button.disabled = !available;
     button.title = available ? "" : "This variant is unavailable for the selected publication.";
     button.classList.toggle("is-active", button.dataset.variant === state.variant);
     button.setAttribute("aria-pressed", String(button.dataset.variant === state.variant));
   });
-  document.querySelectorAll("[data-prior]").forEach((button) => { button.disabled = performance; button.classList.toggle("is-active", button.dataset.prior === state.prior); });
+  document.querySelectorAll("[data-prior]").forEach((button) => { button.disabled = hasVariants; button.classList.toggle("is-active", button.dataset.prior === state.prior); });
   const priorCopy = priorExplanations[state.prior] ?? priorExplanations.context;
   $("#prior-explanation").textContent = priorCopy.short;
   $("#prior-help-text").textContent = priorCopy.detail;
@@ -499,4 +500,4 @@ load().catch((error) => {
   renderPublicationAlternatives(status, resolution, scheduleAlternativeUrl);
 });
 
-document.querySelectorAll("[data-variant]").forEach((button) => button.addEventListener("click", () => { const next = new URLSearchParams(params); next.set("family", "performance"); next.set("variant", button.dataset.variant); next.delete("prior"); next.delete("slot"); next.set("snapshot", selectedEntry()?.publication_slot ?? state.slot); navigateTo(next); }));
+document.querySelectorAll("[data-variant]").forEach((button) => button.addEventListener("click", () => { const next = new URLSearchParams(params); next.set("family", state.family); next.set("variant", button.dataset.variant); next.delete("prior"); next.delete("slot"); next.set("snapshot", selectedEntry()?.publication_slot ?? state.slot); navigateTo(next); }));

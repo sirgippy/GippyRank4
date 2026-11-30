@@ -21,6 +21,10 @@ from gippyrank.performance_snapshot import (
     validate_performance_against_context,
 )
 from gippyrank.posterior.snapshots import Snapshot, build_snapshot
+from gippyrank.priorless_snapshot import (
+    build_priorless_snapshots,
+    validate_priorless_against_context,
+)
 from gippyrank.quality_of_record_snapshot import (
     build_quality_of_record_snapshot,
     validate_quality_of_record_against_context,
@@ -33,7 +37,7 @@ from gippyrank.quality_of_results_snapshot import (
     build_quality_of_results_snapshot,
     validate_quality_of_results_against_context,
 )
-from gippyrank.ranking_variants import performance_variant
+from gippyrank.ranking_variants import PERFORMANCE_VARIANTS, ranking_variant
 from gippyrank.site_data import (
     PublicationComparison,
     build_site_data,
@@ -66,6 +70,7 @@ class WeeklyUpdate:
     published: bool
     report: dict[str, Any]
     candidate_paths: PublicationCandidatePaths | None = None
+    priorless: tuple[Snapshot, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -82,6 +87,7 @@ class PublicationCandidatePaths:
     performance_snapshot: Path
     quality_of_record_snapshot: Path
     quality_of_results_snapshot: Path
+    priorless_snapshots: Path
     report_md: Path
     report_json: Path
     publish_config: Path
@@ -182,6 +188,7 @@ def _github_output_lines(update: WeeklyUpdate, *, root: Path) -> list[str]:
             "quality_of_results_snapshot_path",
             update.candidate_paths.quality_of_results_snapshot,
         ),
+        ("priorless_snapshots_path", update.candidate_paths.priorless_snapshots),
         ("report_md_path", update.candidate_paths.report_md),
         ("report_json_path", update.candidate_paths.report_json),
         ("publish_config_path", update.candidate_paths.publish_config),
@@ -240,6 +247,10 @@ def _configured_snapshot(
         "performance": "/performance",
         "quality_of_record": "/performance/quality_of_record",
         QUALITY_OF_RESULTS_VARIANT: f"/performance/{QUALITY_OF_RESULTS_DIRECTORY}",
+        **{
+            f"priorless/{variant}": f"/priorless/{variant}"
+            for variant in PERFORMANCE_VARIANTS
+        },
     }.get(family)
     if suffix is None:
         raise ValueError(f"Unsupported publication family: {family}")
@@ -262,6 +273,7 @@ def _is_publishable_change(
     *,
     publication_slot: str,
     publication_status: str,
+    priorless: tuple[Snapshot, ...] = (),
 ) -> bool:
     slot_exists = False
     for entry in config.get("publication_slots", []):
@@ -278,6 +290,10 @@ def _is_publishable_change(
         ("performance", performance),
         ("quality_of_record", quality_of_record),
         ("quality_of_results", quality_of_results),
+        *(
+            (f"priorless/{snapshot.metadata['ranking_variant']}", snapshot)
+            for snapshot in priorless
+        ),
     ):
         previous = _configured_snapshot(root, config, family)
         if previous is None or not previous.is_dir():
@@ -287,6 +303,19 @@ def _is_publishable_change(
             if any(
                 previous_metadata.get(field) != snapshot.metadata[field]
                 for field in ("model", "model_version", "margin_weight")
+            ):
+                return True
+        if family.startswith("priorless/"):
+            previous_metadata = _load_json(previous / "metadata.json")
+            if any(
+                previous_metadata.get(field) != snapshot.metadata.get(field)
+                for field in (
+                    "model",
+                    "prior_policy",
+                    "evidence_mode",
+                    "margin_weight",
+                    "posterior_pmfs_sha256",
+                )
             ):
                 return True
         if _ranking_signature(snapshot) != (
@@ -308,6 +337,7 @@ def _upsert_publication(
     performance: Snapshot | None = None,
     quality_of_record: Snapshot | None = None,
     quality_of_results: Snapshot | None = None,
+    priorless: tuple[Snapshot, ...] = (),
     official: bool = False,
 ) -> None:
     config = _load_json(config_path)
@@ -336,7 +366,7 @@ def _upsert_publication(
         snapshots.append(quality_of_record)
     if quality_of_results is not None:
         snapshots.append(quality_of_results)
-    for snapshot in snapshots:
+    for snapshot in (*snapshots, *priorless):
         retained.append(
             {
                 "source": snapshot.directory.relative_to(root).as_posix(),
@@ -505,7 +535,7 @@ def _publication_comparisons(
             PublicationComparison(
                 season=int(metadata["season"]),
                 ranking_family=str(metadata["ranking_family"]),
-                performance_variant=performance_variant(metadata),
+                performance_variant=ranking_variant(metadata),
                 prior_family=(
                     str(metadata["prior_family"])
                     if metadata["ranking_family"] == "predictive"
@@ -567,23 +597,28 @@ def _previous_official_comparison(
         status, order, _ = slot_metadata[publication_slot]
     else:
         status, order = "temporary", len(slot_metadata)
+    priorless = family.startswith("priorless/")
     ranking_family = (
-        "performance"
+        "priorless"
+        if priorless
+        else "performance"
         if family
         in {"performance", "quality_of_play", "quality_of_record", "quality_of_results"}
         else "predictive"
     )
-    prior_family = None if ranking_family == "performance" else family
+    prior_family = family if ranking_family == "predictive" else None
     current = PublicationComparison(
         season=season,
         ranking_family=ranking_family,
         prior_family=prior_family,
         performance_variant=(
-            family
+            family.split("/", 1)[1]
+            if priorless
+            else family
             if family in {"quality_of_record", "quality_of_results"}
             else "quality_of_play"
         )
-        if ranking_family == "performance"
+        if ranking_family != "predictive"
         else None,
         publication_slot=publication_slot,
         publication_status=status,
@@ -662,10 +697,11 @@ def render_review_markdown(report: dict[str, Any]) -> str:
             newly_rated_summary += ", …"
 
     def section(name: str, values: dict[str, Any]) -> str:
+        runtime = values.get("runtime_seconds")
+        runtime_text = f" · runtime: `{runtime:.2f}s`" if runtime is not None else ""
         return (
             f"## {name}\n\n"
-            f"Converged: `{values['converged']}` · iterations: `{values['iterations']}` · "
-            f"runtime: `{values['runtime_seconds']:.2f}s`\n\n"
+            f"Converged: `{values['converged']}` · iterations: `{values['iterations']}`{runtime_text}\n\n"
             f"### Top 25\n\n{values['top25']}\n"
         )
 
@@ -715,6 +751,13 @@ def render_review_markdown(report: dict[str, Any]) -> str:
             + f"Previous comparable official publication: `{report['quality_of_results'].get('movement_baseline') or 'none'}`\n"
             if "quality_of_results" in report
             else ""
+        )
+        + "".join(
+            "\n"
+            + section(f"Priorless {PERFORMANCE_VARIANTS[variant]}", details)
+            + f"\nEvidence: `{details['evidence_mode']}` · rated teams: `{details['rated_count']}` · "
+            + f"previous comparable official publication: `{details.get('movement_baseline') or 'none'}`\n"
+            for variant, details in report.get("priorless", {}).items()
         )
         + "\n## Review diagnostics\n\n"
         + "### Completed-game evidence exclusions\n\n"
@@ -907,6 +950,27 @@ def prepare_weekly_update(
     publication_status = _publication_status(official)
     config_path = root / "site/publish_config.json"
     config = _load_json(config_path)
+
+    def priorless_review(snapshots: tuple[Snapshot, ...]) -> dict[str, Any]:
+        result = {}
+        for snapshot in snapshots:
+            variant = snapshot.metadata["ranking_variant"]
+            baseline = _previous_official_comparison(
+                root,
+                config,
+                f"priorless/{variant}",
+                season=season,
+                publication_slot=slot,
+            )
+            result[variant] = {
+                **_diagnostics(snapshot),
+                **_performance_counts(snapshot),
+                "top25": _top25(snapshot),
+                "evidence_mode": snapshot.metadata["evidence_mode"],
+                "movement_baseline": baseline.display_label if baseline else None,
+            }
+        return result
+
     with tempfile.TemporaryDirectory(prefix="gippyrank-weekly-", dir=root) as temp:
         temporary = Path(temp)
         common = {
@@ -959,6 +1023,13 @@ def prepare_weekly_update(
             source_context_path=final_context_path,
             require_current=True,
         )
+        priorless = build_priorless_snapshots(
+            context,
+            root=root,
+            output_root=temporary,
+            source_context_path=final_context_path,
+            generation_timestamp=requested,
+        )
         report = _report(
             context,
             history,
@@ -970,6 +1041,7 @@ def prepare_weekly_update(
             corpus=corpus,
             publication_status=publication_status,
         )
+        report["priorless"] = priorless_review(priorless)
         previous_context = _previous_rows(
             root, config, "context", season=season, publication_slot=slot
         )
@@ -1015,6 +1087,7 @@ def prepare_weekly_update(
             quality_of_results,
             publication_slot=slot,
             publication_status=publication_status,
+            priorless=priorless,
         ):
             effective = datetime.fromisoformat(
                 str(context.metadata["effective_cutoff"])
@@ -1033,6 +1106,7 @@ def prepare_weekly_update(
                 corpus,
                 False,
                 report,
+                priorless=priorless,
             )
         final_snapshots: list[Snapshot] = []
         for snapshot in (context, history):
@@ -1063,6 +1137,30 @@ def prepare_weekly_update(
         shutil.copytree(performance.directory, performance_final)
         quality_of_record_final = performance_final / "quality_of_record"
         quality_of_results_final = performance_final / QUALITY_OF_RESULTS_DIRECTORY
+        priorless_source = priorless[0].directory.parent
+        priorless_final = (
+            root / "data/processed/snapshots" / priorless_source.relative_to(temporary)
+        )
+        if priorless_final.exists():
+            for snapshot in priorless:
+                retained = Snapshot(
+                    snapshot.snapshot_id,
+                    priorless_final / snapshot.directory.name,
+                    snapshot.metadata,
+                )
+                validate_priorless_against_context(
+                    context, retained, root=root, source_context_path=final_context_path
+                )
+        else:
+            shutil.copytree(priorless_source, priorless_final)
+        priorless = tuple(
+            Snapshot(
+                snapshot.snapshot_id,
+                priorless_final / snapshot.directory.name,
+                snapshot.metadata,
+            )
+            for snapshot in priorless
+        )
     context, history = final_snapshots
     performance = Snapshot(
         performance.snapshot_id, performance_final, performance.metadata
@@ -1082,6 +1180,8 @@ def prepare_weekly_update(
     validate_quality_of_results_against_context(
         context, quality_of_results, root=root, require_current=True
     )
+    for snapshot in priorless:
+        validate_priorless_against_context(context, snapshot, root=root)
     _upsert_publication(
         root=root,
         config_path=config_path,
@@ -1090,6 +1190,7 @@ def prepare_weekly_update(
         performance=performance,
         quality_of_record=quality_of_record,
         quality_of_results=quality_of_results,
+        priorless=priorless,
         slot=slot,
         label=label,
         official=official,
@@ -1118,6 +1219,7 @@ def prepare_weekly_update(
         corpus=corpus,
         publication_status=publication_status,
     )
+    report["priorless"] = priorless_review(priorless)
     results_baseline = _previous_official_comparison(
         root, config, "quality_of_results", season=season, publication_slot=slot
     )
@@ -1165,6 +1267,7 @@ def prepare_weekly_update(
         performance_snapshot=performance.directory,
         quality_of_record_snapshot=quality_of_record.directory,
         quality_of_results_snapshot=quality_of_results.directory,
+        priorless_snapshots=priorless_final,
         report_md=report_dir / f"{slot}.md",
         report_json=report_dir / f"{slot}.json",
         publish_config=config_path,
@@ -1185,6 +1288,7 @@ def prepare_weekly_update(
         True,
         report,
         candidate_paths,
+        priorless=priorless,
     )
 
 
