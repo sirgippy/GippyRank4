@@ -70,6 +70,6 @@ uv run python scripts/run_issue_295_global_neutral.py \
   --publication-slot 2026-11-29T12-52-07.960360Z
 ```
 
-The committed output directory defaults to the November 29 report slot. Use a separate `--output` directory to replay an alternate slot. A separate directory without `--publication-slot` uses the latest official 2026 weekly slot.
+The committed output directory always uses the November 29 snapshot IDs, paths, and scientific file hashes in the [frozen input record](../../../config/issue_295_frozen_sources.json). This replay also works after a publication repair or with the site publication files absent. A missing source or a hash mismatch stops the replay. For an exploratory replay, pass a separate `--output` directory. In that mode, `--publication-slot` selects the currently official snapshots for that slot and omitting it selects the latest official 2026 weekly slot.
 
 `ranking_checkpoints.json` includes convergence, evidence coverage, uncertainty distributions, conference connectivity, and aggregate marginals by subdivision. `schedule_sensitivity.json` includes the withheld IDs and paired shifts. `forecast_summary.json` provides season, progress, games-played, and matchup strata with all scores and interval levels. The compressed JSONL files retain every neutral checkpoint PMF, rated FBS team comparison, and matched game score. See the preregistered [protocol](../../../docs/issue_295_global_neutral_protocol.md).

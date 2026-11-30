@@ -1,8 +1,8 @@
 {
   "input_sha256": {
     ".python-version": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398",
-    "docs/issue_295_global_neutral_protocol.md": "ed96a6656bee652a9d0b0dadf959921b170a33cc93ba2add239f57cbe65f543d",
-    "scripts/run_issue_295_global_neutral.py": "3d93ec4939f28cbb9504db4693f673a6eb2e50d5c4069674d4bf5c220fb75f7b",
+    "docs/issue_295_global_neutral_protocol.md": "d3b91b096421a3b39c5872ec1d2864d006e2041b78040e13cfb1b15d319f419a",
+    "scripts/run_issue_295_global_neutral.py": "a58beab20badfe07262db535b1fb34c4c765be124104b6278297312e1c6a447e",
     "src/gippyrank/performance_snapshot.py": "9433f64aebf7f1348b410d3050712ab276dda5a336f5bb3504a09ed6f3958e60",
     "src/gippyrank/performance_v1.py": "a4099b6566e75dde226dc3bf0cdbc96437361d700193ea4f1b68ab0ef63101af",
     "src/gippyrank/posterior/engine.py": "b4bd2b721f6e2508f6fe1deb338dc776cdd7b7faba7479d9f1425979bcaf415a",
@@ -10,11 +10,11 @@
     "src/gippyrank/posterior/snapshots.py": "796ab3d2fecefe2672a6edf5e1ad61aa86284c362b0427e9224fe9abe40d94f8",
     "src/gippyrank/research/issue_201_prebowl_forecast.py": "e63f6319b1577847f298721462004b56e5ca973c22fd8fda0402c3641f68f56e",
     "src/gippyrank/research/issue_246_error_persistence.py": "7dda2b7b441d2efd7998e5f8c59062a0fb0da5efaa73545f6f26d454b5cd549c",
-    "src/gippyrank/research/issue_295_checkpoints.py": "8f6295dd8a104502235014046e32ee6d83c2f4c87cd301d02fcea638ae4eaf93",
+    "src/gippyrank/research/issue_295_checkpoints.py": "e4c77872eada075fe658f7620bc666fc554e4845ce5c9ed59837193ddf3bff5e",
     "src/gippyrank/research/issue_295_forecasts.py": "a6979f9f9663dc2fab2cb08feaa7a1a37291de90476c0b6f89dc9b8d1120820f",
     "src/gippyrank/research/issue_295_network.py": "de86807f6129273b5613b9bf8bda71bd6a9e0e543459a06c1c52355ecf4bab1c",
     "src/gippyrank/research/issue_295_neutral.py": "05fb0204851712301cad9ae49645ef1bee00101f9297b960ac1c4ad39d075f2f",
-    "src/gippyrank/research/issue_295_rankings.py": "aafcf44f8accf35cfdc330b509f8fe9e24a24bb61eea9fc57f226e29734df14f",
+    "src/gippyrank/research/issue_295_rankings.py": "f3d39abf7198d56008c227f815ba0bd60e4a9b61d308ac7a4677560e097338d6",
     "uv.lock": "5d4ac8b7e55111b44edd2996ccbc0d113fb0937dec21e9c6ad1b75b24e72e3ce"
   },
   "issue": 295,
@@ -86,6 +86,7 @@
         "tolerance": 1e-09
       },
       "input_sha256": {
+        "data/processed/posterior/historical_likelihood_v1.json": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
         "data/processed/preseason/context_v1_4/annual/2026/predictions.csv": "70a8e6c49f159eb91d5108acee0829f9194a51865198ee663c6af40037027a9a",
         "data/processed/preseason/history/annual/2026/predictions.csv": "0b3454a09288019e17739869c42aed3123fdda2163694f52f63bca65baf37f90",
         "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4/performance/diagnostics.json": "2adb91d37cb8351dd44c899a265a60f61d0a80c93990734b044ca5a01ccb8204",
@@ -100,9 +101,7 @@
         "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/diagnostics.json": "914c00831db0a0954e9cb47d835c9e42b7f341d89c53851c94f1abbcb83b2d86",
         "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/included_games.csv": "f30860c5cf4c995a2f2f91467596dd8e2f929cc87ba943f0fbde712d392d6e14",
         "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/metadata.json": "1ad68d84cbf985f43a340ab3b5a89df794d3fad474e4c8cab2f88566f8a28573",
-        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/posterior_pmfs.csv": "3b7c53b579a2b78932af8dcf8079b05576fa1de3f7c45d8f5e1827185ef87edc",
-        "site/data/manifest.json": "c842eb791388563f5d0e9c5660481ce5d4dec6b2c7108590960ee48dd4c0f189",
-        "site/publish_config.json": "24a5293e546c8fe29b6b21bb3d53c91165db03c0a9c9036a7e430134022a163f"
+        "data/processed/snapshots/2026/2026-weekly-2026-11-29T12-52-07.960360Z-history/predictive/history/posterior_pmfs.csv": "3b7c53b579a2b78932af8dcf8079b05576fa1de3f7c45d8f5e1827185ef87edc"
       },
       "likelihood_sha256": "89eff21a304939a62beed6fd58dd642e0e4dbba698d7bdaa9aaca9f09f2de153",
       "publication_slot": "2026-11-29T12-52-07.960360Z",
@@ -118,12 +117,17 @@
           "max_message_delta": 9.907789727536809e-10
         }
       },
+      "resolution": "frozen_sources",
       "snapshot_ids": [
         "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4",
         "2026-weekly-2026-11-29T12-52-07.960360Z-history",
         "2026-weekly-2026-11-29T12-52-07.960360Z-context-v1.4-performance"
       ],
-      "source": "official 2026 publication"
+      "source": "official 2026 publication",
+      "source_lock": {
+        "path": "config/issue_295_frozen_sources.json",
+        "sha256": "7147fb6f2ad16b842a22d89f8806643dfce4ef72ceb512756edb518588530b79"
+      }
     },
     "sensitivity_conferences": {
       "2023": "ACC",

@@ -18,12 +18,12 @@ import numpy as np
 import scipy
 
 from gippyrank.research.issue_201_prebowl_forecast import sha256_file
+from gippyrank.research.issue_295_checkpoints import load_current, load_frozen_current
 from gippyrank.research.issue_295_forecasts import run_forecasts
 from gippyrank.research.issue_295_neutral import OUTPUT, write_json
 from gippyrank.research.issue_295_rankings import run_rankings
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT_PUBLICATION_SLOT = "2026-11-29T12-52-07.960360Z"
 PROTOCOL = Path("docs/issue_295_global_neutral_protocol.md")
 IMPLEMENTATION = (
     ".python-version",
@@ -60,7 +60,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / OUTPUT)
     parser.add_argument(
         "--publication-slot",
-        help="official 2026 weekly slot to replay (defaults to the report slot for "
+        help="2026 weekly slot to replay (uses frozen sources for "
         "the committed output directory and the latest slot elsewhere)",
     )
     parser.add_argument(
@@ -70,11 +70,13 @@ def main() -> None:
     if not 1 <= args.workers <= 5:
         parser.error("--workers must be between 1 and 5")
     if args.output.resolve() == (ROOT / OUTPUT).resolve():
-        if args.publication_slot not in (None, REPORT_PUBLICATION_SLOT):
+        publication = load_frozen_current(ROOT)
+        if args.publication_slot not in (None, publication[1]["publication_slot"]):
             parser.error(
                 "alternate publication slots require a separate --output directory"
             )
-        args.publication_slot = REPORT_PUBLICATION_SLOT
+    else:
+        publication = load_current(ROOT, args.publication_slot)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".issue295-", dir=args.output.parent) as temporary:
@@ -82,7 +84,7 @@ def main() -> None:
         generated = staging / "results"
         generated.mkdir()
         rankings = run_rankings(
-            ROOT, args.game_root, generated, args.publication_slot, args.workers
+            ROOT, args.game_root, generated, publication, args.workers
         )
         forecasts = run_forecasts(
             ROOT, args.game_root, generated, staging, args.workers

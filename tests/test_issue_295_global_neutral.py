@@ -1,9 +1,15 @@
 """Contract coverage for the issue #295 research ablation."""
 
+import csv
+import json
+import os
+import runpy
+import shutil
 import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -13,10 +19,12 @@ from gippyrank.posterior.snapshots import load_pinned_likelihood
 from gippyrank.research import issue_295_neutral as neutral
 from gippyrank.research.issue_201_prebowl_forecast import _evidence_hashes, sha256_json
 from gippyrank.research.issue_295_checkpoints import (
+    FROZEN_SOURCES,
     LIKELIHOOD_PATH,
     Checkpoint,
     historical_games,
     load_current,
+    load_frozen_current,
 )
 from gippyrank.research.issue_295_forecasts import (
     affiliation_matchup,
@@ -182,27 +190,201 @@ def test_independent_games_are_excluded_from_interconference_evidence(home_confe
     assert is_interconference_fbs(game, {"1": "SEC", "2": "ACC"})
 
 
-def test_replay_official_publication_with_repaired_snapshot_ids():
+@pytest.fixture
+def superseded_publication(tmp_path):
+    """Publish a replacement triplet in an isolated catalog for the frozen slot."""
     root = Path(__file__).resolve().parents[1]
-    checkpoint, provenance = load_current(root, "2026-09-08")
-    assert provenance["publication_slot"] == "2026-09-08"
-    assert len(checkpoint.games) == 171
-    prefix = "2026-weekly-2026-09-08T11-43-00.275833Z"
-    assert provenance["snapshot_ids"] == [
-        f"{prefix}-context-v1.4-issue-238",
-        f"{prefix}-history-issue-238",
-        f"{prefix}-context-v1.4-issue-238-performance",
+    lock = json.loads((root / FROZEN_SOURCES).read_text())
+    for relative in [FROZEN_SOURCES, *lock["input_sha256"]]:
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / relative, target)
+
+    repaired = {}
+    manifest_rows = []
+    config_rows = []
+    for arm in ("Context", "History", "Quality of Play"):
+        pin = lock["snapshots"][arm]
+        old_dir = tmp_path / pin["directory"]
+        suffix = (
+            Path("performance")
+            if arm == "Quality of Play"
+            else Path("predictive", arm.lower())
+        )
+        directory = tmp_path / "replacement" / suffix
+        shutil.copytree(old_dir, directory)
+        path = directory / "metadata.json"
+        meta = json.loads(path.read_text())
+        meta["snapshot_id"] += "-repaired"
+        if arm == "Quality of Play":
+            meta["source_context_snapshot_id"] = repaired["Context"]["snapshot_id"]
+        if arm == "History":
+            # Legacy History persisted its evidence rows and solver diagnostics
+            # before the equivalent metadata fields were added.
+            del meta["included_game_rows_sha256"]
+            del meta["posterior_inference_configuration"]
+        path.write_text(json.dumps(meta))
+        repaired[arm] = {"snapshot_id": meta["snapshot_id"], "directory": directory}
+        manifest_rows.append(
+            {
+                **{
+                    k: meta[k]
+                    for k in (
+                        "season",
+                        "snapshot_type",
+                        "valid",
+                        "effective_cutoff",
+                        "snapshot_id",
+                    )
+                },
+                "prior_family": meta.get("prior_family"),
+                "publication_status": "official",
+                "publication_slot": lock["publication_slot"],
+            }
+        )
+        config_rows.append(
+            {
+                "publication_slot": lock["publication_slot"],
+                "source": directory.relative_to(tmp_path).as_posix(),
+            }
+        )
+
+    (tmp_path / "site/data").mkdir(parents=True)
+    (tmp_path / "site/data/manifest.json").write_text(
+        json.dumps({"snapshots": manifest_rows})
+    )
+    (tmp_path / "site/publish_config.json").write_text(
+        json.dumps({"snapshots": config_rows})
+    )
+    return lock, repaired
+
+
+def test_frozen_and_official_replays_after_repair(tmp_path, superseded_publication):
+    lock, repaired = superseded_publication
+    frozen, frozen_provenance = load_frozen_current(tmp_path)
+    current, official = load_current(tmp_path, lock["publication_slot"])
+    arms = ("Context", "History", "Quality of Play")
+    assert frozen_provenance["snapshot_ids"] == [
+        lock["snapshots"][arm]["snapshot_id"] for arm in arms
     ]
+    assert frozen_provenance["input_sha256"] == lock["input_sha256"]
+    assert official["snapshot_ids"] == [repaired[arm]["snapshot_id"] for arm in arms]
+
+    history_path = repaired["History"]["directory"]
+    with (history_path / "included_games.csv").open(newline="") as stream:
+        game_ids = [row["id"] for row in csv.DictReader(stream)]
+    assert [game.game_id for game in current.games] == game_ids
+    assert frozen.games == current.games
+    assert current.configuration == frozen.configuration
+    population = {team.team_id: len(team.prior) for team in current.teams}
+    for arm in ("Context", "History"):
+        assert {
+            tid: len(pmf) for tid, pmf in current.reference_pmfs[arm].items()
+        } == population
 
 
-@pytest.mark.parametrize(
-    ("slot", "game_count"), [("2026-09-13", 291), ("2026-09-20", 410)]
-)
-def test_replay_official_publication_with_legacy_history_metadata(slot, game_count):
+def test_frozen_publication_matches_retained_provenance_without_site(
+    tmp_path, superseded_publication
+):
+    (tmp_path / "site/publish_config.json").unlink()
+    (tmp_path / "site/data/manifest.json").unlink()
+    _, provenance = load_frozen_current(tmp_path)
     root = Path(__file__).resolve().parents[1]
-    checkpoint, provenance = load_current(root, slot)
-    assert len(checkpoint.games) == game_count
-    assert provenance["publication_slot"] == slot
+    manifest = json.loads((root / neutral.OUTPUT / "manifest.json").read_text())
+    assert provenance == manifest["ranking"]["official"]
+
+
+@pytest.mark.parametrize("damage", ["missing", "hash", "identity", "missing_digest"])
+def test_frozen_replay_fails_closed_despite_available_replacement(
+    tmp_path, superseded_publication, damage
+):
+    lock, _ = superseded_publication
+    directory = tmp_path / lock["snapshots"]["History"]["directory"]
+    pmfs = directory / "posterior_pmfs.csv"
+    if damage == "missing":
+        pmfs.unlink()
+        with pytest.raises(FileNotFoundError):
+            load_frozen_current(tmp_path)
+    elif damage == "identity":
+        path = directory / "metadata.json"
+        meta = json.loads(path.read_text())
+        path.write_text(json.dumps({**meta, "snapshot_id": "different-history"}))
+        with pytest.raises(ValueError, match="frozen snapshot ID"):
+            load_frozen_current(tmp_path)
+    else:
+        if damage == "hash":
+            # A trailing newline preserves the parsed PMFs but changes the artifact.
+            with pmfs.open("ab") as stream:
+                stream.write(b"\n")
+        else:
+            del lock["input_sha256"][pmfs.relative_to(tmp_path).as_posix()]
+            (tmp_path / FROZEN_SOURCES).write_text(json.dumps(lock))
+        with pytest.raises(
+            ValueError, match="frozen input hash mismatch.*posterior_pmfs.csv"
+        ):
+            load_frozen_current(tmp_path)
+
+
+@pytest.mark.parametrize("mismatch", ["evidence", "population"])
+def test_repaired_legacy_history_requires_parity(
+    tmp_path, superseded_publication, mismatch
+):
+    lock, repaired = superseded_publication
+    directory = repaired["History"]["directory"]
+    if mismatch == "evidence":
+        path = directory / "included_games.csv"
+        lines = path.read_bytes().splitlines(keepends=True)
+        path.write_bytes(b"".join(lines[:-1]))
+        error = "matchup rows differ"
+    else:
+        path = directory / "metadata.json"
+        meta = json.loads(path.read_text())
+        meta["fcs_fallback_team_ids"].pop()
+        path.write_text(json.dumps(meta))
+        error = "metadata do not match"
+    with pytest.raises(ValueError, match=error):
+        load_current(tmp_path, lock["publication_slot"])
+
+
+def test_cli_selects_sources_by_output_after_repair(
+    tmp_path, superseded_publication, monkeypatch
+):
+    lock, repaired = superseded_publication
+    runner = (
+        Path(__file__).resolve().parents[1] / "scripts/run_issue_295_global_neutral.py"
+    )
+    with patch.dict(os.environ):
+        main = runpy.run_path(str(runner))["main"]
+    monkeypatch.setitem(main.__globals__, "ROOT", tmp_path)
+    selected = []
+
+    class InputsReady(Exception):
+        pass
+
+    def capture(root, game_root, output, publication, workers):
+        selected.append(publication[1]["snapshot_ids"])
+        raise InputsReady
+
+    monkeypatch.setitem(main.__globals__, "run_rankings", capture)
+    for options in (
+        [],
+        [
+            "--output",
+            str(tmp_path / "exploratory"),
+            "--publication-slot",
+            lock["publication_slot"],
+        ],
+    ):
+        monkeypatch.setattr(
+            sys, "argv", [str(runner), "--game-root", str(tmp_path / "games"), *options]
+        )
+        with pytest.raises(InputsReady):
+            main()
+    arms = ("Context", "History", "Quality of Play")
+    assert selected == [
+        [sources[arm]["snapshot_id"] for arm in arms]
+        for sources in (lock["snapshots"], repaired)
+    ]
 
 
 def test_forecast_replay_rejects_unconverged_normalized_pmfs(tmp_path):

@@ -10,7 +10,14 @@ The ranking panel uses the 28 frozen #192 checkpoints underlying #253, including
 four no-evidence checkpoints. Its historical reference likelihood is the
 production Historical Likelihood V1 artifact. Quality of Play is the production
 prior-stripping transform of the matched Context posterior. The current-season
-panel uses the official 2026 publication slot `2026-11-29T12-52-07.960360Z`.
+panel uses the Context, History, and Quality of Play snapshots originally
+published in slot `2026-11-29T12-52-07.960360Z`. The
+[frozen input record](../config/issue_295_frozen_sources.json) pins each
+snapshot ID and directory, the files used from those directories, both prior
+artifacts, and the Historical Likelihood V1 artifact. The committed replay
+loads these sources directly and requires their recorded SHA-256 digests.
+Exploratory replays in a separate output directory resolve the official
+publication at execution time.
 Only teams incident to eligible completed games enter descriptive ranking
 comparisons. Rank diagnostics use the full subdivision supports. Boundary mass
 uses the first and last ten percent of each support, rounded up.

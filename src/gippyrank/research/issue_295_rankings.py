@@ -14,7 +14,6 @@ from scipy.stats import spearmanr
 from gippyrank.performance_v1 import performance_pmf_summaries, pmf_tv_distance
 from gippyrank.research.issue_295_checkpoints import (
     Checkpoint,
-    load_current,
     load_historical,
 )
 from gippyrank.research.issue_295_network import (
@@ -261,10 +260,14 @@ def summarize_season(
 
 
 def run_rankings(
-    root: Path, game_root: Path, output: Path, slot: str | None, workers: int
+    root: Path,
+    game_root: Path,
+    output: Path,
+    publication: tuple[Checkpoint, dict[str, Any]],
+    workers: int,
 ) -> dict[str, Any]:
     cells, historical = load_historical(root, game_root)
-    current, official = load_current(root, slot)
+    current, official = publication
     grouped = defaultdict(list)
     for cell in [*cells, current]:
         grouped[cell.season].append(cell)

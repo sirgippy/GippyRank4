@@ -37,6 +37,7 @@ from gippyrank.research.issue_201_prebowl_forecast import (
 )
 from gippyrank.research.issue_295_neutral import checked_hash, read_json, read_jsonl
 
+FROZEN_SOURCES = Path("config/issue_295_frozen_sources.json")
 RANKING_CHECKPOINTS = tuple(range(1, 8))
 LIKELIHOOD_PATH = Path("data/processed/posterior/historical_likelihood_v1.json")
 
@@ -311,6 +312,47 @@ def load_current(root: Path, slot: str | None) -> tuple[Checkpoint, dict[str, An
     if snapshots.keys() != set(sources.values()):
         raise ValueError(f"{slot}: incomplete official publication triplet")
 
+    cell, provenance = _load_publication(
+        root, slot, snapshots, [manifest_path, config_path]
+    )
+    return cell, {**provenance, "resolution": "official_slot"}
+
+
+def load_frozen_current(root: Path) -> tuple[Checkpoint, dict[str, Any]]:
+    """Replay the original study inputs even if their publication slot is repaired."""
+    lock_path = root / FROZEN_SOURCES
+    lock = read_json(lock_path)
+    snapshots = {}
+    for arm in ("Context", "History", "Quality of Play"):
+        pin = lock["snapshots"][arm]
+        path = root / pin["directory"]
+        metadata = read_json(path / "metadata.json")
+        if metadata["snapshot_id"] != pin["snapshot_id"]:
+            raise ValueError(f"{arm}: frozen snapshot ID differs from {FROZEN_SOURCES}")
+        snapshots[arm] = Snapshot(pin["snapshot_id"], path, metadata)
+
+    cell, provenance = _load_publication(
+        root, lock["publication_slot"], snapshots, [root / LIKELIHOOD_PATH]
+    )
+    expected = lock["input_sha256"]
+    actual = provenance["input_sha256"]
+    for name in sorted(actual.keys() | expected.keys()):
+        if name not in actual or actual[name] != expected.get(name):
+            raise ValueError(f"frozen input hash mismatch: {name}")
+    return cell, {
+        **provenance,
+        "resolution": "frozen_sources",
+        "source_lock": {
+            "path": FROZEN_SOURCES.as_posix(),
+            "sha256": sha256_file(lock_path),
+        },
+    }
+
+
+def _load_publication(
+    root: Path, slot: str, snapshots: dict[str, Snapshot], resolution_inputs: list[Path]
+) -> tuple[Checkpoint, dict[str, Any]]:
+    season = 2026
     context = snapshots["Context"]
     history = snapshots["History"]
     quality = snapshots["Quality of Play"]
@@ -406,7 +448,7 @@ def load_current(root: Path, slot: str | None) -> tuple[Checkpoint, dict[str, An
             )
         },
     }
-    paths = [manifest_path, config_path, context_prior, history_prior]
+    paths = [*resolution_inputs, context_prior, history_prior]
     for snapshot in snapshots.values():
         paths.extend(
             snapshot.directory / filename
