@@ -38,11 +38,23 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
     config_path = root / "site/publish_config.json"
     original = config_path.read_bytes()
     config = json.loads(original)
-    selected, _ = _parse_publish_config(config, root)
+    selected, _ = _parse_publish_config(config, root, check_source_directories=False)
+    sources = []
+    registered_outputs = defaultdict(set)
+    snapshot_root = root / "data/processed/snapshots"
+    for item in selected:
+        # Derive retention from the frozen inputs even if an output was removed.
+        path = item.source
+        if path.parent.parent.parent == snapshot_root / "2026" and (
+            path.parent.name == "priorless" and path.name in PRIORLESS_EVIDENCE_MODES
+        ):
+            registered_outputs[item.publication_slot].add(path)
+        else:
+            sources.append(item)
     metadata = {
-        item.source: _read_json(item.source / "metadata.json") for item in selected
+        item.source: _read_json(item.source / "metadata.json") for item in sources
     }
-    retained, retired = _retained_publications(selected, metadata)
+    retained, retired = _retained_publications(sources, metadata)
     by_slot = defaultdict(list)
     for item in sorted(retained, key=lambda entry: entry.publication_order):
         if metadata[item.source]["season"] == 2026:
@@ -60,10 +72,6 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
         ),
         "publications": [],
         "blockers": [],
-    }
-    registered_paths = {
-        (entry["publication_slot"], root / entry["source"])
-        for entry in config["snapshots"]
     }
     for slot, entries in by_slot.items():
         if all(
@@ -108,32 +116,47 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
                     raise ValueError(
                         f"{variant} Performance evidence differs from Context"
                     )
-            destination = priorless_directory(
-                context, root / "data/processed/snapshots"
-            )
-            results: tuple[Snapshot, ...]
-            if destination.exists():
-                results = tuple(
-                    _as_snapshot(destination / variant)
-                    for variant in PRIORLESS_EVIDENCE_MODES
+            destination = priorless_directory(context, snapshot_root)
+            expected_paths = {
+                variant: destination / variant for variant in PRIORLESS_EVIDENCE_MODES
+            }
+            if registered_outputs[slot].difference(expected_paths.values()):
+                raise ValueError(
+                    "Registered Priorless output does not match frozen Context"
                 )
-            else:
-                results = build_priorless_snapshots(
-                    context,
-                    root=root,
-                    generation_timestamp=datetime.fromisoformat(
-                        context.metadata["generation_timestamp"]
-                    ),
-                )
-            for variant, result in zip(PRIORLESS_EVIDENCE_MODES, results, strict=True):
-                if (
-                    result.directory != destination / variant
-                    or result.metadata.get("ranking_variant") != variant
-                ):
+            results: dict[str, Snapshot] = {}
+            for variant, path in expected_paths.items():
+                if not path.exists():
+                    continue
+                result = _as_snapshot(path)
+                if result.metadata.get("ranking_variant") != variant:
                     raise ValueError(
                         f"{variant}: Priorless directory and variant disagree"
                     )
                 validate_priorless_against_context(context, result, root=root)
+                results[variant] = result
+            missing = tuple(
+                variant for variant in expected_paths if variant not in results
+            )
+            if missing:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
+                    generated = build_priorless_snapshots(
+                        context,
+                        root=root,
+                        output_root=Path(staging),
+                        generation_timestamp=datetime.fromisoformat(
+                            context.metadata["generation_timestamp"]
+                        ),
+                        variants=missing,
+                    )
+                    if destination.exists():
+                        for result in generated:
+                            result.directory.rename(destination / result.directory.name)
+                    else:
+                        generated[0].directory.parent.rename(destination)
+                for variant in missing:
+                    results[variant] = _as_snapshot(expected_paths[variant])
             audit["variants"] = {
                 result.metadata["ranking_variant"]: {
                     "snapshot_id": result.snapshot_id,
@@ -149,10 +172,11 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
                         for key in ("converged", "iterations", "max_message_delta")
                     },
                 }
-                for result in results
+                for result in results.values()
             }
-            for result in results:
-                if (slot, result.directory) not in registered_paths:
+            for variant in expected_paths:
+                result = results[variant]
+                if result.directory not in registered_outputs[slot]:
                     config["snapshots"].append(
                         {
                             "source": result.directory.relative_to(root).as_posix(),

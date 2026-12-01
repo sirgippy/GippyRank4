@@ -50,10 +50,10 @@ def _bulk_api_path(relative: str, compressed: set[str]) -> bool:
 def _api_payload(value: dict, compressed: set[str]) -> bytes:
     def update_links(links: dict) -> None:
         weeks = links.get("weeks")
-        if weeks and _bulk_api_path(
-            weeks.replace("weeks.json", "weeks/{week}.json"), compressed
-        ):
-            links["week"] = weeks.replace("weeks.json", "weeks/{week}.json")
+        if weeks and "week" not in links:
+            week = weeks.removesuffix("weeks.json") + "weeks/{week}.json"
+            if _bulk_api_path(week, compressed):
+                links["week"] = week
         for key, path in links.items():
             if _bulk_api_path(path, compressed):
                 links[key] = f"{path}.gz"

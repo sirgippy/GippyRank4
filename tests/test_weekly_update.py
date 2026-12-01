@@ -1274,6 +1274,47 @@ def test_same_cutoff_promotes_numerically_equivalent_priorless_replay(
     assert weekly_update._tree_hash(root / "data/processed/snapshots") == before
 
 
+@pytest.mark.parametrize("damage", ["ranking", "history_team_seasons"])
+def test_failed_same_cutoff_promotion_preserves_published_exports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.api.store import PublicationDataError
+    from gippyrank.site_data import SiteDataValidationError
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    interim = prepare_weekly_update(season=2026, root=root)
+    if damage == "ranking":
+        artifact = interim.performance.directory / "rankings.csv"
+        original = artifact.read_bytes()
+        with artifact.open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        rows[0]["expected_rank"] = "1.9876"
+        _write_csv(artifact, list(rows[0]), rows)
+        error, reason = SiteDataValidationError, "PMF expected rank disagrees"
+    else:
+        artifact = interim.history.directory / "team_seasons.json"
+        original = artifact.read_bytes()
+        artifact.unlink()
+        error, reason = PublicationDataError, "team-season prediction source is invalid"
+
+    config = root / "site/publish_config.json"
+    before = config.read_bytes()
+    site = weekly_update._tree_hash(root / "site/data")
+    api = weekly_update._tree_hash(root / "site/api/v1")
+    with pytest.raises(error, match=reason):
+        prepare_weekly_update(season=2026, root=root, official=True)
+    assert config.read_bytes() == before
+    assert weekly_update._tree_hash(root / "site/data") == site
+    assert weekly_update._tree_hash(root / "site/api/v1") == api
+
+    artifact.write_bytes(original)
+    assert prepare_weekly_update(season=2026, root=root, official=True).published
+
+
 def test_same_cutoff_restores_missing_variants_in_retained_families(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1319,6 +1360,37 @@ def test_backfill_rejects_variant_stored_in_wrong_directory(
     )
 
 
+@pytest.mark.parametrize("missing", ["all", "one"])
+def test_backfill_regenerates_missing_registered_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, missing: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    config = root / "site/publish_config.json"
+    original = config.read_bytes()
+    play, record, results = update.priorless
+    snapshot_tree = weekly_update._tree_hash(play.directory.parent)
+    if missing == "all":
+        play.directory.parent.rename(root / "previous-priorless")
+    else:
+        record.directory.rename(root / "previous-record")
+
+    report = backfill_priorless(root=root)
+
+    assert report["status"] == "complete"
+    assert config.read_bytes() == original
+    assert weekly_update._tree_hash(play.directory.parent) == snapshot_tree
+    assert set(report["publications"][0]["variants"]) == {
+        item.metadata["ranking_variant"] for item in (play, record, results)
+    }
+
+
 def test_packaged_publication_uses_discoverable_gzip_resources(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1333,6 +1405,21 @@ def test_packaged_publication_uses_discoverable_gzip_resources(
         weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
     )
     update = prepare_weekly_update(season=2026, root=root, official=True)
+    local_api = root / "site/api/v1"
+    local_inventory = PublicationsResponse.model_validate_json(
+        (local_api / "publications.json").read_bytes()
+    )
+    for entry in local_inventory.publications:
+        if entry.ranking_family != "priorless":
+            continue
+        assert entry.links is not None and entry.links.week is not None
+        assert (
+            entry.links.week
+            == f"rankings/{update.context.snapshot_id}/weeks/{{week}}.json"
+        )
+        week = json.loads((local_api / entry.links.weeks).read_bytes())["weeks"][0]
+        assert (local_api / entry.links.week.format(week=week["key"])).is_file()
+
     staged = root / "pages"
     subprocess.run(
         [

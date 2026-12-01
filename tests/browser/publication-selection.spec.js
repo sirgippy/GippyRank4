@@ -363,3 +363,15 @@ test("Priorless historical schedule retains the paired Context kickoff time", as
   await expect(kickoff).toBeVisible();
   await expect(kickoff).toHaveText(pairedTime);
 });
+
+test("Priorless Schedule keeps the inferred variant when switching publications", async ({ page }) => {
+  const [first, second] = manifest.snapshots.filter((item) => item.ranking_family === "priorless"
+    && item.ranking_variant === "quality_of_record");
+  await page.goto(urlFor("schedule", { snapshot: first.snapshot_id }));
+  await expectResolved(page, "schedule", first, "Priorless Quality of Record");
+
+  await page.locator("#snapshot-select").selectOption(second.publication_slot);
+
+  await expectResolved(page, "schedule", second, "Priorless Quality of Record");
+  await expect(page.locator("#family-select")).toHaveValue("priorless");
+});

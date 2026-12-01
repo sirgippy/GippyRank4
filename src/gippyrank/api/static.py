@@ -84,6 +84,9 @@ def _publication_links(metadata: PublicationMetadata) -> PublicationLinks:
     return PublicationLinks(
         rankings=f"{base}.json",
         weeks=f"{schedule}/weeks.json",
+        week=f"{schedule}/weeks/{{week}}.json"
+        if metadata.ranking_family == "priorless"
+        else None,
         season_outlook=f"{schedule}/season-outlook.json",
         teams=f"{base}/teams/{{team_id}}.json",
         team_season=f"{schedule}/teams/{{team_id}}/season.json",

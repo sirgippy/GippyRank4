@@ -144,9 +144,10 @@ ordinary JSON, as does the week inventory. Links to larger resources can end
 in `.json.gz`. Download them as gzip files, decompress once, and parse the
 result as JSON. The payload schema is V1 in either encoding. Use
 `links.week` with the week inventory's `key` when that template is present.
-For older entries, use `rankings/<snapshot-id>/weeks/<week>.json`. Read the
-other resource paths from `links`. A Priorless entry can link to ordinary JSON
-for its paired older Context schedule and gzip for its own team distributions.
+Entries without the template use `rankings/<snapshot-id>/weeks/<week>.json`.
+Read the other resource paths from `links`. A Priorless entry can link to
+ordinary JSON for its paired older Context schedule and gzip for its own team
+distributions.
 
 Both formats export identical ranking values and retain publication and source
 metadata. Local exports from `scripts/build_site_data.py` use ordinary JSON

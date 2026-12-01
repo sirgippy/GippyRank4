@@ -37,7 +37,8 @@ uv run python scripts/build_site_data.py
 The explicit reconstruction command follows the retained 2026 publication
 order in the site configuration. It uses the original cutoffs and frozen
 source snapshots, registers successful variants, and validates existing
-artifacts on rerun. The audit inventory records each slot, source, cutoff,
+artifacts on rerun. Missing registered variants are rebuilt from their frozen
+inputs. The audit inventory records each slot, source, cutoff,
 convergence diagnostics, and output hashes. The reconstruction covered 13
 retained slots and 39 variant snapshots with zero blockers. It excluded 16
 retired Interim slots. Each variant used the included games from its matched

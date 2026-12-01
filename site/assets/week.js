@@ -483,7 +483,21 @@ async function load() {
 
 $("#family-select").addEventListener("change", (event) => { const next = new URLSearchParams(params); next.set("family", event.target.value); next.delete("snapshot"); next.delete("slot"); next.delete("prior"); next.delete("variant"); navigateTo(next); });
 $("#season-select").addEventListener("change", (event) => { const next = new URLSearchParams(params); next.set("season", event.target.value); next.delete("snapshot"); next.delete("slot"); navigateTo(next); });
-$("#snapshot-select").addEventListener("change", (event) => { const next = new URLSearchParams(params); next.set("snapshot", event.target.value); next.delete("slot"); navigateTo(next); });
+$("#snapshot-select").addEventListener("change", (event) => {
+  const next = new URLSearchParams(params);
+  next.set("snapshot", event.target.value);
+  next.delete("slot");
+  next.set("season", String(state.season));
+  next.set("family", state.family);
+  if (state.family === "predictive") {
+    next.set("prior", state.prior);
+    next.delete("variant");
+  } else {
+    next.set("variant", state.variant);
+    next.delete("prior");
+  }
+  navigateTo(next);
+});
 document.querySelectorAll("[data-prior]").forEach((button) => button.addEventListener("click", () => { const next = new URLSearchParams(params); next.set("prior", button.dataset.prior); next.delete("snapshot"); next.delete("slot"); next.delete("variant"); navigateTo(next); }));
 $("#week-select").addEventListener("change", (event) => { const next = new URLSearchParams(params); next.set("week", event.target.value); navigateTo(next); });
 $("#previous-week").addEventListener("click", () => { const options = [...$("#week-select").options]; const index = options.findIndex((option) => option.selected); if (index > 0) { const next = new URLSearchParams(params); next.set("week", options[index - 1].value); navigateTo(next); } });

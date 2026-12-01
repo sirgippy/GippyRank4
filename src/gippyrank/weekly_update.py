@@ -7,7 +7,9 @@ import csv
 import hashlib
 import json
 import re
+import shutil
 import tempfile
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -455,6 +457,54 @@ def _upsert_publication(
     config_path.write_text(
         json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
+
+
+def _export_weekly_publication(
+    root: Path, config_path: Path, **publication: Any
+) -> None:
+    """Validate both exports before replacing the current publication files."""
+    with tempfile.TemporaryDirectory(
+        prefix=".weekly-export-", dir=config_path.parent
+    ) as temp:
+        staging = Path(temp)
+        staged_config = staging / config_path.name
+        original = config_path.read_bytes()
+        staged_config.write_bytes(original)
+        _upsert_publication(root=root, config_path=staged_config, **publication)
+
+        site_data = root / "site/data"
+        site_api = root / "site/api/v1"
+        staged_data, staged_api = staging / "data", staging / "v1"
+        if site_data.exists():
+            shutil.copytree(site_data, staged_data, symlinks=True)
+        export = {
+            "root": root,
+            "config_path": staged_config,
+            "output_directory": staged_data,
+            "static_api_directory": staged_api,
+        }
+        build_site_data(**export)
+        first_export = (_tree_hash(staged_data), _tree_hash(staged_api))
+        build_site_data(**export)
+        if (_tree_hash(staged_data), _tree_hash(staged_api)) != first_export:
+            raise ValueError("Static site and API exports are not deterministic")
+        if config_path.read_bytes() != original:
+            raise ValueError("Publish configuration changed during export")
+
+        with ExitStack() as rollback:
+            for candidate, target in (
+                (staged_data, site_data),
+                (staged_api, site_api),
+                (staged_config, config_path),
+            ):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if target.exists():
+                    backup = staging / f"previous-{target.name}"
+                    target.rename(backup)
+                    rollback.callback(backup.rename, target)
+                candidate.rename(target)
+                rollback.callback(target.rename, candidate)
+            rollback.pop_all()
 
 
 def _rows(snapshot: Snapshot) -> list[dict[str, str]]:
@@ -1242,7 +1292,7 @@ def prepare_weekly_update(
         ]
         priorless = tuple(installed_priorless)
         priorless_final = priorless[0].directory.parent
-    _upsert_publication(
+    _export_weekly_publication(
         root=root,
         config_path=config_path,
         context=context,
@@ -1255,19 +1305,6 @@ def prepare_weekly_update(
         label=label,
         official=official,
     )
-    build_site_data(
-        root=root, config_path=config_path, output_directory=root / "site/data"
-    )
-    first_export = _tree_hash(root / "site/data")
-    first_api_export = _tree_hash(root / "site/api/v1")
-    build_site_data(
-        root=root, config_path=config_path, output_directory=root / "site/data"
-    )
-    if (
-        _tree_hash(root / "site/data") != first_export
-        or _tree_hash(root / "site/api/v1") != first_api_export
-    ):
-        raise ValueError("Static site and API exports are not deterministic")
     report = _report(
         context,
         history,

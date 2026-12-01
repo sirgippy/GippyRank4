@@ -198,8 +198,9 @@ def build_priorless_snapshots(
     output_root: Path | None = None,
     source_context_path: Path | None = None,
     generation_timestamp: datetime | None = None,
+    variants: tuple[str, ...] = tuple(PRIORLESS_EVIDENCE_MODES),
 ) -> tuple[Snapshot, ...]:
-    """Build all three variants before making any available at their final paths."""
+    """Build the requested variants before making any available at their final paths."""
     source = _load_source(context, root, validate_context_posterior=False)
     directory = priorless_directory(
         source.snapshot, output_root or root / "data/processed/snapshots"
@@ -213,8 +214,8 @@ def build_priorless_snapshots(
     with tempfile.TemporaryDirectory(
         dir=directory.parent, prefix=".priorless-"
     ) as staging:
-        variants = Path(staging) / "priorless"
-        for variant in PRIORLESS_EVIDENCE_MODES:
+        staged_family = Path(staging) / "priorless"
+        for variant in variants:
             posterior = infer_priorless(
                 source.teams,
                 source.games,
@@ -236,7 +237,7 @@ def build_priorless_snapshots(
             }
             _validate_convergence(diagnostics, config)
             metadata = _declaration(source, variant, root, source_context_path)
-            candidate = variants / variant
+            candidate = staged_family / variant
             candidate.mkdir(parents=True)
             ranked = _rankings(source, posterior.pmfs)
             _write_pmfs(candidate / "posterior_pmfs.csv", posterior.pmfs)
@@ -271,7 +272,7 @@ def build_priorless_snapshots(
             outputs.append(
                 Snapshot(metadata["snapshot_id"], directory / variant, metadata)
             )
-        variants.rename(directory)
+        staged_family.rename(directory)
     return tuple(outputs)
 
 

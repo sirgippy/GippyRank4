@@ -264,7 +264,7 @@ def load_publish_config(
 
 
 def _parse_publish_config(
-    config: dict[str, Any], root: Path
+    config: dict[str, Any], root: Path, *, check_source_directories: bool = True
 ) -> tuple[list[PublishedSnapshot], str | None]:
     if config.get("schema_version") != SITE_SCHEMA_VERSION:
         raise SiteDataValidationError("Unsupported publish configuration schema")
@@ -297,7 +297,7 @@ def _parse_publish_config(
                 f"Snapshot {source} references a publication slot without status: {slot}"
             )
         source_path = root / source
-        if not source_path.is_dir():
+        if check_source_directories and not source_path.is_dir():
             raise SiteDataValidationError(
                 f"Selected snapshot directory does not exist: {source}"
             )
