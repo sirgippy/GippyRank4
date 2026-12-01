@@ -18,6 +18,8 @@ from gippyrank.priorless_snapshot import (
 from gippyrank.ranking_variants import performance_variant
 from gippyrank.site_data import _parse_publish_config, _retained_publications
 
+PRIORLESS_BACKFILL_SEASON = 2026
+
 
 def _replace_json(
     path: Path, value: dict[str, Any], *, original: bytes | None = None
@@ -45,7 +47,9 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
     for item in selected:
         # Derive retention from the frozen inputs even if an output was removed.
         path = item.source
-        if path.parent.parent.parent == snapshot_root / "2026" and (
+        if path.parent.parent.parent == snapshot_root / str(
+            PRIORLESS_BACKFILL_SEASON
+        ) and (
             path.parent.name == "priorless" and path.name in PRIORLESS_EVIDENCE_MODES
         ):
             registered_outputs[item.publication_slot].add(path)
@@ -57,17 +61,17 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
     retained, retired = _retained_publications(sources, metadata)
     by_slot = defaultdict(list)
     for item in sorted(retained, key=lambda entry: entry.publication_order):
-        if metadata[item.source]["season"] == 2026:
+        if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON:
             by_slot[item.publication_slot].append(item)
     report: dict[str, Any] = {
         "schema_version": "1.0",
-        "season": 2026,
+        "season": PRIORLESS_BACKFILL_SEASON,
         "prior_policy": PRIORLESS_POLICY,
         "retired_interim_slots_excluded": len(
             {
                 item.publication_slot
                 for item in retired
-                if metadata[item.source]["season"] == 2026
+                if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON
             }
         ),
         "publications": [],

@@ -3,7 +3,7 @@
 import argparse
 import json
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -13,6 +13,7 @@ from gippyrank.performance_snapshot import _as_snapshot, _pmfs, _read_json
 from gippyrank.posterior.parity import parity
 from gippyrank.posterior.snapshots import _read_included_game_rows, sha256
 from gippyrank.priorless import PRIORLESS_EVIDENCE_MODES
+from gippyrank.priorless_backfill import PRIORLESS_BACKFILL_SEASON
 from gippyrank.priorless_snapshot import (
     PRIORLESS_ARTIFACTS,
     priorless_directory,
@@ -269,10 +270,13 @@ if __name__ == "__main__":
         parser.error("--replay-workers must be nonnegative")
     audit = ROOT / "data/processed/priorless_backfill"
     report = _read_json(audit / "manifest.json")
+    slot_counts = Counter(entry["publication_slot"] for entry in report["publications"])
+    duplicate_slots = {slot for slot, count in slot_counts.items() if count > 1}
     valid = [
         entry
         for entry in report["publications"]
         if entry["validation_status"] == "valid"
+        and entry["publication_slot"] not in duplicate_slots
     ]
     previous = audit / "validation.json"
     saved = _read_json(previous) if previous.exists() else {}
@@ -283,6 +287,10 @@ if __name__ == "__main__":
         saved["deterministic_replay"] = kept
         write_json(previous, saved, sort_keys=True)
     reconstruction_blockers = list(report["blockers"])
+    reconstruction_blockers.extend(
+        f"{slot}: duplicate publication in reconstruction inventory"
+        for slot in sorted(duplicate_slots)
+    )
     for entry in report["publications"]:
         slot = entry["publication_slot"]
         if entry["validation_status"] != "valid":
@@ -307,6 +315,33 @@ if __name__ == "__main__":
         item.source: _read_json(item.source / "metadata.json") for item in selected
     }
     selected, _ = _retained_publications(selected, metadata)
+    eligible_slots = {
+        item.publication_slot
+        for item in selected
+        if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON
+        and metadata[item.source]["ranking_family"] == "predictive"
+        and metadata[item.source].get("prior_family") == "context"
+        and metadata[item.source]["snapshot_type"] != "preseason"
+    }
+    missing_slots = eligible_slots - slot_counts.keys()
+    unexpected_slots = slot_counts.keys() - eligible_slots
+    eligible_replay = [
+        entry for entry in kept if entry["publication_slot"] in eligible_slots
+    ]
+    if eligible_replay != kept:
+        saved["deterministic_replay"] = eligible_replay
+        write_json(previous, saved, sort_keys=True)
+    if missing_slots or unexpected_slots:
+        coverage_blockers = [
+            f"{slot}: retained Context publication missing from reconstruction inventory"
+            for slot in sorted(missing_slots)
+        ] + [
+            f"{slot}: reconstruction inventory has no eligible retained Context publication"
+            for slot in sorted(unexpected_slots)
+        ]
+        raise ValueError(
+            "Replay inventory verification failed:\n" + "\n".join(coverage_blockers)
+        )
     matched = {
         (item.publication_slot, variant): item.source
         for item in selected

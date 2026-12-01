@@ -12,6 +12,7 @@ import tempfile
 from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -25,6 +26,7 @@ from gippyrank.performance_snapshot import (
     build_performance_snapshot,
     validate_performance_against_context,
 )
+from gippyrank.posterior.parity import parity
 from gippyrank.posterior.snapshots import Snapshot, build_snapshot
 from gippyrank.priorless_snapshot import (
     build_priorless_snapshots,
@@ -46,6 +48,7 @@ from gippyrank.quality_of_results_snapshot import (
 from gippyrank.ranking_variants import PERFORMANCE_VARIANTS, ranking_variant
 from gippyrank.site_data import (
     PublicationComparison,
+    _ranking_rows,
     build_site_data,
     publication_slot_metadata,
     resolve_previous_official,
@@ -247,6 +250,45 @@ def _ranking_signature(snapshot: Snapshot) -> tuple[bytes, bytes]:
     )
 
 
+def _validate_retained_ranking_order(
+    retained: Snapshot,
+    candidate: Snapshot,
+    retained_pmfs: dict[str, np.ndarray],
+    fresh_pmfs: dict[str, np.ndarray],
+) -> None:
+    retained_ranks, fresh_ranks = (
+        {
+            row["team_id"]: row["display_rank"]
+            for row in _ranking_rows(
+                snapshot.directory / "rankings.csv", snapshot.metadata
+            )
+        }
+        for snapshot in (retained, candidate)
+    )
+    if retained_ranks == fresh_ranks:
+        return
+    rated = {team for team, rank in fresh_ranks.items() if rank != "NR"}
+    if retained_ranks.keys() != fresh_ranks.keys() or rated != {
+        team for team, rank in retained_ranks.items() if rank != "NR"
+    }:
+        raise ValueError(
+            f"{retained.snapshot_id}: retained ranking population or rated status differs"
+        )
+    match = parity(
+        {team: retained_pmfs[team] for team in fresh_ranks},
+        {team: fresh_pmfs[team] for team in fresh_ranks},
+        {team: team in rated for team in fresh_ranks},
+    )
+    ties = {(tie["first"], tie["second"]) for tie in match["numerical_ties"]}
+    for first, second in combinations(sorted(rated), 2):
+        retained_first = retained_ranks[first] < retained_ranks[second]
+        fresh_first = fresh_ranks[first] < fresh_ranks[second]
+        if retained_first != fresh_first and (first, second) not in ties:
+            raise ValueError(
+                f"{retained.snapshot_id}: retained display ranks disagree with replay for {first} and {second}"
+            )
+
+
 def _retained_snapshot(candidate: Snapshot, directory: Path) -> Snapshot:
     """Reuse a retained snapshot after verifying its frozen inputs and replay."""
     if not directory.exists():
@@ -321,6 +363,10 @@ def _retained_snapshot(candidate: Snapshot, directory: Path) -> Snapshot:
             for team, pmf in previous.items()
         ):
             raise ValueError(f"Snapshot {candidate.snapshot_id} PMF replay differs")
+        if key == "posterior_pmfs_sha256":
+            _validate_retained_ranking_order(
+                retained_snapshot, candidate, previous, current
+            )
     return retained_snapshot
 
 

@@ -1427,7 +1427,17 @@ def test_stale_priorless_replay_assurance_is_discarded(
 
 
 @pytest.mark.parametrize(
-    "damage", ["ranking", "history_team_seasons", "history_diagnostics"]
+    "damage",
+    [
+        "ranking",
+        "history_team_seasons",
+        "history_diagnostics",
+        "history_display_ranks",
+        "record_converged",
+        "record_iterations",
+        "record_max_message_delta",
+        "record_inference",
+    ],
 )
 def test_failed_same_cutoff_promotion_preserves_published_exports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
@@ -1454,7 +1464,7 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
         original = artifact.read_bytes()
         artifact.unlink()
         error, reason = PublicationDataError, "team-season prediction source is invalid"
-    else:
+    elif damage == "history_diagnostics":
         artifact = interim.history.directory / "diagnostics.json"
         original = artifact.read_bytes()
         diagnostics = json.loads(original)
@@ -1464,6 +1474,42 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
             ValueError,
             f"{interim.history.snapshot_id}: Inference did not converge",
         )
+    elif damage == "history_display_ranks":
+        artifact = interim.history.directory / "rankings.csv"
+        original = artifact.read_bytes()
+        with artifact.open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        first, second = (row for row in rows if row["subdivision"] == "fbs")
+        assert (
+            abs(float(first["expected_rank"]) - float(second["expected_rank"])) > 0.01
+        )
+        first["display_rank"], second["display_rank"] = (
+            second["display_rank"],
+            first["display_rank"],
+        )
+        _write_csv(artifact, list(rows[0]), rows)
+        error, reason = ValueError, "retained display ranks disagree with replay"
+    else:
+        snapshot = interim.quality_of_record
+        artifact = snapshot.directory / "diagnostics.json"
+        original = artifact.read_bytes()
+        diagnostics = json.loads(original)
+        config = snapshot.metadata["posterior_inference_configuration"]
+        field = damage.removeprefix("record_")
+        diagnostics[field], reason = {
+            "converged": (False, "Inference did not converge"),
+            "iterations": (
+                config["max_iterations"] + 1,
+                "Invalid inference iteration count",
+            ),
+            "max_message_delta": (
+                config["tolerance"] * 2,
+                "Inference convergence tolerance mismatch",
+            ),
+            "inference": ("different_engine", "Inference implementation mismatch"),
+        }[field]
+        artifact.write_text(json.dumps(diagnostics))
+        error, reason = ValueError, f"{snapshot.snapshot_id}: {reason}"
 
     config = root / "site/publish_config.json"
     before = config.read_bytes()
@@ -1479,7 +1525,42 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
     assert prepare_weekly_update(season=2026, root=root, official=True).published
 
 
-@pytest.mark.parametrize("damage", ["blocked slot", "missing variant"])
+def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
+    import numpy as np
+
+    from gippyrank.snapshot_artifacts import summarize_rankings, write_csv
+
+    counts = {"a": 1, "b": 1, "c": 1}
+    teams = {team: {"team_name": team} for team in counts}
+    near_tie = np.array([0.5 + 1e-9, 0.5 - 1e-9, 0])
+    other = np.array([0.1, 0.2, 0.7])
+    retained_pmfs = {"a": near_tie, "b": near_tie[[1, 0, 2]], "c": other}
+    fresh_pmfs = {"a": retained_pmfs["b"], "b": near_tie, "c": other}
+    retained = Snapshot("snapshot", tmp_path / "retained", {"snapshot_id": "snapshot"})
+    fresh = Snapshot("snapshot", tmp_path / "fresh", {"snapshot_id": "snapshot"})
+    for snapshot, pmfs in ((retained, retained_pmfs), (fresh, fresh_pmfs)):
+        snapshot.directory.mkdir()
+        write_csv(
+            snapshot.directory / "rankings.csv", summarize_rankings(teams, counts, pmfs)
+        )
+    assert weekly_update._rows(retained)[0]["team_id"] == "a"
+    assert weekly_update._rows(fresh)[0]["team_id"] == "b"
+
+    weekly_update._validate_retained_ranking_order(
+        retained, fresh, retained_pmfs, fresh_pmfs
+    )
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "blocked slot",
+        "missing variant",
+        "missing slot",
+        "duplicate slot",
+        "unexpected slot",
+    ],
+)
 def test_validate_priorless_rejects_partial_reconstruction(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
 ) -> None:
@@ -1512,7 +1593,7 @@ def test_validate_priorless_rejects_partial_reconstruction(
         report["status"] = "blocked"
         report["blockers"] = [f"{damaged['publication_slot']}: {reason}"]
         expected = previous[1:]
-    else:
+    elif damage == "missing variant":
         reason = "reconstruction inventory must contain all three Priorless variants"
         del damaged["variants"]["quality_of_play"]
         expected = [
@@ -1525,6 +1606,19 @@ def test_validate_priorless_rejects_partial_reconstruction(
             },
             previous[1],
         ]
+    elif damage == "missing slot":
+        reason = "retained Context publication missing from reconstruction inventory"
+        report["publications"].pop(0)
+        expected = previous[1:]
+    elif damage == "duplicate slot":
+        reason = "duplicate publication in reconstruction inventory"
+        report["publications"].append(damaged)
+        expected = previous[1:]
+    else:
+        reason = "reconstruction inventory has no eligible retained Context publication"
+        damaged["publication_slot"] = "2026-unconfigured"
+        previous[0]["publication_slot"] = damaged["publication_slot"]
+        expected = previous[1:]
 
     audit = root / "data/processed/priorless_backfill"
     (audit / "manifest.json").write_text(json.dumps(report))

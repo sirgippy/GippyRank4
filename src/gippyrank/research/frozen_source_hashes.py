@@ -40,9 +40,10 @@ _COMPATIBLE_SOURCE_HASHES: dict[str, tuple[str, str]] = {
         "9433f64aebf7f1348b410d3050712ab276dda5a336f5bb3504a09ed6f3958e60",
         "36446abc88de965a6e867131e9d4cd211dd134c05b1f3e799d7f89907ac6906a",
     ),
+    # Retained Record artifacts also pass the binary convergence check.
     "src/gippyrank/quality_of_record_snapshot.py": (
         "50350315b9adb348013be3430950cedd3854f0d0513d2151dd58c044ef87d555",
-        "2e77c01128bd7e0bde2963e60f575508804c53724a170f6f5632f9a5092ab9a4",
+        "4b547fc8bee04fa510692f4bde9e7035445036da35defeac844b186b8b56134a",
     ),
 }
 

@@ -52,9 +52,11 @@ from gippyrank.snapshot_artifacts import (
 from gippyrank.snapshot_artifacts import (
     validate_decisive_games as _validate_binary_evidence_rows,
 )
+from gippyrank.snapshot_artifacts import validate_snapshot_convergence
 
 QUALITY_OF_RECORD_VARIANT = "quality_of_record"
 QUALITY_OF_RECORD_EVIDENCE_MODE = "win_loss"
+QUALITY_OF_RECORD_INFERENCE = "deterministic_damped_loopy_sum_product_binary"
 
 
 def validate_quality_of_record_against_context(
@@ -158,6 +160,13 @@ def validate_quality_of_record_against_context(
         raise PerformanceSnapshotValidationError(
             "Quality of Record inference diagnostics mismatch"
         )
+    validate_snapshot_convergence(
+        quality_of_record,
+        {
+            **identity["posterior_inference_configuration"],
+            "implementation": QUALITY_OF_RECORD_INFERENCE,
+        },
+    )
     pmfs = _pmfs(quality_of_record.directory / "posterior_pmfs.csv")
     if posterior_pmfs_sha256(pmfs) != output.get("posterior_pmfs_sha256"):
         raise PerformanceSnapshotValidationError(
@@ -384,7 +393,7 @@ def build_quality_of_record_snapshot(
         ]
     snapshot = Snapshot(snapshot_id, directory, metadata)
     diagnostics = {
-        "inference": "deterministic_damped_loopy_sum_product_binary",
+        "inference": QUALITY_OF_RECORD_INFERENCE,
         "converged": result.binary_context_posterior.converged,
         "iterations": result.binary_context_posterior.iterations,
         "max_message_delta": result.binary_context_posterior.max_message_delta,
