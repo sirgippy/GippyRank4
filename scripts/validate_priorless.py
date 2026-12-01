@@ -5,21 +5,21 @@ import json
 import tempfile
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 
 from gippyrank.performance_snapshot import _as_snapshot, _pmfs, _read_json
+from gippyrank.posterior.parity import parity
 from gippyrank.posterior.snapshots import _read_included_game_rows, sha256
 from gippyrank.priorless_snapshot import (
-    build_priorless_snapshots,
+    PRIORLESS_ARTIFACTS,
     priorless_directory,
+    replay_priorless_snapshot,
     validate_priorless_against_context,
     validate_priorless_replay,
 )
 from gippyrank.ranking_variants import performance_variant
-from gippyrank.research.issue_265_real_seasons import parity
 from gippyrank.research.issue_295_checkpoints import load_frozen_current
 from gippyrank.research.issue_295_network import expected_rank
 from gippyrank.research.issue_295_neutral import OUTPUT, read_jsonl
@@ -29,6 +29,7 @@ from gippyrank.site_data import (
     build_fbs_conference_map,
     load_publish_config,
 )
+from gippyrank.snapshot_artifacts import artifact_hashes, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -186,25 +187,63 @@ def describe(publications: list[dict], staged: dict) -> list[dict]:
     return comparisons
 
 
-def replay_publication(publication: dict) -> dict:
-    variants = publication["variants"]
-    example = _as_snapshot(ROOT / next(iter(variants.values()))["source"])
-    context = ROOT / example.metadata["source_context_path"]
-    generation = datetime.fromisoformat(example.metadata["generation_timestamp"])
-    with tempfile.TemporaryDirectory(prefix="gippyrank-priorless-replay-") as temp:
-        results = build_priorless_snapshots(
-            context, root=ROOT, output_root=Path(temp), generation_timestamp=generation
+def authenticate_retained_snapshot(root: Path, variant: str, detail: dict) -> str:
+    directory = root / detail["source"]
+    metadata_path = directory / "metadata.json"
+    digest = sha256(metadata_path)
+    if digest != detail["metadata_sha256"]:
+        raise ValueError(f"{directory}: retained metadata hash differs from inventory")
+    metadata = _read_json(metadata_path)
+    if (
+        metadata["ranking_variant"] != variant
+        or any(
+            metadata[key] != detail[key]
+            for key in (
+                "snapshot_id",
+                "posterior_pmfs_sha256",
+                "included_game_rows_sha256",
+            )
         )
+        or metadata["artifact_sha256"] != detail["artifact_sha256"]
+        or artifact_hashes(directory, PRIORLESS_ARTIFACTS) != detail["artifact_sha256"]
+    ):
+        raise ValueError(f"{directory}: retained artifact inventory mismatch")
+    return digest
+
+
+def retain_replay_assurances(
+    root: Path, publications: list[dict], previous: list[dict]
+) -> tuple[list[dict], list[str]]:
+    """Reuse a replay result only when its present files match the audited inventory."""
+    previous_by_slot = {
+        entry["publication_slot"]: entry["variants"] for entry in previous
+    }
+    kept = []
+    blockers = []
+    for publication in publications:
+        slot = publication["publication_slot"]
+        variants = {}
+        for variant, detail in publication["variants"].items():
+            try:
+                digest = authenticate_retained_snapshot(root, variant, detail)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                blockers.append(f"{slot}/{variant}: {error}")
+                continue
+            saved = previous_by_slot.get(slot, {}).get(variant)
+            if saved is not None and saved.get("retained_metadata_sha256") == digest:
+                variants[variant] = saved
+        if variants:
+            kept.append({"publication_slot": slot, "variants": variants})
+    return kept, blockers
+
+
+def replay_publication(publication: dict) -> dict:
+    with tempfile.TemporaryDirectory(prefix="gippyrank-priorless-replay-") as temp:
         replay = {}
-        for result in results:
-            variant = result.metadata["ranking_variant"]
-            reference = ROOT / variants[variant]["source"]
-            validate_priorless_against_context(context, reference, root=ROOT)
-            retained_hash = sha256(reference / "metadata.json")
-            if retained_hash != variants[variant]["metadata_sha256"]:
-                raise ValueError(
-                    f"{result.snapshot_id}: retained metadata hash differs from inventory"
-                )
+        for variant, detail in publication["variants"].items():
+            retained_hash = authenticate_retained_snapshot(ROOT, variant, detail)
+            reference = ROOT / detail["source"]
+            result = replay_priorless_snapshot(reference, Path(temp) / variant)
             replay[variant] = {
                 "retained_metadata_sha256": retained_hash,
                 "replayed_metadata_sha256": sha256(result.directory / "metadata.json"),
@@ -229,6 +268,24 @@ if __name__ == "__main__":
         parser.error("--replay-workers must be nonnegative")
     audit = ROOT / "data/processed/priorless_backfill"
     report = _read_json(audit / "manifest.json")
+    valid = [
+        entry
+        for entry in report["publications"]
+        if entry["validation_status"] == "valid"
+    ]
+    previous = audit / "validation.json"
+    saved = _read_json(previous) if previous.exists() else {}
+    replay = saved.get("deterministic_replay", [])
+    kept, blockers = retain_replay_assurances(ROOT, valid, replay)
+    if kept != replay:
+        # Persist invalidation before other checks can fail on the same damage.
+        saved["deterministic_replay"] = kept
+        write_json(previous, saved, sort_keys=True)
+    if blockers:
+        raise ValueError(
+            "Replay inventory verification failed:\n" + "\n".join(blockers)
+        )
+
     selected, _ = load_publish_config(ROOT / "site/publish_config.json", ROOT)
     metadata = {
         item.source: _read_json(item.source / "metadata.json") for item in selected
@@ -239,11 +296,6 @@ if __name__ == "__main__":
         for item in selected
         if (variant := performance_variant(metadata[item.source])) is not None
     }
-    valid = [
-        entry
-        for entry in report["publications"]
-        if entry["validation_status"] == "valid"
-    ]
     checkpoints = [valid[0], valid[len(valid) // 2], valid[-1]]
     for publication in valid:
         validate_performance_matches(publication, matched)
@@ -257,26 +309,7 @@ if __name__ == "__main__":
     if args.replay_workers:
         with ProcessPoolExecutor(max_workers=args.replay_workers) as pool:
             results["deterministic_replay"] = list(pool.map(replay_publication, valid))
-    else:
-        previous = audit / "validation.json"
-        if previous.exists():
-            replay = _read_json(previous).get("deterministic_replay", [])
-            expected = {
-                entry["publication_slot"]: {
-                    variant: detail["metadata_sha256"]
-                    for variant, detail in entry["variants"].items()
-                }
-                for entry in valid
-            }
-            if {
-                entry["publication_slot"]: {
-                    variant: detail["retained_metadata_sha256"]
-                    for variant, detail in entry.get("variants", {}).items()
-                }
-                for entry in replay
-            } == expected:
-                results["deterministic_replay"] = replay
-    (audit / "validation.json").write_text(
-        json.dumps(results, indent=2, sort_keys=True, allow_nan=False) + "\n"
-    )
+    elif kept:
+        results["deterministic_replay"] = kept
+    write_json(previous, results, sort_keys=True)
     print(json.dumps(results["frozen_issue_295_parity"], indent=2))

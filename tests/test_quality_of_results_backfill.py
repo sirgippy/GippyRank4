@@ -13,6 +13,7 @@ from test_quality_of_record import _context_snapshot
 
 from gippyrank import quality_of_results_backfill, quality_of_results_snapshot
 from gippyrank.performance_snapshot import PerformanceSnapshotValidationError, _pmfs
+from gippyrank.posterior.parity import parity, validate_pmfs
 from gippyrank.posterior.snapshots import Snapshot, sha256
 from gippyrank.quality_of_results import QUALITY_OF_RESULTS_V1
 from gippyrank.quality_of_results_backfill import (
@@ -23,7 +24,6 @@ from gippyrank.quality_of_results_snapshot import (
     build_quality_of_results_snapshot,
     validate_quality_of_results_against_context,
 )
-from gippyrank.research.issue_265_real_seasons import parity, validate_pmfs
 from gippyrank.site_data import PublishedSnapshot, _retained_publications
 
 

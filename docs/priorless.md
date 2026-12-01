@@ -18,13 +18,15 @@ PMF and receive NR. Historical data still informs the likelihood parameters.
 | Quality of Record | Binary win/loss likelihood |
 | Quality of Results | Full win/loss likelihood multiplied by the conditional margin likelihood raised to the production V2 exponent of 0.25 |
 
-The frozen Predictive Context snapshot identifies the game evidence,
-population, supports, likelihood, and inference configuration. Its
-informative priors and posteriors are excluded from inference. The source
-population artifact hash identifies where the supports came from.
-`prior_pmfs_sha256` identifies the actual uniform PMFs used. Game forecasts,
-retrospective game expectations, and season simulations use the paired
-Predictive Context publication.
+Each Priorless snapshot contains `inference_inputs.json` and
+`included_games.csv`. The input file freezes team identities, subdivisions,
+rank supports, the cutoff and game evidence hashes, exact likelihood
+parameters and their provenance, and the inference configuration.
+`prior_pmfs_sha256` identifies the actual uniform PMFs used. These two files
+are sufficient to run inference without the informative prior or posterior,
+the likelihood source artifact, or a Context checkout. Publication checks the
+frozen inputs against the paired Predictive Context snapshot. Game forecasts,
+retrospective game expectations, and season simulations use that publication.
 
 ## Reconstruction
 
@@ -46,7 +48,9 @@ Performance publication. All runs converged in 25–138 iterations using the
 retained settings. The inventory records metadata hashes, and reconstruction
 verifies the published artifact hashes. Fresh replay verifies the retained
 metadata hash, records the replay hash, and checks full-network PMFs and FBS
-expected ranks and ordering within the #295 parity tolerances. These
+expected ranks and ordering within the #295 parity tolerances. Cached replay
+results are retained only after verifying the current metadata and artifact
+hashes against the inventory. These numerical
 tolerances accommodate rounding differences between BLAS backends.
 [Reconstruction inventory](../data/processed/priorless_backfill/manifest.json)
 

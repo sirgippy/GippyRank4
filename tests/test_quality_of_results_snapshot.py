@@ -304,7 +304,7 @@ def test_validator_accepts_floating_point_reduction_roundoff(
 ) -> None:
     context = _context_snapshot(tmp_path)
     result = build_quality_of_results_snapshot(context, root=tmp_path)
-    original = quality_of_results_snapshot._rankings
+    original = quality_of_results_snapshot.summarize_rankings
 
     def different_reduction(*args: object, **kwargs: object) -> list[dict[str, object]]:
         rows = original(*args, **kwargs)
@@ -312,5 +312,7 @@ def test_validator_accepts_floating_point_reduction_roundoff(
             row["expected_rank"] += 1e-13
         return rows
 
-    monkeypatch.setattr(quality_of_results_snapshot, "_rankings", different_reduction)
+    monkeypatch.setattr(
+        quality_of_results_snapshot, "summarize_rankings", different_reduction
+    )
     validate_quality_of_results_against_context(context, result, root=tmp_path)

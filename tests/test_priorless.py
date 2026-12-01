@@ -88,7 +88,7 @@ def test_snapshot_validation_preserves_published_order_of_numerical_ties(monkeyp
 
     from gippyrank import priorless_snapshot
     from gippyrank.performance_snapshot import _as_snapshot
-    from gippyrank.quality_of_results_snapshot import _ranking_order
+    from gippyrank.snapshot_artifacts import ranking_order
 
     root = Path(__file__).resolve().parents[1]
     directory = next(
@@ -105,7 +105,7 @@ def test_snapshot_validation_preserves_published_order_of_numerical_ties(monkeyp
         for row in rows:
             if row["team_id"] in tied_ids:
                 row["expected_rank"] = mean
-        rows.sort(key=_ranking_order)
+        rows.sort(key=ranking_order)
         for index, row in enumerate(rows, 1):
             row["display_rank"] = index if row["rated"] else "NR"
         return rows

@@ -1274,6 +1274,111 @@ def test_same_cutoff_promotes_numerically_equivalent_priorless_replay(
     assert weekly_update._tree_hash(root / "data/processed/snapshots") == before
 
 
+def test_priorless_inputs_and_replay_work_without_context_artifacts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless import infer_priorless
+    from gippyrank.priorless_inputs import INFERENCE_INPUTS_FILE, load_priorless_inputs
+    from gippyrank.priorless_snapshot import (
+        replay_priorless_snapshot,
+        validate_priorless_against_context,
+        validate_priorless_replay,
+    )
+
+    root = _root(tmp_path / "source")
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    references = tmp_path / "retained"
+    shutil.copytree(update.priorless[0].directory.parent, references)
+    inputs_only = tmp_path / "inputs-only"
+    inputs_only.mkdir()
+    for name in (INFERENCE_INPUTS_FILE, "included_games.csv"):
+        shutil.copyfile(update.priorless[0].directory / name, inputs_only / name)
+    # Remove the paired Context publication, informative priors and posteriors,
+    # historical likelihood source, and the entire processed game corpus.
+    shutil.rmtree(root)
+
+    inputs = load_priorless_inputs(inputs_only)
+    for snapshot in update.priorless:
+        variant = snapshot.metadata["ranking_variant"]
+        result = infer_priorless(
+            inputs.teams,
+            inputs.games,
+            inputs.likelihood,
+            variant,
+            **{
+                field: inputs.configuration[field]
+                for field in ("max_iterations", "tolerance", "damping")
+            },
+        )
+        assert result.converged
+        reference = references / variant
+        replay = replay_priorless_snapshot(reference, tmp_path / "replays" / variant)
+        assert (
+            validate_priorless_replay(reference, replay.directory)[
+                "full_network_max_absolute_pmf_difference"
+            ]
+            == 0
+        )
+    with pytest.raises(FileNotFoundError):
+        validate_priorless_against_context(
+            update.context.directory, references / "quality_of_play", root=root
+        )
+
+
+@pytest.mark.parametrize(
+    "damage", ["metadata", "removed variant", "inputs", "updated metadata and artifact"]
+)
+def test_stale_priorless_replay_assurance_is_discarded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.posterior.snapshots import sha256
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.priorless_inputs import INFERENCE_INPUTS_FILE
+
+    validate = runpy.run_path(str(ROOT / "scripts/validate_priorless.py"))
+    retain = validate["retain_replay_assurances"]
+    root = _root(tmp_path / "source")
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    report = backfill_priorless(root=root)
+    publication = report["publications"][0]
+    previous = [
+        {
+            "publication_slot": publication["publication_slot"],
+            "variants": {
+                variant: {"retained_metadata_sha256": entry["metadata_sha256"]}
+                for variant, entry in publication["variants"].items()
+            },
+        }
+    ]
+    assert retain(root, [publication], previous) == (previous, [])
+    damaged = update.priorless[0].directory
+    metadata_path = damaged / "metadata.json"
+    if damage == "metadata":
+        metadata_path.write_bytes(metadata_path.read_bytes() + b"\n")
+    elif damage == "removed variant":
+        shutil.rmtree(damaged)
+    else:
+        path = damaged / INFERENCE_INPUTS_FILE
+        path.write_bytes(path.read_bytes() + b"\n")
+        if damage == "updated metadata and artifact":
+            metadata = json.loads(metadata_path.read_bytes())
+            metadata["artifact_sha256"][path.name] = sha256(path)
+            metadata_path.write_text(json.dumps(metadata))
+
+    kept, blockers = retain(root, [publication], previous)
+
+    assert set(kept[0]["variants"]) == {"quality_of_record", "quality_of_results"}
+    assert len(blockers) == 1 and "quality_of_play" in blockers[0]
+
+
 @pytest.mark.parametrize("damage", ["ranking", "history_team_seasons"])
 def test_failed_same_cutoff_promotion_preserves_published_exports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
