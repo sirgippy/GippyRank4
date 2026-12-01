@@ -1,6 +1,7 @@
 import { variantFor, variantRankingLabel } from "./ranking-variants.js";
 import { percentage, matchupProbability, matchupProbabilityPair } from "./probability.js";
 import { publicationParams, renderPublicationAlternatives, resolvePublication } from "./publication-selection.js";
+import { fetchSiteData } from "./site-data.js";
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(window.location.search);
@@ -439,9 +440,7 @@ function lazyRankDistributionDisclosure(point, teamId, rankCount, teamName) {
     requested = true;
     body.replaceChildren(node("p", "distribution-loading", "Loading distribution…"));
     try {
-      const response = await fetch(`./${point.distribution_path}`);
-      if (!response.ok) throw new Error("The published distribution is unavailable.");
-      const distribution = await response.json();
+      const distribution = await fetchSiteData(point.distribution_path, "The published distribution is unavailable.");
       const team = distributionTeam(distribution, point.snapshot_id, rankCount, teamId, "Published snapshot");
       body.replaceChildren(rankDistributionChart(teamName, team, rankCount, `${label} rank distribution`));
     } catch (error) {
@@ -1291,9 +1290,7 @@ function updateBackLink(entry) {
 
 async function optionalJson(path) {
   if (!path) return null;
-  const response = await fetch(`./${path}`);
-  if (!response.ok) throw new Error("The selected team-season artifact is unavailable.");
-  return response.json();
+  return fetchSiteData(path, "The selected team-season artifact is unavailable.");
 }
 
 async function load() {

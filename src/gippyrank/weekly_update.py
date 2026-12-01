@@ -7,7 +7,6 @@ import csv
 import hashlib
 import json
 import re
-import shutil
 import tempfile
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -1108,51 +1107,76 @@ def prepare_weekly_update(
                 report,
                 priorless=priorless,
             )
-        final_snapshots: list[Snapshot] = []
-        for snapshot in (context, history):
-            final = (
-                root
-                / "data/processed/snapshots"
-                / str(season)
-                / snapshot.snapshot_id
-                / "predictive"
-                / snapshot.metadata["prior_family"]
-            )
-            final.parent.mkdir(parents=True, exist_ok=True)
-            if final.exists():
-                shutil.rmtree(final)
-            shutil.copytree(snapshot.directory, final)
-            final_snapshots.append(
-                Snapshot(snapshot.snapshot_id, final, snapshot.metadata)
-            )
-        performance_final = (
-            root
-            / "data/processed/snapshots"
-            / performance.directory.relative_to(temporary)
+        snapshot_root = root / "data/processed/snapshots"
+        snapshots = (
+            context,
+            history,
+            performance,
+            quality_of_record,
+            quality_of_results,
+            *priorless,
         )
-        performance_final.parent.mkdir(parents=True, exist_ok=True)
-        if performance_final.exists():
-            shutil.rmtree(performance_final)
-        # The Performance directory includes both independently inferred variants.
-        shutil.copytree(performance.directory, performance_final)
+        destinations = {
+            snapshot.directory: snapshot_root
+            / snapshot.directory.relative_to(temporary)
+            for snapshot in snapshots
+        }
+        # A snapshot ID is immutable once retained. Preflight every destination
+        # before publishing any members of the bundle.
+        for snapshot in snapshots:
+            final = destinations[snapshot.directory]
+            if not final.exists():
+                continue
+            retained = _load_json(final / "metadata.json")
+            if snapshot is quality_of_results:
+                retained_context = destinations[context.directory]
+                validate_quality_of_results_against_context(
+                    retained_context if retained_context.exists() else context,
+                    final,
+                    root=root,
+                    source_context_path=final_context_path,
+                    require_current=True,
+                )
+                # Context and Results diagnostics both record wall-clock runtime.
+                retained["source_context_diagnostics_sha256"] = snapshot.metadata[
+                    "source_context_diagnostics_sha256"
+                ]
+                retained["artifact_sha256"]["diagnostics.json"] = snapshot.metadata[
+                    "artifact_sha256"
+                ]["diagnostics.json"]
+            if retained != snapshot.metadata:
+                raise ValueError(
+                    f"Snapshot {snapshot.snapshot_id} already exists with different frozen metadata"
+                )
+
+        performance_final = destinations[performance.directory]
         quality_of_record_final = performance_final / "quality_of_record"
         quality_of_results_final = performance_final / QUALITY_OF_RESULTS_DIRECTORY
         priorless_source = priorless[0].directory.parent
-        priorless_final = (
-            root / "data/processed/snapshots" / priorless_source.relative_to(temporary)
-        )
-        if priorless_final.exists():
-            for snapshot in priorless:
-                retained = Snapshot(
-                    snapshot.snapshot_id,
-                    priorless_final / snapshot.directory.name,
-                    snapshot.metadata,
-                )
+        priorless_final = snapshot_root / priorless_source.relative_to(temporary)
+        for snapshot in priorless:
+            retained = destinations[snapshot.directory]
+            if retained.exists():
                 validate_priorless_against_context(
                     context, retained, root=root, source_context_path=final_context_path
                 )
-        else:
-            shutil.copytree(priorless_source, priorless_final)
+        for source, final in (
+            (context.directory, destinations[context.directory]),
+            (history.directory, destinations[history.directory]),
+            (performance.directory, performance_final),
+            (priorless_source, priorless_final),
+        ):
+            if not final.exists():
+                final.parent.mkdir(parents=True, exist_ok=True)
+                source.rename(final)
+        final_snapshots = [
+            Snapshot(
+                snapshot.snapshot_id,
+                destinations[snapshot.directory],
+                snapshot.metadata,
+            )
+            for snapshot in (context, history)
+        ]
         priorless = tuple(
             Snapshot(
                 snapshot.snapshot_id,
@@ -1173,7 +1197,7 @@ def prepare_weekly_update(
     quality_of_results = Snapshot(
         quality_of_results.snapshot_id,
         quality_of_results_final,
-        quality_of_results.metadata,
+        _load_json(quality_of_results_final / "metadata.json"),
     )
     validate_performance_against_context(context, performance)
     validate_quality_of_record_against_context(context, quality_of_record, root=root)

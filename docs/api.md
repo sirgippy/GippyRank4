@@ -89,10 +89,14 @@ older publication.
 | `rankings/<snapshot-id>/teams/<team-id>/season.json` | One team's schedule and outlook |
 | `rankings/<snapshot-id>/season-outlook.json` | Published regular-season outlooks |
 
-All subordinate resources repeat the resolved `publication` metadata. Team
-and game identifiers are stable IDs, not names. Every scheduled game appears
-once in the weekly resource for its week, including games with an unsupported
-or null prediction.
+Subordinate resources identify their source publication in `publication`.
+Priorless inventory entries and team rankings link to the paired Predictive
+Context week, game, team-season, and season-outlook resources. Follow those
+links for schedules and projections, and use the Priorless ranking or team
+ranking resource for Priorless ranks and uncertainty. Existing Predictive
+and Performance resource URLs are unchanged. Team and game identifiers are
+stable IDs. Each week includes every scheduled game, including games without
+a supported prediction.
 
 ## Agent workflow: one week's expected margins
 
@@ -133,3 +137,7 @@ reviewed publication artifacts
 The exporter performs no CFBD acquisition, model execution, live updates, or
 runtime request handling. The human-facing site and static API are two views
 over the same approved publication state.
+
+Pages stages the deployment separately and losslessly compresses large
+browser data files. CI checks the complete uncompressed tar against the
+Pages size limit. API resources are served as ordinary JSON.

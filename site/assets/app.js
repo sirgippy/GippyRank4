@@ -1,6 +1,7 @@
 import { priorlessDescription, variantFor, variantRankingLabel } from "./ranking-variants.js";
 import { rankingPercentage as percentage } from "./probability.js";
 import { publicationParams, renderPublicationAlternatives, resolvePublication } from "./publication-selection.js";
+import { fetchSiteData } from "./site-data.js";
 
 const pageParams = new URLSearchParams(window.location.search);
 const requestedSeason = pageParams.has("season") ? Number(pageParams.get("season")) : null;
@@ -569,7 +570,7 @@ function renderDetail(row, entry, distribution) {
 }
 
 async function distributionFor(entry) {
-  if (!state.distributionCache.has(entry.snapshot_id)) state.distributionCache.set(entry.snapshot_id, fetch(`./${entry.distribution_path}`).then((response) => response.ok ? response.json() : Promise.reject(new Error("Could not load rank distribution data."))));
+  if (!state.distributionCache.has(entry.snapshot_id)) state.distributionCache.set(entry.snapshot_id, fetchSiteData(entry.distribution_path, "Could not load rank distribution data."));
   try { return await state.distributionCache.get(entry.snapshot_id); }
   catch (error) { state.distributionCache.delete(entry.snapshot_id); throw error; }
 }
@@ -618,7 +619,7 @@ async function render() {
   $("#snapshot-status").hidden = true;
   const version = ++state.renderVersion;
   try {
-    const snapshot = await fetch(`./${entry.data_path}`).then((response) => response.ok ? response.json() : Promise.reject(new Error("Could not load ranking data.")));
+    const snapshot = await fetchSiteData(entry.data_path, "Could not load ranking data.");
     if (version !== state.renderVersion || selectedEntry()?.snapshot_id !== entry.snapshot_id) return;
     state.snapshot = snapshot;
     updateSnapshotSummary(entry, snapshot);

@@ -1,6 +1,7 @@
 import { variantFor } from "./ranking-variants.js";
 import { percentage } from "./probability.js";
 import { publicationParams, renderPublicationAlternatives, resolvePublication } from "./publication-selection.js";
+import { fetchSiteData } from "./site-data.js";
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(window.location.search);
@@ -466,9 +467,7 @@ async function load() {
   populateControls(entry);
   if (!entry) throw new Error(state.resolution.error?.message ?? "No published snapshot matches this Schedule view.");
   updateBackLink(entry, state.weekKey);
-  const artifactResponse = await fetch(`./${entry.week_games_path}`);
-  if (!artifactResponse.ok) throw new Error("The selected Schedule artifact is unavailable.");
-  const artifact = await artifactResponse.json();
+  const artifact = await fetchSiteData(entry.week_games_path, "The selected Schedule artifact is unavailable.");
   if (artifact.snapshot_id !== entry.snapshot_id || artifact.season !== entry.season) throw new Error("The selected Schedule artifact does not match the snapshot.");
   const week = renderWeekPicker(artifact, entry);
   if (!week) throw new Error("No weeks are available for this Schedule.");

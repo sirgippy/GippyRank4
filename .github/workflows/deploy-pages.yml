@@ -25,10 +25,12 @@ jobs:
           python-version: "3.12"
       - name: Validate and export selected static data
         run: uv run python scripts/build_site_data.py
+      - name: Stage and check the Pages archive
+        run: uv run python scripts/package_pages.py site "$RUNNER_TEMP/pages"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ runner.temp }}/pages
 
   deploy:
     needs: build

@@ -4837,6 +4837,13 @@ def _team_season_artifact(
         anchor_metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         artifact = _read_json(candidate)
+        if (
+            validation_metadata.get("ranking_family") == "priorless"
+            and anchor_metadata is not None
+        ):
+            artifact = _project_retained_kickoff_certainty(
+                artifact, anchor_metadata, root
+            )
         return _validate_team_season_artifact(
             artifact,
             validation_metadata,

@@ -42,8 +42,12 @@ convergence diagnostics, and output hashes. The reconstruction covered 13
 retained slots and 39 variant snapshots with zero blockers. It excluded 16
 retired Interim slots. Each variant used the included games from its matched
 Performance publication. All runs converged in 25–138 iterations using the
-retained settings. A fresh replay matched each snapshot’s metadata hash,
-which binds its game, ranking, PMF, and diagnostics artifacts. [Reconstruction inventory](../data/processed/priorless_backfill/manifest.json)
+retained settings. The inventory records metadata hashes, and reconstruction
+verifies the published artifact hashes. Fresh replay verifies the retained
+metadata hash, records the replay hash, and checks full-network PMFs and FBS
+expected ranks and ordering within the #295 parity tolerances. These
+tolerances accommodate rounding differences between BLAS backends.
+[Reconstruction inventory](../data/processed/priorless_backfill/manifest.json)
 
 ## Validation results
 

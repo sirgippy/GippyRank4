@@ -185,6 +185,37 @@ def describe(publications: list[dict], staged: dict) -> list[dict]:
     return comparisons
 
 
+def replay_parity(reference: Path, actual: Path) -> dict:
+    retained = _pmfs(reference / "posterior_pmfs.csv")
+    replayed = _pmfs(actual / "posterior_pmfs.csv")
+    if retained.keys() != replayed.keys() or any(
+        pmf.shape != replayed[team].shape for team, pmf in retained.items()
+    ):
+        raise ValueError(f"{actual.name}: replay population or support differs")
+    max_error = max(
+        float(np.max(np.abs(pmf - replayed[team]))) for team, pmf in retained.items()
+    )
+    counts = _read_json(reference / "diagnostics.json")["eligible_game_counts"]
+    rows = json.loads((reference / "rankings.json").read_text(encoding="utf-8"))
+    fbs = [row["team_id"] for row in rows]
+    match = parity(
+        {team: replayed[team] for team in fbs},
+        {team: retained[team] for team in fbs},
+        counts,
+    )
+    if not match["passed"] or max_error > match["pmf_tolerance"]:
+        raise ValueError(
+            f"{actual.name}: replay PMFs or ranking order differ beyond tolerance"
+        )
+    return {
+        "full_network_max_absolute_pmf_difference": max_error,
+        "pmf_tolerance": match["pmf_tolerance"],
+        "fbs_max_expected_rank_difference": match["max_expected_rank_difference"],
+        "expected_rank_tolerance": match["expected_rank_tolerance"],
+        "fbs_numerical_tie_count": len(match["numerical_ties"]),
+    }
+
+
 def replay_publication(publication: dict) -> dict:
     variants = publication["variants"]
     example = _as_snapshot(ROOT / next(iter(variants.values()))["source"])
@@ -194,16 +225,24 @@ def replay_publication(publication: dict) -> dict:
         results = build_priorless_snapshots(
             context, root=ROOT, output_root=Path(temp), generation_timestamp=generation
         )
-        hashes = {}
+        replay = {}
         for result in results:
             variant = result.metadata["ranking_variant"]
-            digest = sha256(result.directory / "metadata.json")
-            if digest != variants[variant]["metadata_sha256"]:
-                raise ValueError(f"{result.snapshot_id}: replay artifacts differ")
-            hashes[variant] = digest
+            reference = ROOT / variants[variant]["source"]
+            validate_priorless_against_context(context, reference, root=ROOT)
+            retained_hash = sha256(reference / "metadata.json")
+            if retained_hash != variants[variant]["metadata_sha256"]:
+                raise ValueError(
+                    f"{result.snapshot_id}: retained metadata hash differs from inventory"
+                )
+            replay[variant] = {
+                "retained_metadata_sha256": retained_hash,
+                "replayed_metadata_sha256": sha256(result.directory / "metadata.json"),
+                **replay_parity(reference, result.directory),
+            }
     return {
         "publication_slot": publication["publication_slot"],
-        "metadata_sha256": hashes,
+        "variants": replay,
     }
 
 
@@ -251,18 +290,21 @@ if __name__ == "__main__":
     else:
         previous = audit / "validation.json"
         if previous.exists():
-            replay = _read_json(previous).get("deterministic_replay")
-            expected = [
-                {
-                    "publication_slot": entry["publication_slot"],
-                    "metadata_sha256": {
-                        variant: detail["metadata_sha256"]
-                        for variant, detail in entry["variants"].items()
-                    },
+            replay = _read_json(previous).get("deterministic_replay", [])
+            expected = {
+                entry["publication_slot"]: {
+                    variant: detail["metadata_sha256"]
+                    for variant, detail in entry["variants"].items()
                 }
                 for entry in valid
-            ]
-            if replay == expected:
+            }
+            if {
+                entry["publication_slot"]: {
+                    variant: detail["retained_metadata_sha256"]
+                    for variant, detail in entry.get("variants", {}).items()
+                }
+                for entry in replay
+            } == expected:
                 results["deterministic_replay"] = replay
     (audit / "validation.json").write_text(
         json.dumps(results, indent=2, sort_keys=True, allow_nan=False) + "\n"

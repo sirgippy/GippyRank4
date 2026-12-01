@@ -302,6 +302,12 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         "quality_of_record",
         "quality_of_results",
     }
+    context_api = next(
+        entry
+        for entry in inventory["publications"]
+        if entry["snapshot_id"] == first.context.snapshot_id
+    )
+    api_root = root / "site/api/v1"
     for entry in priorless_entries:
         assert entry["prior_policy"] == "globally_uniform"
         assert entry["anchor_family"] is None
@@ -310,10 +316,15 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
             entry["included_game_count"]
             == first.context.metadata["included_game_count"]
         )
-        ranking = json.loads(
-            (root / "site/api/v1" / entry["links"]["rankings"]).read_text()
-        )
+        ranking = json.loads((api_root / entry["links"]["rankings"]).read_text())
         assert ranking["publication"]["ranking_variant"] == entry["ranking_variant"]
+        for resource in ("weeks", "games", "team_season", "season_outlook"):
+            assert entry["links"][resource] == context_api["links"][resource]
+        team_path = entry["links"]["teams"].replace("{team_id}", "1")
+        team = json.loads((api_root / team_path).read_text())
+        assert team["publication"]["snapshot_id"] == entry["snapshot_id"]
+        season = json.loads((api_root / team["links"]["season"]).read_text())
+        assert season["publication"]["snapshot_id"] == first.context.snapshot_id
         assert (
             f"priorless {entry['ranking_variant'].replace('_', ' ')}"
             in first.candidate_paths.report_md.read_text().casefold()
@@ -543,6 +554,38 @@ def test_new_official_slot_is_publishable_without_ranking_changes(
         for entry in manifest["snapshots"]
         if entry["publication_slot"] == "2026-09-13T15-00-00Z"
     } == {"official"}
+
+
+def test_same_cutoff_with_corrected_score_preserves_the_published_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless_snapshot import validate_priorless_against_context
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    acquisition = _acquisition(root, timestamp)
+    monkeypatch.setattr(weekly_update, "fetch_current_season", lambda **_: acquisition)
+    published = prepare_weekly_update(season=2026, root=root)
+    config_path = root / "site/publish_config.json"
+    config = config_path.read_bytes()
+    snapshots = root / "data/processed/snapshots"
+    digest = weekly_update._tree_hash(snapshots)
+
+    for schedule in acquisition.schedules.values():
+        for game in schedule:
+            if game["id"] == "100":
+                game["homePoints"] = 42
+
+    with pytest.raises(
+        ValueError, match="already exists with different frozen metadata"
+    ):
+        prepare_weekly_update(season=2026, root=root)
+    assert config_path.read_bytes() == config
+    assert weekly_update._tree_hash(snapshots) == digest
+    for snapshot in published.priorless:
+        validate_priorless_against_context(
+            published.context.directory, snapshot.directory, root=root
+        )
 
 
 def test_snapshot_failure_never_reaches_publication_configuration(

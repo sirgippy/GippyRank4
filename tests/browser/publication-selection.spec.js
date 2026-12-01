@@ -332,6 +332,9 @@ test("Priorless selectors and links preserve the publication and variant across 
   await page.goto(urlFor("rankings", { snapshot: entry.snapshot_id }));
   await expectResolved(page, "rankings", entry, "Priorless Quality of Record");
   await expect(page.getByLabel("Ranking family")).toHaveValue("priorless");
+  await page.getByRole("button", { name: /rank uncertainty/ }).first().click();
+  await expect(page.locator("#detail-content .distribution-chart")).toBeVisible();
+  await page.locator("#detail-close").click();
   await expect(page.getByRole("button", { name: "Download r/CFB ballot" })).toBeEnabled();
   const ballotPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download r/CFB ballot" }).click();
@@ -347,4 +350,16 @@ test("Priorless selectors and links preserve the publication and variant across 
   await page.goto(urlFor("team", { snapshot: next.snapshot_id }));
   await expectResolved(page, "team", next, "Priorless Quality of Results");
   await expect(page.locator("#prediction-source")).toContainText("Predictive Context");
+});
+
+test("Priorless historical schedule retains the paired Context kickoff time", async ({ page }) => {
+  const priorless = manifest.snapshots.find((item) => item.publication_slot === "2026-09-27"
+    && item.ranking_family === "priorless" && item.ranking_variant === "quality_of_play");
+  const kickoff = page.locator('[data-game-id="401858246"] .weekly-game-date span');
+  await page.goto(urlFor("schedule", { snapshot: priorless.source_context_snapshot_id, week: "5" }));
+  await expect(kickoff).toBeVisible();
+  const pairedTime = await kickoff.textContent();
+  await page.goto(urlFor("schedule", { snapshot: priorless.snapshot_id, week: "5" }));
+  await expect(kickoff).toBeVisible();
+  await expect(kickoff).toHaveText(pairedTime);
 });

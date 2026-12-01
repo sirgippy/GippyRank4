@@ -1,108 +1,420 @@
 {
   "deterministic_replay": [
     {
-      "metadata_sha256": {
-        "quality_of_play": "e82870676c9e541a426626d3c00ee5dc189738ebef07b3c12b2dc9860f4100bf",
-        "quality_of_record": "f30062ee34899ac2c6b0b37a9b41eb7cc2aec5e5873b48346bd8d934e2cab1e9",
-        "quality_of_results": "6e973c43ac675fd94dec30a8f44d6533b508774800f21074ae511835f943cf0e"
-      },
-      "publication_slot": "2026-09-08"
+      "publication_slot": "2026-09-08",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 24,
+          "full_network_max_absolute_pmf_difference": 4.163336342344337e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "8a337055ae5703bc2218c2ff6f6ef699cac77eb0b2451f50676ce9b3d62b95d4",
+          "retained_metadata_sha256": "e82870676c9e541a426626d3c00ee5dc189738ebef07b3c12b2dc9860f4100bf"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 2.842170943040401e-14,
+          "fbs_numerical_tie_count": 1087,
+          "full_network_max_absolute_pmf_difference": 4.85722573273506e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "a16f6065b102a675bea9de76d4bbf078d256a6f606054d12e1cfea9f9fb0a146",
+          "retained_metadata_sha256": "f30062ee34899ac2c6b0b37a9b41eb7cc2aec5e5873b48346bd8d934e2cab1e9"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 2.842170943040401e-14,
+          "fbs_numerical_tie_count": 24,
+          "full_network_max_absolute_pmf_difference": 4.163336342344337e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "c010fcc6f47b92945abea1e78fcfccda11368a4003dc0b45eb25fc0b929851b8",
+          "retained_metadata_sha256": "6e973c43ac675fd94dec30a8f44d6533b508774800f21074ae511835f943cf0e"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "fbd98a17ec392a8f4c537eecaf98996870405180ada0cb1c73a479b42fcb45e8",
-        "quality_of_record": "2e6b6c729b109e761b46b8df3882a848c5f9e119d61eb0a80f36020e63c75194",
-        "quality_of_results": "c4cab2e352aad1311b0af6e6ecd480e235924054ac88628c49a5eb8e5e80b7e8"
-      },
-      "publication_slot": "2026-09-13"
+      "publication_slot": "2026-09-13",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 7.632783294297951e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "470880d867aad7b6f4c87fd360c64008fbf76546d1952e2d38b5575ca64cffe2",
+          "retained_metadata_sha256": "fbd98a17ec392a8f4c537eecaf98996870405180ada0cb1c73a479b42fcb45e8"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 9.020562075079397e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "bff740092f33e45a3fc24256c183482968c4403d0446e1186d7935c48fb56a30",
+          "retained_metadata_sha256": "2e6b6c729b109e761b46b8df3882a848c5f9e119d61eb0a80f36020e63c75194"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 2.842170943040401e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 6.245004513516506e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "a16b7aef33f036006cc1e7e46d89880a0e8834ae66e594065590b84bd5e6979b",
+          "retained_metadata_sha256": "c4cab2e352aad1311b0af6e6ecd480e235924054ac88628c49a5eb8e5e80b7e8"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "677692cdeb3739ebe52a923fe053301915718675ffb1bd87bf2c5fee9a638e2f",
-        "quality_of_record": "690c282f8b266707323870ce95be991c50de1b6e1527519cd04426a6c7cfb332",
-        "quality_of_results": "136d79d334af81c7b34af305a394cc366a1693ed8567cc211859914607b21791"
-      },
-      "publication_slot": "2026-09-20"
+      "publication_slot": "2026-09-20",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.3877787807814457e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "67d57b25a671dbf24365d091e94b98a6f4c7bdef447973bf5854e639f0f96811",
+          "retained_metadata_sha256": "677692cdeb3739ebe52a923fe053301915718675ffb1bd87bf2c5fee9a638e2f"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 7.632783294297951e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "34eade99076ed20cd2dd21fcec4382bbed55b1c4225b22679552a876ade48a1f",
+          "retained_metadata_sha256": "690c282f8b266707323870ce95be991c50de1b6e1527519cd04426a6c7cfb332"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 8.326672684688674e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "bd0979f0243673a344f73c42adab461cce701e4e7af7b49fe753b77ce7576128",
+          "retained_metadata_sha256": "136d79d334af81c7b34af305a394cc366a1693ed8567cc211859914607b21791"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "65a3ee6ce6eaf4044a6a3956cd71e3ec4758b2180d45471c202a6186b6884b53",
-        "quality_of_record": "709b741abcb13f2ef737daada1c1ea5611d0fa660ff6a12b7d33b3ee6261496a",
-        "quality_of_results": "eb0024af4348dae377e15bd70d91745398f22ffc142dc5f58840bbc757393d10"
-      },
-      "publication_slot": "2026-09-27"
+      "publication_slot": "2026-09-27",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 7.105427357601002e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.3183898417423734e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "42b2624c43412c0cfc882b4f72280f8af127990ad4bca9e092fc8a77c5370fb1",
+          "retained_metadata_sha256": "65a3ee6ce6eaf4044a6a3956cd71e3ec4758b2180d45471c202a6186b6884b53"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 9.71445146547012e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "2def4044c450199e69906a95b99eb87e56b2f493a7b69cfc2fcfcbea59faea47",
+          "retained_metadata_sha256": "709b741abcb13f2ef737daada1c1ea5611d0fa660ff6a12b7d33b3ee6261496a"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.1102230246251565e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "6fd8ddce856b1fe49ef64b1b45c4ccd62ade1431841a577b1e3d99b3977dcdc3",
+          "retained_metadata_sha256": "eb0024af4348dae377e15bd70d91745398f22ffc142dc5f58840bbc757393d10"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "7405adfd50800ab5468cb4f2316f48463fa539eb9319996953e5e5b0788d52bc",
-        "quality_of_record": "029e8981bdf6a1ac3e74e9dc786f826d989b872bcb30d929ad4aa5fc21e0e5ac",
-        "quality_of_results": "8b7a1d36f6ef257972e22108ee1a00b1c432eb87eb947b7009f4f2da99e106dc"
-      },
-      "publication_slot": "2026-10-04"
+      "publication_slot": "2026-10-04",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 7.105427357601002e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.6653345369377348e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "1c865f590daf137df957d0c044311c808b3bae58a032c1a401c4162aa85151d1",
+          "retained_metadata_sha256": "7405adfd50800ab5468cb4f2316f48463fa539eb9319996953e5e5b0788d52bc"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 8.326672684688674e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "04549ce6075d73b20798ba8e2623f6a74d505adef95cefb583db069166e25773",
+          "retained_metadata_sha256": "029e8981bdf6a1ac3e74e9dc786f826d989b872bcb30d929ad4aa5fc21e0e5ac"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.6653345369377348e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "b43eaeb896959e2953d5f30545c401533fe3f217be0723ec70aec608e61f8fcc",
+          "retained_metadata_sha256": "8b7a1d36f6ef257972e22108ee1a00b1c432eb87eb947b7009f4f2da99e106dc"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "78bda54074ab94be73269c00ad3dc776f38b849e3792bf1761ba4b7e8af5d9c8",
-        "quality_of_record": "16b5b565cbfe15b725e86c348c0eee6080bdf918cb23dad3212e7a6b2a6c57e1",
-        "quality_of_results": "0bd53d6b9b303cd0c8e8ca3b1c78d523ea4996f36d451bfa3ad3a64af88100b0"
-      },
-      "publication_slot": "2026-10-11T12-47-27.781981Z"
+      "publication_slot": "2026-10-11T12-47-27.781981Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 2.0816681711721685e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "49e94c27b3dbc39cfe2633dee185abc8e03af40d0f0a6b436741d0c70eec3b9c",
+          "retained_metadata_sha256": "78bda54074ab94be73269c00ad3dc776f38b849e3792bf1761ba4b7e8af5d9c8"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.3877787807814457e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "8d85729e8021d9f104c843e0330150bfb2f57ca69e4bf14ffe79e7ef68981456",
+          "retained_metadata_sha256": "16b5b565cbfe15b725e86c348c0eee6080bdf918cb23dad3212e7a6b2a6c57e1"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.5265566588595902e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "098fb4e841c56d6fa26c97e2f651c18ae571af4b5754c4bf50f06dd6d28b4430",
+          "retained_metadata_sha256": "0bd53d6b9b303cd0c8e8ca3b1c78d523ea4996f36d451bfa3ad3a64af88100b0"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "804d611d876d92dd90362baa1f5f74aeffcc7e11bae4d137de6238e752bb0d7e",
-        "quality_of_record": "820ec460058a5c38ad553f5ff1d0bba3e7f2389033fb8025554c1fcb68bf23e7",
-        "quality_of_results": "7f3df368c337d184fd816f6937e474d67b2222bb82b073160d848177fb3d4af1"
-      },
-      "publication_slot": "2026-10-18T13-04-45.309059Z"
+      "publication_slot": "2026-10-18T13-04-45.309059Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 2.842170943040401e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 3.3306690738754696e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "43cb6fb83276fa159593f83a1c026c2fe963b5b2ee027df84a680e3caedca5ac",
+          "retained_metadata_sha256": "804d611d876d92dd90362baa1f5f74aeffcc7e11bae4d137de6238e752bb0d7e"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 7.105427357601002e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 7.632783294297951e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "5b674d9330727c2343af48465d90d8a50d47f1485c47e5ef80de95988ea4b6bf",
+          "retained_metadata_sha256": "820ec460058a5c38ad553f5ff1d0bba3e7f2389033fb8025554c1fcb68bf23e7"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 9.71445146547012e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "bcc5bbe955eeb063a14539d1cbbc72f0eae9c1cb0d3edbd8ac41768333cb0291",
+          "retained_metadata_sha256": "7f3df368c337d184fd816f6937e474d67b2222bb82b073160d848177fb3d4af1"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "d3057be74de4e9c8cb41b1d68b253645b6182671b0d51e6a1434fbc9dfa921b8",
-        "quality_of_record": "abed53a8c89b3ff0dbeacf6374276f9e4809d485e13311baf1d8f3065f939a63",
-        "quality_of_results": "bda9cc418ea72d3c043bd7e959850dbf7dda81ba6fd637f713ae2954f77a0db2"
-      },
-      "publication_slot": "2026-10-25T12-59-22.246522Z"
+      "publication_slot": "2026-10-25T12-59-22.246522Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 3.7470027081099033e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "1e636d01e0f1821370482309a56a8c911c86c2e34b201aa0ea6e03114ae191c4",
+          "retained_metadata_sha256": "d3057be74de4e9c8cb41b1d68b253645b6182671b0d51e6a1434fbc9dfa921b8"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 8.326672684688674e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "b12035c293f9c9a7007cf0f76535cbd2d97cdb7a14472e042822548dd34109d8",
+          "retained_metadata_sha256": "abed53a8c89b3ff0dbeacf6374276f9e4809d485e13311baf1d8f3065f939a63"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 7.105427357601002e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 6.938893903907228e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "d6171a287a755a71e77100c7b2655a73ecd1070d349b2ffeecd262c4d7946aa2",
+          "retained_metadata_sha256": "bda9cc418ea72d3c043bd7e959850dbf7dda81ba6fd637f713ae2954f77a0db2"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "8771a4c0ddb061b0e7c14a33bed1c97383db2a5f22ef3762a3f4a07ccc21c4a2",
-        "quality_of_record": "12fd6dcb14ae0729276a697f624597e14ce64a5077d220b81092c2bc4a6deba2",
-        "quality_of_results": "96a18e69bfba0cec4272a0662d4d90532b2f61b3771f947c039e7ac4e2ab3d2a"
-      },
-      "publication_slot": "2026-11-01T12-39-43.137894Z"
+      "publication_slot": "2026-11-01T12-39-43.137894Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 2.914335439641036e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "131a514d13bb4722f9eab703cec7f62b072b2b53fefcfdbb790fab35acb5754d",
+          "retained_metadata_sha256": "8771a4c0ddb061b0e7c14a33bed1c97383db2a5f22ef3762a3f4a07ccc21c4a2"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 7.105427357601002e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.1102230246251565e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "9368c8808a9289ccff8230b4cb45292c60e7a93e008500445ad76952abb272ab",
+          "retained_metadata_sha256": "12fd6dcb14ae0729276a697f624597e14ce64a5077d220b81092c2bc4a6deba2"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 8.526512829121202e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 9.71445146547012e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "dd6c1aad87e5ee2ec590fb019726aee320ebc44aa2c828f70d340a6889c9d8aa",
+          "retained_metadata_sha256": "96a18e69bfba0cec4272a0662d4d90532b2f61b3771f947c039e7ac4e2ab3d2a"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "9dc42a3230e8c487e647a54d66e8c47e1349b6f76ade1f2c9d2fe8803e38d773",
-        "quality_of_record": "d1d1b470eb060a83224f2590084f2dea63fd817810ca1b8e71a12c805dd039f2",
-        "quality_of_results": "0a841235524b08eb0d121b008972468d00beb1e1fa8893c1ae18d2f17458f34b"
-      },
-      "publication_slot": "2026-11-08T13-06-17.039313Z"
+      "publication_slot": "2026-11-08T13-06-17.039313Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 3.0531133177191805e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "0bc19f3121ca3d84c0f3b6efa9aa1a047ecc3d754e0bbb3380ee2cea1c8866ef",
+          "retained_metadata_sha256": "9dc42a3230e8c487e647a54d66e8c47e1349b6f76ade1f2c9d2fe8803e38d773"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.3877787807814457e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "dbbcc763b6328f6d3b4515c56b8cecde580c19e9ba856f3cd728a67de2cdbac3",
+          "retained_metadata_sha256": "d1d1b470eb060a83224f2590084f2dea63fd817810ca1b8e71a12c805dd039f2"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 9.71445146547012e-17,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "24887b682b41a8800fdc18d347a031935c4ca5c238bf455aaec3b5a218a37c18",
+          "retained_metadata_sha256": "0a841235524b08eb0d121b008972468d00beb1e1fa8893c1ae18d2f17458f34b"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "f8cac65bfe630280ab655ff369af7cc038791baa2583558fce70c7a5d03f6f8e",
-        "quality_of_record": "970716c0133a7ffd9d8b800a9076a8134582617e14b39e5444db6a76ad142d19",
-        "quality_of_results": "2637bee0711bbaa4c3e78ea26d198333f984b8100be3a3168f8f0f236c3fc044"
-      },
-      "publication_slot": "2026-11-15T22-12-23.974630Z"
+      "publication_slot": "2026-11-15T22-12-23.974630Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 3.3306690738754696e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "c2224ef1e0897e29ca61f0f68ee2f7b3560857cdad280841cf1d4a5e1e18776f",
+          "retained_metadata_sha256": "f8cac65bfe630280ab655ff369af7cc038791baa2583558fce70c7a5d03f6f8e"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.3877787807814457e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "be66954702c0e59212385aa2119b3e336628e8a30f37d1b2c873f863fd9ebfe4",
+          "retained_metadata_sha256": "970716c0133a7ffd9d8b800a9076a8134582617e14b39e5444db6a76ad142d19"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.5265566588595902e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "e79959cc3877168ed8d39411e08dfc5511db85c26752c756d81f09990c18613a",
+          "retained_metadata_sha256": "2637bee0711bbaa4c3e78ea26d198333f984b8100be3a3168f8f0f236c3fc044"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "add667d17b6cdaa388638a4b21e82cb10be4922231e3c65750e1ece13b136baa",
-        "quality_of_record": "d95f377206187fd8288f564ebb9555f38b04ba528678f587b493c1ee1ae07b59",
-        "quality_of_results": "e8dab50b353d8f32ba46e3f7cb85df1313774ca111028e7a14dae90b30b2325f"
-      },
-      "publication_slot": "2026-11-22T13-43-46.999875Z"
+      "publication_slot": "2026-11-22T13-43-46.999875Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 5.828670879282072e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "37dc04180f739b44426337065742e3a3bee6f5d5ebe049f42cb4262d1a9131f9",
+          "retained_metadata_sha256": "add667d17b6cdaa388638a4b21e82cb10be4922231e3c65750e1ece13b136baa"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.1102230246251565e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "675df70ac23dcd8f746910c6b2b29259a84fd1ad5227c206cdfeac4de5392573",
+          "retained_metadata_sha256": "d95f377206187fd8288f564ebb9555f38b04ba528678f587b493c1ee1ae07b59"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 4.263256414560601e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.8041124150158794e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "748b1097586b5a88918cfae22538b815bbe05e97d974928b4b8ee5fb08453e2d",
+          "retained_metadata_sha256": "e8dab50b353d8f32ba46e3f7cb85df1313774ca111028e7a14dae90b30b2325f"
+        }
+      }
     },
     {
-      "metadata_sha256": {
-        "quality_of_play": "6ae53b4d503ea4bb14abb75ad490a3b8bc834d8ca446add94532b6fae9ff4904",
-        "quality_of_record": "97cf962177f946cf766afe227f5d2e8a7280face2da05819ae972eddb6c0d354",
-        "quality_of_results": "77b004f29376d7faab8ae64279a21769d89da5b204c8a51859402f9773fac32b"
-      },
-      "publication_slot": "2026-11-29T12-52-07.960360Z"
+      "publication_slot": "2026-11-29T12-52-07.960360Z",
+      "variants": {
+        "quality_of_play": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 3.885780586188048e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "681acd93bc5e00aadb59597e225e1f2ac776d71ade564d64aaa40fe046825997",
+          "retained_metadata_sha256": "6ae53b4d503ea4bb14abb75ad490a3b8bc834d8ca446add94532b6fae9ff4904"
+        },
+        "quality_of_record": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 5.684341886080802e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.6653345369377348e-16,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "d1de88a16bf3ae60b342a409189e5af4fdbdcdb3a04126bba00b02f55f74959a",
+          "retained_metadata_sha256": "97cf962177f946cf766afe227f5d2e8a7280face2da05819ae972eddb6c0d354"
+        },
+        "quality_of_results": {
+          "expected_rank_tolerance": 1.3800000000000001e-06,
+          "fbs_max_expected_rank_difference": 8.526512829121202e-14,
+          "fbs_numerical_tie_count": 0,
+          "full_network_max_absolute_pmf_difference": 1.1301723445988898e-14,
+          "pmf_tolerance": 1e-08,
+          "replayed_metadata_sha256": "5f62ba58303cd299ef5b0112c7509ea16995effbd1a8d9292d382839b1f80061",
+          "retained_metadata_sha256": "77b004f29376d7faab8ae64279a21769d89da5b204c8a51859402f9773fac32b"
+        }
+      }
     }
   ],
   "frozen_issue_295_parity": {
@@ -281,7 +593,7 @@
             "expected_rank": {
               "max": 113.57501667925702,
               "mean": 67.38941812618455,
-              "median": 68.09728745340612,
+              "median": 68.09728745340614,
               "min": 17.993759251104244,
               "p10": 34.38459854772138,
               "p90": 97.635636385871,
@@ -299,11 +611,11 @@
             "posterior_rank_sd": {
               "max": 33.053569094472984,
               "mean": 27.790104830941075,
-              "median": 28.524581358177386,
+              "median": 28.52458135817739,
               "min": 16.031776646964484,
               "p10": 22.954704907367972,
-              "p90": 31.83061809154527,
-              "sd": 3.392260230053463
+              "p90": 31.830618091545265,
+              "sd": 3.3922602300534628
             },
             "rank_support": 128,
             "teams": 115,
@@ -317,12 +629,12 @@
           },
           "rated_fbs_comparison": {
             "expected_rank_absolute_difference": {
-              "max": 27.994621127327697,
+              "max": 27.994621127327704,
               "mean": 4.868043192901368,
-              "median": 2.831048598498615,
+              "median": 2.8310485984986187,
               "min": 0.0,
               "p10": 7.105427357601002e-15,
-              "p90": 12.784438816585933,
+              "p90": 12.784438816585943,
               "sd": 5.775545711478191
             },
             "pmf_tv": {
@@ -341,7 +653,7 @@
           },
           "rated_fbs_conferences": {
             "ACC": {
-              "performance_expected_rank": 59.276694048960834,
+              "performance_expected_rank": 59.27669404896083,
               "priorless_expected_rank": 64.88767119030577,
               "teams": 17
             },
@@ -367,7 +679,7 @@
             },
             "FBS Independents": {
               "performance_expected_rank": 40.08550549130061,
-              "priorless_expected_rank": 46.05527289989705,
+              "priorless_expected_rank": 46.05527289989704,
               "teams": 2
             },
             "Mid-American": {
@@ -377,7 +689,7 @@
             },
             "Mountain West": {
               "performance_expected_rank": 71.59660466916375,
-              "priorless_expected_rank": 71.71282075711076,
+              "priorless_expected_rank": 71.71282075711075,
               "teams": 10
             },
             "Pac-12": {
@@ -387,7 +699,7 @@
             },
             "SEC": {
               "performance_expected_rank": 44.632404915386495,
-              "priorless_expected_rank": 46.46008447924783,
+              "priorless_expected_rank": 46.460084479247826,
               "teams": 16
             },
             "Sun Belt": {
@@ -716,8 +1028,8 @@
               "aggregate_tv_from_uniform": 0.029397653367243495,
               "bottom_boundary_mass": 0.10148540455922211,
               "expected_rank": {
-                "max": 113.23797296312297,
-                "mean": 67.25402495115769,
+                "max": 113.23797296312296,
+                "mean": 67.2540249511577,
                 "median": 66.15850384647081,
                 "min": 27.04353612501747,
                 "p10": 35.49008592579017,
@@ -734,7 +1046,7 @@
                 "sd": 12.280291346525765
               },
               "posterior_rank_sd": {
-                "max": 37.22479623207101,
+                "max": 37.224796232071,
                 "mean": 32.59498560969608,
                 "median": 33.76167064972138,
                 "min": 23.68069143939331,
@@ -885,11 +1197,11 @@
             "bottom_boundary_mass": 0.1013499339864463,
             "expected_rank": {
               "max": 97.00782674367349,
-              "mean": 64.7191495069994,
-              "median": 67.66570274852657,
-              "min": 20.625376950861373,
-              "p10": 37.53564002479216,
-              "p90": 85.70950746620467,
+              "mean": 64.71914950699941,
+              "median": 67.66570274852656,
+              "min": 20.62537695086137,
+              "p10": 37.535640024792166,
+              "p90": 85.70950746620466,
               "sd": 18.929324741666445
             },
             "interval_80_width": {
@@ -906,7 +1218,7 @@
               "mean": 31.45947002208648,
               "median": 32.04823996338847,
               "min": 19.855636166723112,
-              "p10": 27.70350788579182,
+              "p10": 27.703507885791815,
               "p90": 33.82400923794298,
               "sd": 2.7840525973890786
             },
@@ -923,12 +1235,12 @@
           "rated_fbs_comparison": {
             "expected_rank_absolute_difference": {
               "max": 20.94936097397128,
-              "mean": 3.7326462815973787,
+              "mean": 3.7326462815973778,
               "median": 2.285762226469341,
               "min": 0.0,
               "p10": 1.4210854715202004e-14,
-              "p90": 9.590470500095892,
-              "sd": 4.084838018869309
+              "p90": 9.590470500095895,
+              "sd": 4.08483801886931
             },
             "pmf_tv": {
               "max": 0.2843965086757381,
@@ -939,7 +1251,7 @@
               "p90": 0.11421339743795611,
               "sd": 0.04798763913595474
             },
-            "spearman": 0.963438900517579,
+            "spearman": 0.963633022260676,
             "teams": 138,
             "top25_overlap": 18,
             "top_k": 25
@@ -971,12 +1283,12 @@
               "teams": 10
             },
             "FBS Independents": {
-              "performance_expected_rank": 54.50983377049474,
-              "priorless_expected_rank": 58.80913447565164,
+              "performance_expected_rank": 54.509833770494744,
+              "priorless_expected_rank": 58.809134475651646,
               "teams": 2
             },
             "Mid-American": {
-              "performance_expected_rank": 81.19237039174415,
+              "performance_expected_rank": 81.19237039174416,
               "priorless_expected_rank": 82.48625574014666,
               "teams": 13
             },
@@ -992,7 +1304,7 @@
             },
             "SEC": {
               "performance_expected_rank": 57.77622087190703,
-              "priorless_expected_rank": 57.7783189918653,
+              "priorless_expected_rank": 57.778318991865305,
               "teams": 16
             },
             "Sun Belt": {
@@ -1150,7 +1462,7 @@
                 "mean": 67.9763076820056,
                 "median": 66.23817539536961,
                 "min": 35.262094129757045,
-                "p10": 47.168501482962235,
+                "p10": 47.16850148296224,
                 "p90": 87.37035245634588,
                 "sd": 15.555411017781664
               },
@@ -1165,8 +1477,8 @@
               },
               "posterior_rank_sd": {
                 "max": 39.4236248986128,
-                "mean": 36.229588949682324,
-                "median": 36.704055252428724,
+                "mean": 36.22958894968233,
+                "median": 36.70405525242873,
                 "min": 26.86846782923662,
                 "p10": 32.549122311904114,
                 "p90": 39.26737088751642,
@@ -1322,12 +1634,12 @@
               "bottom_boundary_mass": 0.0980952480778826,
               "expected_rank": {
                 "max": 110.16271454712677,
-                "mean": 69.29474771988423,
+                "mean": 69.29474771988424,
                 "median": 66.23817539536962,
                 "min": 36.031253450112374,
                 "p10": 53.29405539201103,
                 "p90": 85.68146073821956,
-                "sd": 15.509182037337506
+                "sd": 15.509182037337505
               },
               "interval_80_width": {
                 "max": 109.0,
@@ -1340,12 +1652,12 @@
               },
               "posterior_rank_sd": {
                 "max": 39.4236248986128,
-                "mean": 36.35644813420076,
+                "mean": 36.356448134200754,
                 "median": 36.04565058071565,
                 "min": 27.397392165301905,
                 "p10": 34.66873022382493,
                 "p90": 39.26737088751642,
-                "sd": 2.287991942065743
+                "sd": 2.2879919420657435
               },
               "rank_support": 138,
               "teams": 138,
@@ -1489,13 +1801,13 @@
             "aggregate_tv_from_uniform": 0.016759586312881745,
             "bottom_boundary_mass": 0.10081993042640933,
             "expected_rank": {
-              "max": 95.69485760151808,
+              "max": 95.69485760151807,
               "mean": 65.61011211108247,
               "median": 67.9136389225796,
               "min": 20.079971936656303,
               "p10": 36.12672247033354,
-              "p90": 88.52321919074367,
-              "sd": 19.57793504844523
+              "p90": 88.52321919074366,
+              "sd": 19.577935048445227
             },
             "interval_80_width": {
               "max": 97.0,
@@ -1511,9 +1823,9 @@
               "mean": 30.662759674374698,
               "median": 31.107473888611757,
               "min": 19.23042942107972,
-              "p10": 27.230064528755992,
+              "p10": 27.230064528755996,
               "p90": 33.15894532630792,
-              "sd": 2.6276200244619146
+              "sd": 2.627620024461914
             },
             "rank_support": 128,
             "teams": 115,
@@ -1528,8 +1840,8 @@
           "rated_fbs_comparison": {
             "expected_rank_absolute_difference": {
               "max": 22.22190221580061,
-              "mean": 3.9844258958781027,
-              "median": 2.432741005494986,
+              "mean": 3.9844258958781036,
+              "median": 2.4327410054949823,
               "min": 0.0,
               "p10": 1.4210854715202004e-14,
               "p90": 10.471049961150666,
@@ -1552,17 +1864,17 @@
           "rated_fbs_conferences": {
             "ACC": {
               "performance_expected_rank": 62.820810025332136,
-              "priorless_expected_rank": 67.22997539856935,
+              "priorless_expected_rank": 67.22997539856934,
               "teams": 17
             },
             "American Athletic": {
-              "performance_expected_rank": 71.15564053579922,
+              "performance_expected_rank": 71.15564053579921,
               "priorless_expected_rank": 73.36822112252318,
               "teams": 14
             },
             "Big 12": {
               "performance_expected_rank": 63.58119093941007,
-              "priorless_expected_rank": 63.923515756291394,
+              "priorless_expected_rank": 63.9235157562914,
               "teams": 16
             },
             "Big Ten": {
@@ -1572,12 +1884,12 @@
             },
             "Conference USA": {
               "performance_expected_rank": 79.10412714587392,
-              "priorless_expected_rank": 80.72566930108214,
+              "priorless_expected_rank": 80.72566930108212,
               "teams": 10
             },
             "FBS Independents": {
               "performance_expected_rank": 49.65230048269879,
-              "priorless_expected_rank": 54.34141755616731,
+              "priorless_expected_rank": 54.3414175561673,
               "teams": 2
             },
             "Mid-American": {
@@ -1586,13 +1898,13 @@
               "teams": 13
             },
             "Mountain West": {
-              "performance_expected_rank": 71.2442712155828,
-              "priorless_expected_rank": 71.60575767623968,
+              "performance_expected_rank": 71.24427121558278,
+              "priorless_expected_rank": 71.60575767623969,
               "teams": 10
             },
             "Pac-12": {
               "performance_expected_rank": 77.0729328728452,
-              "priorless_expected_rank": 82.3712356013764,
+              "priorless_expected_rank": 82.37123560137641,
               "teams": 8
             },
             "SEC": {
@@ -1775,7 +2087,7 @@
                 "min": 26.664528358101354,
                 "p10": 31.86278316108859,
                 "p90": 38.240703593697305,
-                "sd": 2.5862887661216276
+                "sd": 2.586288766121628
               },
               "rank_support": 138,
               "teams": 138,
@@ -1928,10 +2240,10 @@
               "expected_rank": {
                 "max": 109.72365983028622,
                 "mean": 68.5350302221335,
-                "median": 64.96743683793007,
-                "min": 34.177783413609944,
+                "median": 64.96743683793008,
+                "min": 34.17778341360994,
                 "p10": 47.61533908376444,
-                "p90": 91.83470142717096,
+                "p90": 91.83470142717094,
                 "sd": 17.268182306264258
               },
               "interval_80_width": {
@@ -1947,10 +2259,10 @@
                 "max": 38.80557443154468,
                 "mean": 35.59413382386537,
                 "median": 35.72575325949478,
-                "min": 27.27727349176672,
+                "min": 27.277273491766717,
                 "p10": 33.92814607505461,
                 "p90": 38.240703593697305,
-                "sd": 2.1932295116728047
+                "sd": 2.193229511672805
               },
               "rank_support": 138,
               "teams": 138,
@@ -2100,10 +2412,10 @@
             "aggregate_tv_from_uniform": 0.0965101111994798,
             "bottom_boundary_mass": 0.09769014504355267,
             "expected_rank": {
-              "max": 125.57440948860337,
+              "max": 125.57440948860335,
               "mean": 70.07961203046506,
               "median": 70.1599745236474,
-              "min": 6.571143340157592,
+              "min": 6.571143340157593,
               "p10": 29.597409172732142,
               "p90": 107.8971931298158,
               "sd": 29.25730609230583
@@ -2121,7 +2433,7 @@
               "max": 24.140331463229447,
               "mean": 16.213313399052716,
               "median": 17.584372992876624,
-              "min": 2.633135557059082,
+              "min": 2.6331355570590818,
               "p10": 8.335373179224794,
               "p90": 20.319430456370966,
               "sd": 4.438353174863932
@@ -2138,13 +2450,13 @@
           },
           "rated_fbs_comparison": {
             "expected_rank_absolute_difference": {
-              "max": 10.423526118995625,
-              "mean": 3.2584258629765728,
-              "median": 2.806894370207422,
+              "max": 10.423526118995603,
+              "mean": 3.258425862976574,
+              "median": 2.8068943702074307,
               "min": 0.08388008899208188,
-              "p10": 0.4461034338217004,
-              "p90": 7.5325774326920385,
-              "sd": 2.6898999171382165
+              "p10": 0.446103433821709,
+              "p90": 7.53257743269204,
+              "sd": 2.6898999171382147
             },
             "pmf_tv": {
               "max": 0.24559366212393088,
@@ -2167,17 +2479,17 @@
               "teams": 17
             },
             "American Athletic": {
-              "performance_expected_rank": 78.43545650603383,
+              "performance_expected_rank": 78.43545650603384,
               "priorless_expected_rank": 77.62086742356624,
               "teams": 14
             },
             "Big 12": {
               "performance_expected_rank": 34.131358963337284,
-              "priorless_expected_rank": 38.290617361107316,
+              "priorless_expected_rank": 38.29061736110731,
               "teams": 16
             },
             "Big Ten": {
-              "performance_expected_rank": 35.51012300401503,
+              "performance_expected_rank": 35.510123004015036,
               "priorless_expected_rank": 40.56409308366649,
               "teams": 18
             },
@@ -2203,7 +2515,7 @@
             },
             "Pac-12": {
               "performance_expected_rank": 64.32610264909398,
-              "priorless_expected_rank": 67.8828961086181,
+              "priorless_expected_rank": 67.88289610861811,
               "teams": 8
             },
             "SEC": {
@@ -2366,7 +2678,7 @@
                 "mean": 61.357797950378206,
                 "median": 58.026428715529214,
                 "min": 4.855680918438654,
-                "p10": 12.246159570671113,
+                "p10": 12.24615957067111,
                 "p90": 114.0932300518504,
                 "sd": 36.82789136467865
               },
@@ -2384,7 +2696,7 @@
                 "mean": 16.43919269506495,
                 "median": 18.17343395085811,
                 "min": 4.020916990204826,
-                "p10": 8.633093963408294,
+                "p10": 8.633093963408296,
                 "p90": 21.29011359491196,
                 "sd": 4.9900300785232785
               },
@@ -2539,7 +2851,7 @@
               "expected_rank": {
                 "max": 133.5007447967244,
                 "mean": 63.67524336735655,
-                "median": 63.030265538102626,
+                "median": 63.03026553810261,
                 "min": 5.790368301829815,
                 "p10": 15.126587467897194,
                 "p90": 114.92321366521668,
@@ -2705,12 +3017,12 @@
             "aggregate_tv_from_uniform": 0.06794728181777485,
             "bottom_boundary_mass": 0.07663415395645377,
             "expected_rank": {
-              "max": 119.50875956502858,
+              "max": 119.5087595650286,
               "mean": 64.23394973462726,
-              "median": 67.12424842834356,
+              "median": 67.12424842834355,
               "min": 11.040018455684386,
-              "p10": 26.626579266432454,
-              "p90": 102.95294395006496,
+              "p10": 26.626579266432458,
+              "p90": 102.95294395006495,
               "sd": 26.205825465475726
             },
             "interval_80_width": {
@@ -2726,7 +3038,7 @@
               "max": 28.575796414261543,
               "mean": 21.84789147737623,
               "median": 22.831906155435664,
-              "min": 9.47259259742998,
+              "min": 9.472592597429978,
               "p10": 16.684479471054953,
               "p90": 25.62102852904732,
               "sd": 3.6166216164230005
@@ -2743,13 +3055,13 @@
           },
           "rated_fbs_comparison": {
             "expected_rank_absolute_difference": {
-              "max": 17.6156157397838,
-              "mean": 6.124469517936663,
-              "median": 4.820021894970349,
-              "min": 0.1477886264501791,
-              "p10": 1.0134600808727798,
-              "p90": 12.84274933285321,
-              "sd": 4.585192469065939
+              "max": 17.615615739783806,
+              "mean": 6.124469517936665,
+              "median": 4.8200218949703455,
+              "min": 0.147788626450172,
+              "p10": 1.013460080872784,
+              "p90": 12.842749332853204,
+              "sd": 4.58519246906594
             },
             "pmf_tv": {
               "max": 0.3167571202748506,
@@ -2767,8 +3079,8 @@
           },
           "rated_fbs_conferences": {
             "ACC": {
-              "performance_expected_rank": 52.40454548666839,
-              "priorless_expected_rank": 62.79842218660339,
+              "performance_expected_rank": 52.4045454866684,
+              "priorless_expected_rank": 62.7984221866034,
               "teams": 17
             },
             "American Athletic": {
@@ -2778,16 +3090,16 @@
             },
             "Big 12": {
               "performance_expected_rank": 46.13701095851505,
-              "priorless_expected_rank": 53.46512872832807,
+              "priorless_expected_rank": 53.465128728328075,
               "teams": 16
             },
             "Big Ten": {
-              "performance_expected_rank": 45.87584034015944,
+              "performance_expected_rank": 45.875840340159435,
               "priorless_expected_rank": 55.19266751171688,
               "teams": 18
             },
             "Conference USA": {
-              "performance_expected_rank": 95.88213994548735,
+              "performance_expected_rank": 95.88213994548737,
               "priorless_expected_rank": 94.85741183116609,
               "teams": 10
             },
@@ -2808,7 +3120,7 @@
             },
             "Pac-12": {
               "performance_expected_rank": 71.74644923077906,
-              "priorless_expected_rank": 75.01114435685245,
+              "priorless_expected_rank": 75.01114435685247,
               "teams": 8
             },
             "SEC": {
@@ -2970,7 +3282,7 @@
                 "max": 128.69130427407902,
                 "mean": 64.22912595782473,
                 "median": 63.100245416563325,
-                "min": 9.125593829647192,
+                "min": 9.12559382964719,
                 "p10": 17.55829716612243,
                 "p90": 110.54245322775891,
                 "sd": 33.15350568880518
@@ -2988,7 +3300,7 @@
                 "max": 29.23775433100557,
                 "mean": 22.649297827640634,
                 "median": 25.10710736531953,
-                "min": 9.389007001362822,
+                "min": 9.389007001362824,
                 "p10": 14.485512108921474,
                 "p90": 27.6379358493218,
                 "sd": 5.277689831299949
@@ -3146,7 +3458,7 @@
                 "mean": 68.74236059504085,
                 "median": 68.3223997939325,
                 "min": 13.731512323245116,
-                "p10": 27.370338253802437,
+                "p10": 27.370338253802434,
                 "p90": 111.49713353148748,
                 "sd": 30.628298083502298
               },
@@ -3163,9 +3475,9 @@
                 "max": 29.69612540896855,
                 "mean": 23.50007867583221,
                 "median": 25.38832505884883,
-                "min": 12.989789090583695,
-                "p10": 16.425718145255114,
-                "p90": 27.53148654959878,
+                "min": 12.989789090583697,
+                "p10": 16.425718145255118,
+                "p90": 27.531486549598785,
                 "sd": 4.212068051855825
               },
               "rank_support": 138,
@@ -3310,13 +3622,13 @@
             "aggregate_tv_from_uniform": 0.08181377056078482,
             "bottom_boundary_mass": 0.07840908391664413,
             "expected_rank": {
-              "max": 121.58986924746694,
+              "max": 121.58986924746695,
               "mean": 66.22442480720036,
               "median": 70.83583819957568,
-              "min": 13.709474078915699,
+              "min": 13.7094740789157,
               "p10": 26.611026421865606,
-              "p90": 102.0710403453022,
-              "sd": 26.830917463589405
+              "p90": 102.07104034530218,
+              "sd": 26.8309174635894
             },
             "interval_80_width": {
               "max": 73.0,
@@ -3331,10 +3643,10 @@
               "max": 27.032826299826716,
               "mean": 20.15509928477076,
               "median": 21.245300520553272,
-              "min": 6.801218422513785,
-              "p10": 14.103125160706757,
+              "min": 6.801218422513786,
+              "p10": 14.103125160706755,
               "p90": 23.743019149728283,
-              "sd": 3.8335461378867492
+              "sd": 3.833546137886749
             },
             "rank_support": 128,
             "teams": 128,
@@ -3350,11 +3662,11 @@
             "expected_rank_absolute_difference": {
               "max": 14.847711953138372,
               "mean": 5.218724859084603,
-              "median": 4.4555240777072385,
+              "median": 4.455524077707231,
               "min": 0.027752400710596703,
-              "p10": 0.64621646681138,
+              "p10": 0.6462164668113751,
               "p90": 11.130914870331457,
-              "sd": 3.9262491533920754
+              "sd": 3.9262491533920763
             },
             "pmf_tv": {
               "max": 0.28750294898503603,
@@ -3377,8 +3689,8 @@
               "teams": 17
             },
             "American Athletic": {
-              "performance_expected_rank": 78.10070948456028,
-              "priorless_expected_rank": 77.49209460296412,
+              "performance_expected_rank": 78.1007094845603,
+              "priorless_expected_rank": 77.49209460296413,
               "teams": 14
             },
             "Big 12": {
@@ -3392,7 +3704,7 @@
               "teams": 18
             },
             "Conference USA": {
-              "performance_expected_rank": 96.70456190243198,
+              "performance_expected_rank": 96.704561902432,
               "priorless_expected_rank": 95.36539826558338,
               "teams": 10
             },
@@ -3590,13 +3902,13 @@
                 "sd": 15.42581218540859
               },
               "posterior_rank_sd": {
-                "max": 27.102606520570752,
-                "mean": 20.735065471872034,
+                "max": 27.10260652057075,
+                "mean": 20.735065471872037,
                 "median": 22.67739390084482,
                 "min": 7.644234750488755,
                 "p10": 11.916193394966815,
                 "p90": 25.622800963133276,
-                "sd": 5.128530005218237
+                "sd": 5.128530005218236
               },
               "rank_support": 138,
               "teams": 138,
@@ -3749,9 +4061,9 @@
               "expected_rank": {
                 "max": 128.47290950554134,
                 "mean": 66.94630976198599,
-                "median": 65.36748579162872,
+                "median": 65.3674857916287,
                 "min": 10.512184375930499,
-                "p10": 21.002838010320495,
+                "p10": 21.0028380103205,
                 "p90": 110.91862027854611,
                 "sd": 31.89570748931418
               },
@@ -3767,9 +4079,9 @@
               "posterior_rank_sd": {
                 "max": 26.914153552864615,
                 "mean": 21.59494346871983,
-                "median": 23.526465580907168,
+                "median": 23.52646558090717,
                 "min": 9.710718638055404,
-                "p10": 14.74901844224145,
+                "p10": 14.749018442241452,
                 "p90": 25.458320177362165,
                 "sd": 4.211835733482576
               },
@@ -3924,9 +4236,9 @@
               "max": 125.80387935256246,
               "mean": 70.8933994269192,
               "median": 73.47801308110067,
-              "min": 4.019178790566627,
+              "min": 4.0191787905666265,
               "p10": 24.42691672812381,
-              "p90": 111.33522177166581,
+              "p90": 111.3352217716658,
               "sd": 30.833827502089335
             },
             "interval_80_width": {
@@ -3945,7 +4257,7 @@
               "min": 2.2493813932944344,
               "p10": 6.139053589685641,
               "p90": 15.784480268934244,
-              "sd": 3.759333117923904
+              "sd": 3.7593331179239042
             },
             "rank_support": 128,
             "teams": 128,
@@ -3959,13 +4271,13 @@
           },
           "rated_fbs_comparison": {
             "expected_rank_absolute_difference": {
-              "max": 12.445563902766828,
-              "mean": 3.897360605048203,
-              "median": 3.003991904892345,
+              "max": 12.445563902766821,
+              "mean": 3.897360605048202,
+              "median": 3.0039919048923593,
               "min": 0.10289904758430168,
-              "p10": 0.6596012617339512,
-              "p90": 7.914995281537273,
-              "sd": 3.0099686637191723
+              "p10": 0.6596012617339654,
+              "p90": 7.914995281537276,
+              "sd": 3.0099686637191727
             },
             "pmf_tv": {
               "max": 0.34358471188817385,
@@ -3994,7 +4306,7 @@
             },
             "Big 12": {
               "performance_expected_rank": 32.02299951623196,
-              "priorless_expected_rank": 37.146691118711274,
+              "priorless_expected_rank": 37.14669111871127,
               "teams": 16
             },
             "Big Ten": {
@@ -4009,7 +4321,7 @@
             },
             "FBS Independents": {
               "performance_expected_rank": 35.62454481327147,
-              "priorless_expected_rank": 35.5064818951458,
+              "priorless_expected_rank": 35.50648189514578,
               "teams": 2
             },
             "Mid-American": {
@@ -4029,7 +4341,7 @@
             },
             "SEC": {
               "performance_expected_rank": 22.754492143437623,
-              "priorless_expected_rank": 28.175413686789547,
+              "priorless_expected_rank": 28.175413686789554,
               "teams": 16
             },
             "Sun Belt": {
@@ -4185,8 +4497,8 @@
               "expected_rank": {
                 "max": 133.24517848958433,
                 "mean": 62.02797365284837,
-                "median": 58.67807279918502,
-                "min": 2.326144001109105,
+                "median": 58.678072799185024,
+                "min": 2.3261440011091055,
                 "p10": 10.631252366388717,
                 "p90": 116.4592802874012,
                 "sd": 38.413373927169665
@@ -4201,7 +4513,7 @@
                 "sd": 11.408045834710505
               },
               "posterior_rank_sd": {
-                "max": 18.75202055729653,
+                "max": 18.752020557296532,
                 "mean": 12.107419471609518,
                 "median": 13.446594445986939,
                 "min": 1.68007944613653,
@@ -4361,7 +4673,7 @@
                 "max": 132.53585653780326,
                 "mean": 64.41924422599796,
                 "median": 63.56855630245481,
-                "min": 2.8376371409204832,
+                "min": 2.837637140920483,
                 "p10": 14.417811055466403,
                 "p90": 114.63291569453072,
                 "sd": 36.43065028091846
@@ -4381,7 +4693,7 @@
                 "median": 13.869260994420618,
                 "min": 2.129045542774905,
                 "p10": 6.5976332179697215,
-                "p90": 16.52774816177525,
+                "p90": 16.527748161775246,
                 "sd": 3.835942423585045
               },
               "rank_support": 138,
@@ -4527,10 +4839,10 @@
             "bottom_boundary_mass": 0.06219470985202271,
             "expected_rank": {
               "max": 122.67175122782052,
-              "mean": 63.40220102533389,
+              "mean": 63.40220102533388,
               "median": 64.13995172327176,
-              "min": 7.1309936886330165,
-              "p10": 24.60919844126391,
+              "min": 7.130993688633016,
+              "p10": 24.609198441263906,
               "p90": 98.932744807623,
               "sd": 27.91967172166016
             },
@@ -4546,10 +4858,10 @@
             "posterior_rank_sd": {
               "max": 21.196224459601186,
               "mean": 17.055670383926003,
-              "median": 18.272848008044345,
-              "min": 5.454603899881128,
+              "median": 18.27284800804435,
+              "min": 5.4546038998811275,
               "p10": 12.004443594167524,
-              "p90": 20.019338444222996,
+              "p90": 20.019338444222992,
               "sd": 3.358067861321156
             },
             "rank_support": 128,
@@ -4568,9 +4880,9 @@
               "mean": 8.068377648383388,
               "median": 5.249480388562464,
               "min": 0.15315949268133977,
-              "p10": 1.0142814779785525,
-              "p90": 17.022315419796694,
-              "sd": 6.410667224097631
+              "p10": 1.0142814779785625,
+              "p90": 17.022315419796687,
+              "sd": 6.410667224097632
             },
             "pmf_tv": {
               "max": 0.49296169932570677,
@@ -4965,7 +5277,7 @@
               "expected_rank": {
                 "max": 132.35038359054073,
                 "mean": 68.58080717390128,
-                "median": 69.03140837614637,
+                "median": 69.03140837614639,
                 "min": 7.409338801512477,
                 "p10": 25.724768791887623,
                 "p90": 114.2489189962769,
@@ -5131,10 +5443,10 @@
             "aggregate_tv_from_uniform": 0.11194922237191593,
             "bottom_boundary_mass": 0.06956599750169598,
             "expected_rank": {
-              "max": 123.93841517061306,
+              "max": 123.93841517061307,
               "mean": 65.83559943483766,
               "median": 66.71713299763061,
-              "min": 7.586712133145927,
+              "min": 7.586712133145926,
               "p10": 24.958401164097967,
               "p90": 102.05470605652054,
               "sd": 28.620333446322576
@@ -5150,9 +5462,9 @@
             },
             "posterior_rank_sd": {
               "max": 20.72404898747951,
-              "mean": 15.489203123963243,
-              "median": 16.807101222905636,
-              "min": 3.936016308131837,
+              "mean": 15.489203123963241,
+              "median": 16.80710122290564,
+              "min": 3.9360163081318373,
               "p10": 10.125077991534527,
               "p90": 18.8468590834047,
               "sd": 3.5246227688121348
@@ -5169,13 +5481,13 @@
           },
           "rated_fbs_comparison": {
             "expected_rank_absolute_difference": {
-              "max": 18.101530859534066,
+              "max": 18.10153085953408,
               "mean": 6.65613842074095,
-              "median": 4.671619947104013,
+              "median": 4.6716199471039985,
               "min": 0.1578786180105567,
-              "p10": 0.9034120035342214,
-              "p90": 14.185012685942143,
-              "sd": 5.1716736735939675
+              "p10": 0.903412003534212,
+              "p90": 14.185012685942137,
+              "sd": 5.171673673593969
             },
             "pmf_tv": {
               "max": 0.4380570064157574,
@@ -5198,7 +5510,7 @@
               "teams": 17
             },
             "American Athletic": {
-              "performance_expected_rank": 79.71904686501435,
+              "performance_expected_rank": 79.71904686501433,
               "priorless_expected_rank": 78.77053703702177,
               "teams": 14
             },
@@ -5238,8 +5550,8 @@
               "teams": 8
             },
             "SEC": {
-              "performance_expected_rank": 24.784781291173598,
-              "priorless_expected_rank": 35.77169049644786,
+              "performance_expected_rank": 24.784781291173594,
+              "priorless_expected_rank": 35.77169049644787,
               "teams": 16
             },
             "Sun Belt": {
@@ -5574,7 +5886,7 @@
                 "min": 6.216739647150891,
                 "p10": 24.01098597250182,
                 "p90": 113.49536067416132,
-                "sd": 32.95014347935999
+                "sd": 32.950143479359994
               },
               "interval_80_width": {
                 "max": 57.0,
