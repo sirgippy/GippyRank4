@@ -1239,3 +1239,140 @@ def test_priorless_nonconvergence_prevents_weekly_publication(
 
     assert config_path.read_bytes() == original
     assert not list((root / "data/processed/snapshots").rglob("priorless"))
+
+
+def test_same_cutoff_promotes_numerically_equivalent_priorless_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    import numpy as np
+
+    from gippyrank import priorless_snapshot
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    interim = prepare_weekly_update(season=2026, root=root)
+    before = weekly_update._tree_hash(root / "data/processed/snapshots")
+    infer = priorless_snapshot.infer_priorless
+
+    def rounded(*args, **kwargs):
+        result = infer(*args, **kwargs)
+        pmfs = {team: pmf.copy() for team, pmf in result.pmfs.items()}
+        pmfs["1"][0] = np.nextafter(pmfs["1"][0], 1.0)
+        return replace(result, pmfs=pmfs)
+
+    monkeypatch.setattr(priorless_snapshot, "infer_priorless", rounded)
+    official = prepare_weekly_update(season=2026, root=root, official=True)
+
+    assert official.published
+    assert official.report["publication_status"] == "official"
+    assert official.priorless == interim.priorless
+    assert weekly_update._tree_hash(root / "data/processed/snapshots") == before
+
+
+def test_same_cutoff_restores_missing_variants_in_retained_families(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    interim = prepare_weekly_update(season=2026, root=root)
+    play_hash = weekly_update._tree_hash(interim.priorless[0].directory)
+    interim.quality_of_results.directory.rename(root / "previous-results")
+    interim.priorless[1].directory.rename(root / "previous-priorless-record")
+
+    official = prepare_weekly_update(season=2026, root=root, official=True)
+
+    assert official.published
+    assert official.quality_of_results.directory.is_dir()
+    assert official.priorless[1].directory.is_dir()
+    assert weekly_update._tree_hash(official.priorless[0].directory) == play_hash
+
+
+def test_backfill_rejects_variant_stored_in_wrong_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    play, record, _ = update.priorless
+    record.directory.rename(root / "previous-record")
+    shutil.copytree(play.directory, record.directory)
+
+    report = backfill_priorless(root=root)
+
+    assert report["status"] == "blocked"
+    assert (
+        "quality_of_record: Priorless directory and variant disagree"
+        in report["blockers"][0]
+    )
+
+
+def test_packaged_publication_uses_discoverable_gzip_resources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import gzip
+
+    from gippyrank.api.models import PublicationsResponse
+    from gippyrank.api.store import PublicationStore
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    staged = root / "pages"
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/package_pages.py"),
+            str(root / "site"),
+            str(staged),
+            "--reserve-next-publication",
+        ],
+        check=True,
+    )
+    data = staged / "data"
+    store = PublicationStore.load(data)
+    assert store.manifest["artifact_transport_version"] == "2.0"
+    view = store.get(update.priorless[1].snapshot_id)
+    assert view.metadata.source_context_snapshot_id == update.context.snapshot_id
+    assert any(
+        item.get("team_seasons_source_snapshot_id") == update.context.snapshot_id
+        for item in store.manifest["snapshots"]
+    )
+    api = staged / "api/v1"
+    inventory = PublicationsResponse.model_validate_json(
+        (api / "publications.json").read_bytes()
+    )
+    for entry in inventory.publications:
+        links = entry.links
+        assert links is not None
+        teams = json.loads(
+            gzip.decompress((api / links.teams.format(team_id="1")).read_bytes())
+        )
+        season_path = api / teams["links"]["season"]
+        assert (
+            json.loads(gzip.decompress(season_path.read_bytes()))["team"]["team_id"]
+            == "1"
+        )
+        week = json.loads((api / links.weeks).read_bytes())["weeks"][0]["key"]
+        assert links.week is not None
+        games = json.loads(
+            gzip.decompress((api / links.week.format(week=week)).read_bytes())
+        )["games"]
+        game_path = api / links.games.replace("{game_id}", games[0]["game_id"])
+        assert json.loads(gzip.decompress(game_path.read_bytes()))["game"] == games[0]
+        assert (api / links.season_outlook).is_file()

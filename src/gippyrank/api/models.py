@@ -40,6 +40,7 @@ class PublicationLinks(PublicModel):
 
     rankings: str
     weeks: str
+    week: str | None = Field(default=None, exclude_if=lambda value: value is None)
     season_outlook: str
     teams: str
     team_season: str

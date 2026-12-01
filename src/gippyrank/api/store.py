@@ -8,6 +8,7 @@ relationships before the static exporter writes a publication resource.
 
 from __future__ import annotations
 
+import gzip
 import json
 import logging
 import math
@@ -176,6 +177,20 @@ class PublicationStore:
                 team_season_artifact = _read_object(
                     team_season_path, f"team-season {snapshot_id}"
                 )
+                shared_team_source = entry.get("team_seasons_source_snapshot_id")
+                if shared_team_source is not None:
+                    if (
+                        metadata.ranking_family not in {"performance", "priorless"}
+                        or shared_team_source != team_season_artifact.get("snapshot_id")
+                        or shared_team_source
+                        != team_season_artifact.get("source_context_snapshot_id")
+                        or metadata.source_context_snapshot_id
+                        not in {None, shared_team_source}
+                    ):
+                        raise PublicationDataError(
+                            f"{snapshot_id}: shared team-season source is invalid"
+                        )
+                    team_season_artifact["snapshot_id"] = snapshot_id
                 _validate_team_season_artifact(team_season_artifact, metadata, rankings)
                 metadata = _merge_team_provenance(metadata, team_season_artifact)
 
@@ -315,8 +330,12 @@ class PublicationStore:
 
 def _read_object(path: Path, label: str) -> dict[str, Any]:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+        if path.suffix == ".gz":
+            with gzip.open(path, "rt", encoding="utf-8") as handle:
+                value = json.load(handle)
+        else:
+            value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, EOFError, UnicodeError, json.JSONDecodeError) as error:
         raise PublicationDataError(f"cannot read {label}: {error}") from error
     if not isinstance(value, dict):
         raise PublicationDataError(f"{label} must contain a JSON object")

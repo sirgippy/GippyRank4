@@ -1317,7 +1317,12 @@ async function load() {
   ]);
   const preseasonDistribution = loadedPreseasonDistribution || (samePreseason ? distribution : null);
   const preseasonArtifact = loadedPreseasonArtifact || (samePreseason ? artifact : null);
-  if (artifact.snapshot_id !== entry.snapshot_id || artifact.season !== entry.season) throw new Error("The team-season artifact does not match the selected snapshot.");
+  const sharedSource = entry.team_seasons_source_snapshot_id;
+  if (artifact.snapshot_id !== (sharedSource ?? entry.snapshot_id) || artifact.season !== entry.season
+    || (sharedSource && (predictive || artifact.source_context_snapshot_id !== sharedSource
+      || (entry.source_context_snapshot_id && entry.source_context_snapshot_id !== sharedSource)))) {
+    throw new Error("The team-season artifact does not match the selected snapshot.");
+  }
   const row = snapshot.rankings.find((item) => item.team_id === teamId);
   if (!row) throw new Error("This team is not available in the selected ranking snapshot.");
   distributionTeam(distribution, entry.snapshot_id, snapshot.rank_count, teamId, "Selected snapshot");

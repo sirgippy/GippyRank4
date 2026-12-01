@@ -16,6 +16,7 @@ from gippyrank.priorless_snapshot import (
     build_priorless_snapshots,
     priorless_directory,
     validate_priorless_against_context,
+    validate_priorless_replay,
 )
 from gippyrank.ranking_variants import performance_variant
 from gippyrank.research.issue_265_real_seasons import parity
@@ -185,37 +186,6 @@ def describe(publications: list[dict], staged: dict) -> list[dict]:
     return comparisons
 
 
-def replay_parity(reference: Path, actual: Path) -> dict:
-    retained = _pmfs(reference / "posterior_pmfs.csv")
-    replayed = _pmfs(actual / "posterior_pmfs.csv")
-    if retained.keys() != replayed.keys() or any(
-        pmf.shape != replayed[team].shape for team, pmf in retained.items()
-    ):
-        raise ValueError(f"{actual.name}: replay population or support differs")
-    max_error = max(
-        float(np.max(np.abs(pmf - replayed[team]))) for team, pmf in retained.items()
-    )
-    counts = _read_json(reference / "diagnostics.json")["eligible_game_counts"]
-    rows = json.loads((reference / "rankings.json").read_text(encoding="utf-8"))
-    fbs = [row["team_id"] for row in rows]
-    match = parity(
-        {team: replayed[team] for team in fbs},
-        {team: retained[team] for team in fbs},
-        counts,
-    )
-    if not match["passed"] or max_error > match["pmf_tolerance"]:
-        raise ValueError(
-            f"{actual.name}: replay PMFs or ranking order differ beyond tolerance"
-        )
-    return {
-        "full_network_max_absolute_pmf_difference": max_error,
-        "pmf_tolerance": match["pmf_tolerance"],
-        "fbs_max_expected_rank_difference": match["max_expected_rank_difference"],
-        "expected_rank_tolerance": match["expected_rank_tolerance"],
-        "fbs_numerical_tie_count": len(match["numerical_ties"]),
-    }
-
-
 def replay_publication(publication: dict) -> dict:
     variants = publication["variants"]
     example = _as_snapshot(ROOT / next(iter(variants.values()))["source"])
@@ -238,7 +208,7 @@ def replay_publication(publication: dict) -> dict:
             replay[variant] = {
                 "retained_metadata_sha256": retained_hash,
                 "replayed_metadata_sha256": sha256(result.directory / "metadata.json"),
-                **replay_parity(reference, result.directory),
+                **validate_priorless_replay(reference, result.directory),
             }
     return {
         "publication_slot": publication["publication_slot"],

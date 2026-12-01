@@ -114,3 +114,20 @@ Priorless entries expose `ranking_variant`, `evidence_mode`, and
 Quality of Play, Quality of Record, or Quality of Results evidence. Movement
 compares Priorless publications within the same variant. The paired Predictive
 Context snapshot supplies game forecasts and season simulation.
+
+
+## Deployed browser data transport
+
+Local exports use ordinary JSON and the file paths described above. In the
+Pages deployment, `data/manifest.json` remains ordinary JSON at the same URL.
+A manifest declaring `artifact_transport_version: "2.0"` can point to gzip
+files ending in `.json.gz`. Consumers should read current artifact paths from
+the manifest and from the linked artifacts, decompress gzip responses once,
+and parse the resulting JSON. The decoded artifacts retain Site Schema V1.
+When a Performance or Priorless team-season payload matches paired Context
+apart from the snapshot ID, both entries link to the same payload. The
+entry's `team_seasons_source_snapshot_id` gives the expected ID in that
+payload. Use the entry's own snapshot ID for its rankings and distributions.
+The former direct JSON artifact URLs are superseded by those manifest links.
+The Python publication store accepts local and deployed encodings. For public
+ranking and schedule consumers, see the [static API contract](api.md).

@@ -138,6 +138,17 @@ The exporter performs no CFBD acquisition, model execution, live updates, or
 runtime request handling. The human-facing site and static API are two views
 over the same approved publication state.
 
-Pages stages the deployment separately and losslessly compresses large
-browser data files. CI checks the complete uncompressed tar against the
-Pages size limit. API resources are served as ordinary JSON.
+Pages serves all pre-Priorless snapshot IDs at their original API URLs as
+ordinary JSON. For new snapshot IDs, the inventory and ranking tables remain
+ordinary JSON, as does the week inventory. Links to larger resources can end
+in `.json.gz`. Download them as gzip files, decompress once, and parse the
+result as JSON. The payload schema is V1 in either encoding. Use
+`links.week` with the week inventory's `key` when that template is present.
+For older entries, use `rankings/<snapshot-id>/weeks/<week>.json`. Read the
+other resource paths from `links`. A Priorless entry can link to ordinary JSON
+for its paired older Context schedule and gzip for its own team distributions.
+
+Both formats export identical ranking values and retain publication and source
+metadata. Local exports from `scripts/build_site_data.py` use ordinary JSON
+throughout. CI checks the deployment archive against the Pages limit,
+including capacity for another weekly publication sized like the latest.

@@ -125,7 +125,14 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
                         context.metadata["generation_timestamp"]
                     ),
                 )
-            for result in results:
+            for variant, result in zip(PRIORLESS_EVIDENCE_MODES, results, strict=True):
+                if (
+                    result.directory != destination / variant
+                    or result.metadata.get("ranking_variant") != variant
+                ):
+                    raise ValueError(
+                        f"{variant}: Priorless directory and variant disagree"
+                    )
                 validate_priorless_against_context(context, result, root=root)
             audit["variants"] = {
                 result.metadata["ranking_variant"]: {

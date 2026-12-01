@@ -79,7 +79,7 @@ jobs:
           uv run python -c 'import json; from pathlib import Path; root = Path("site/api/v1"); manifest = json.loads(Path("site/data/manifest.json").read_text()); index = json.loads((root / "index.json").read_text()); inventory = json.loads((root / "publications.json").read_text()); assert index["data"]["publication_count"] == len(manifest["snapshots"]) == inventory["count"]; assert len(inventory["publications"]) == inventory["count"]; assert all((root / item["links"][key]).is_file() for item in inventory["publications"] for key in ("rankings", "weeks", "season_outlook")); print("validated", inventory["count"], "publications")'
 
       - name: Stage and check the Pages archive
-        run: uv run python scripts/package_pages.py site "$RUNNER_TEMP/pages"
+        run: uv run python scripts/package_pages.py site "$RUNNER_TEMP/pages" --reserve-next-publication
 
       - name: Install Chromium and Linux dependencies
         run: npx playwright install --with-deps chromium
@@ -88,7 +88,7 @@ jobs:
         run: npm run test:browser
 
       - name: Verify compressed Pages data in Chromium
-        run: GIPPYRANK_TEST_SITE="$RUNNER_TEMP/pages" npm run test:browser -- -g 'Priorless|shows a compact season story'
+        run: GIPPYRANK_TEST_SITE="$RUNNER_TEMP/pages" npm run test:browser -- -g 'Priorless|shows a compact season story|Performance variants retain historical'
 
       - name: Upload Playwright diagnostics
         if: failure()

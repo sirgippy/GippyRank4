@@ -14,8 +14,12 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import numpy as np
+
+from gippyrank.artifact_hashes import posterior_pmfs_sha256
 from gippyrank.data.cfbd import fetch_current_season, update_processed_game_corpus
 from gippyrank.performance_snapshot import (
+    _pmfs,
     build_performance_snapshot,
     validate_performance_against_context,
 )
@@ -23,6 +27,7 @@ from gippyrank.posterior.snapshots import Snapshot, build_snapshot
 from gippyrank.priorless_snapshot import (
     build_priorless_snapshots,
     validate_priorless_against_context,
+    validate_priorless_replay,
 )
 from gippyrank.quality_of_record_snapshot import (
     build_quality_of_record_snapshot,
@@ -234,6 +239,78 @@ def _ranking_signature(snapshot: Snapshot) -> tuple[bytes, bytes]:
         (snapshot.directory / "rankings.csv").read_bytes(),
         (snapshot.directory / "included_games.csv").read_bytes(),
     )
+
+
+def _retained_snapshot(candidate: Snapshot, directory: Path) -> Snapshot:
+    """Reuse a retained snapshot after verifying its frozen inputs and replay."""
+    if not directory.exists():
+        return candidate
+    retained = _load_json(directory / "metadata.json")
+    variant = candidate.metadata.get("ranking_variant")
+    replay_fields = {
+        "posterior_pmfs_sha256": "posterior_pmfs.csv",
+        "blended_context_posterior_pmfs_sha256": "blended_context_posterior_pmfs.csv",
+    }
+    # The binary anchored PMFs are transient and only their published transform
+    # is available for numerical replay. Context diagnostics contain runtime.
+    transient_fields = {
+        "source_context_diagnostics_sha256",
+        "binary_context_posterior_pmfs_sha256",
+    }
+    generated_files = {
+        "diagnostics.json",
+        "rankings.csv",
+        "rankings.json",
+        *replay_fields.values(),
+    }
+
+    def frozen(metadata: dict[str, Any]) -> dict[str, Any]:
+        return {
+            **{
+                key: value
+                for key, value in metadata.items()
+                if key
+                not in replay_fields.keys() | transient_fields | {"artifact_sha256"}
+            },
+            "artifact_sha256": {
+                name: digest
+                for name, digest in metadata.get("artifact_sha256", {}).items()
+                if name not in generated_files
+            },
+        }
+
+    retained_snapshot = Snapshot(candidate.snapshot_id, directory, retained)
+    if (
+        frozen(retained) != frozen(candidate.metadata)
+        or (directory / "included_games.csv").read_bytes()
+        != (candidate.directory / "included_games.csv").read_bytes()
+    ):
+        raise ValueError(
+            f"Snapshot {candidate.snapshot_id} already exists with different frozen metadata"
+        )
+
+    if variant is not None:
+        validate_priorless_replay(directory, candidate.directory)
+        return retained_snapshot
+
+    for key, filename in replay_fields.items():
+        if key != "posterior_pmfs_sha256" and key not in candidate.metadata:
+            continue
+        previous = _pmfs(directory / filename)
+        current = _pmfs(candidate.directory / filename)
+        if key in candidate.metadata and retained.get(key) != posterior_pmfs_sha256(
+            previous
+        ):
+            raise ValueError(
+                f"Snapshot {candidate.snapshot_id} retained PMF hash mismatch"
+            )
+        if previous.keys() != current.keys() or any(
+            pmf.shape != current[team].shape
+            or not np.allclose(pmf, current[team], atol=1e-8, rtol=0)
+            for team, pmf in previous.items()
+        ):
+            raise ValueError(f"Snapshot {candidate.snapshot_id} PMF replay differs")
+    return retained_snapshot
 
 
 def _configured_snapshot(
@@ -520,14 +597,17 @@ def _report(
 
 
 def _publication_comparisons(
-    root: Path, config: dict[str, Any]
+    root: Path, config: dict[str, Any], *, current_slot: str | None = None
 ) -> tuple[list[PublicationComparison], dict[str, Path]]:
     slots = publication_slot_metadata(config)
     comparisons: list[PublicationComparison] = []
     sources: dict[str, Path] = {}
     for entry in config.get("snapshots", []):
         source = root / entry["source"]
-        metadata = _load_json(source / "metadata.json")
+        metadata_path = source / "metadata.json"
+        if entry["publication_slot"] == current_slot and not metadata_path.is_file():
+            continue
+        metadata = _load_json(metadata_path)
         status, order, _ = slots[entry["publication_slot"]]
         snapshot_id = str(metadata["snapshot_id"])
         comparisons.append(
@@ -576,7 +656,7 @@ def _previous_rows(
     )
     if previous_comparison is None:
         return []
-    _, sources = _publication_comparisons(root, config)
+    _, sources = _publication_comparisons(root, config, current_slot=publication_slot)
     previous = sources[previous_comparison.snapshot_id]
     with (previous / "rankings.csv").open(newline="", encoding="utf-8") as handle:
         return [row for row in csv.DictReader(handle) if row["subdivision"] == "fbs"]
@@ -590,7 +670,9 @@ def _previous_official_comparison(
     season: int,
     publication_slot: str,
 ) -> PublicationComparison | None:
-    comparisons, _ = _publication_comparisons(root, config)
+    comparisons, _ = _publication_comparisons(
+        root, config, current_slot=publication_slot
+    )
     slot_metadata = publication_slot_metadata(config)
     if publication_slot in slot_metadata:
         status, order, _ = slot_metadata[publication_slot]
@@ -980,16 +1062,17 @@ def prepare_weekly_update(
             "output_root": temporary,
             "generation_timestamp": requested,
         }
-        context = build_snapshot(prior_family="context", **common)
-        history = build_snapshot(prior_family="history", **common)
-        _same_evidence(context, history)
-        final_context_path = (
-            root
-            / "data/processed/snapshots"
-            / str(season)
-            / context.snapshot_id
-            / "predictive/context"
-        )
+        snapshot_root = root / "data/processed/snapshots"
+
+        def destination(snapshot: Snapshot) -> Path:
+            return snapshot_root / snapshot.directory.relative_to(temporary)
+
+        staged_context = build_snapshot(prior_family="context", **common)
+        staged_history = build_snapshot(prior_family="history", **common)
+        _same_evidence(staged_context, staged_history)
+        final_context_path = destination(staged_context)
+        context = _retained_snapshot(staged_context, final_context_path)
+        history = _retained_snapshot(staged_history, destination(staged_history))
         performance = build_performance_snapshot(
             context,
             root=root,
@@ -997,16 +1080,12 @@ def prepare_weekly_update(
             source_context_path=final_context_path,
             generation_timestamp=requested,
         )
-        validate_performance_against_context(context, performance)
         quality_of_record = build_quality_of_record_snapshot(
             context,
             root=root,
             output_root=temporary,
             source_context_path=final_context_path,
             generation_timestamp=requested,
-        )
-        validate_quality_of_record_against_context(
-            context, quality_of_record, root=root
         )
         quality_of_results = build_quality_of_results_snapshot(
             context,
@@ -1015,13 +1094,6 @@ def prepare_weekly_update(
             source_context_path=final_context_path,
             generation_timestamp=requested,
         )
-        validate_quality_of_results_against_context(
-            context,
-            quality_of_results,
-            root=root,
-            source_context_path=final_context_path,
-            require_current=True,
-        )
         priorless = build_priorless_snapshots(
             context,
             root=root,
@@ -1029,6 +1101,31 @@ def prepare_weekly_update(
             source_context_path=final_context_path,
             generation_timestamp=requested,
         )
+        performance, quality_of_record, quality_of_results, *retained_priorless = [
+            _retained_snapshot(snapshot, destination(snapshot))
+            for snapshot in (
+                performance,
+                quality_of_record,
+                quality_of_results,
+                *priorless,
+            )
+        ]
+        priorless = tuple(retained_priorless)
+        validate_performance_against_context(context, performance)
+        validate_quality_of_record_against_context(
+            context, quality_of_record, root=root
+        )
+        validate_quality_of_results_against_context(
+            context,
+            quality_of_results,
+            root=root,
+            source_context_path=final_context_path,
+            require_current=True,
+        )
+        for snapshot in priorless:
+            validate_priorless_against_context(
+                context, snapshot, root=root, source_context_path=final_context_path
+            )
         report = _report(
             context,
             history,
@@ -1107,105 +1204,44 @@ def prepare_weekly_update(
                 report,
                 priorless=priorless,
             )
-        snapshot_root = root / "data/processed/snapshots"
-        snapshots = (
+        # Install only missing directories after the entire bundle passes preflight.
+        # Moving a parent also installs its staged children.
+        for candidate in (
             context,
             history,
             performance,
             quality_of_record,
             quality_of_results,
             *priorless,
-        )
-        destinations = {
-            snapshot.directory: snapshot_root
-            / snapshot.directory.relative_to(temporary)
-            for snapshot in snapshots
-        }
-        # A snapshot ID is immutable once retained. Preflight every destination
-        # before publishing any members of the bundle.
-        for snapshot in snapshots:
-            final = destinations[snapshot.directory]
-            if not final.exists():
-                continue
-            retained = _load_json(final / "metadata.json")
-            if snapshot is quality_of_results:
-                retained_context = destinations[context.directory]
-                validate_quality_of_results_against_context(
-                    retained_context if retained_context.exists() else context,
-                    final,
-                    root=root,
-                    source_context_path=final_context_path,
-                    require_current=True,
-                )
-                # Context and Results diagnostics both record wall-clock runtime.
-                retained["source_context_diagnostics_sha256"] = snapshot.metadata[
-                    "source_context_diagnostics_sha256"
-                ]
-                retained["artifact_sha256"]["diagnostics.json"] = snapshot.metadata[
-                    "artifact_sha256"
-                ]["diagnostics.json"]
-            if retained != snapshot.metadata:
-                raise ValueError(
-                    f"Snapshot {snapshot.snapshot_id} already exists with different frozen metadata"
-                )
-
-        performance_final = destinations[performance.directory]
-        quality_of_record_final = performance_final / "quality_of_record"
-        quality_of_results_final = performance_final / QUALITY_OF_RESULTS_DIRECTORY
-        priorless_source = priorless[0].directory.parent
-        priorless_final = snapshot_root / priorless_source.relative_to(temporary)
-        for snapshot in priorless:
-            retained = destinations[snapshot.directory]
-            if retained.exists():
-                validate_priorless_against_context(
-                    context, retained, root=root, source_context_path=final_context_path
-                )
-        for source, final in (
-            (context.directory, destinations[context.directory]),
-            (history.directory, destinations[history.directory]),
-            (performance.directory, performance_final),
-            (priorless_source, priorless_final),
         ):
+            if not candidate.directory.is_relative_to(temporary):
+                continue
+            final = destination(candidate)
             if not final.exists():
                 final.parent.mkdir(parents=True, exist_ok=True)
-                source.rename(final)
-        final_snapshots = [
-            Snapshot(
-                snapshot.snapshot_id,
-                destinations[snapshot.directory],
-                snapshot.metadata,
+                candidate.directory.rename(final)
+        (
+            context,
+            history,
+            performance,
+            quality_of_record,
+            quality_of_results,
+            *installed_priorless,
+        ) = [
+            replace(snapshot, directory=destination(snapshot))
+            if snapshot.directory.is_relative_to(temporary)
+            else snapshot
+            for snapshot in (
+                context,
+                history,
+                performance,
+                quality_of_record,
+                quality_of_results,
+                *priorless,
             )
-            for snapshot in (context, history)
         ]
-        priorless = tuple(
-            Snapshot(
-                snapshot.snapshot_id,
-                priorless_final / snapshot.directory.name,
-                snapshot.metadata,
-            )
-            for snapshot in priorless
-        )
-    context, history = final_snapshots
-    performance = Snapshot(
-        performance.snapshot_id, performance_final, performance.metadata
-    )
-    quality_of_record = Snapshot(
-        quality_of_record.snapshot_id,
-        quality_of_record_final,
-        quality_of_record.metadata,
-    )
-    quality_of_results = Snapshot(
-        quality_of_results.snapshot_id,
-        quality_of_results_final,
-        _load_json(quality_of_results_final / "metadata.json"),
-    )
-    validate_performance_against_context(context, performance)
-    validate_quality_of_record_against_context(context, quality_of_record, root=root)
-    validate_quality_of_results_against_context(
-        context, quality_of_results, root=root, require_current=True
-    )
-    for snapshot in priorless:
-        validate_priorless_against_context(context, snapshot, root=root)
+        priorless = tuple(installed_priorless)
+        priorless_final = priorless[0].directory.parent
     _upsert_publication(
         root=root,
         config_path=config_path,
