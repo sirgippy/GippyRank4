@@ -269,6 +269,18 @@ def validate_convergence(diagnostics: dict[str, Any], config: dict[str, Any]) ->
     )
 
 
+def validate_snapshot_convergence(snapshot: Snapshot, config: dict[str, Any]) -> None:
+    diagnostics = read_json(snapshot.directory / "diagnostics.json")
+    try:
+        require(
+            diagnostics.get("inference") == config["implementation"],
+            "Inference implementation mismatch",
+        )
+        validate_convergence(diagnostics, config)
+    except SnapshotValidationError as error:
+        raise SnapshotValidationError(f"{snapshot.snapshot_id}: {error}") from error
+
+
 def ranking_order(row: dict[str, Any]) -> tuple[bool, float, str, str]:
     return (
         not row["rated"],

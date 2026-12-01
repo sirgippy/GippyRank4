@@ -42,6 +42,7 @@ from gippyrank.snapshot_artifacts import (
     validate_convergence,
     validate_pmfs,
     validate_ranking_artifacts,
+    validate_snapshot_convergence,
     write_json,
     write_ranking_artifacts,
 )
@@ -133,6 +134,12 @@ def _rankings(
     return summarize_rankings(inputs.rankings, inputs.counts, pmfs)
 
 
+def _publication_inputs(context: Snapshot, root: Path) -> PriorlessInputs:
+    inputs = freeze_priorless_inputs(context, root)
+    validate_snapshot_convergence(context, inputs.configuration)
+    return inputs
+
+
 def validate_priorless_snapshot(output: Snapshot | Path) -> PriorlessInputs:
     """Validate retained outputs against the standalone inference contract."""
     snapshot = as_snapshot(output)
@@ -199,7 +206,7 @@ def validate_priorless_against_context(
     """Validate the separate publication pairing against retained Predictive Context."""
     context_snapshot, output_snapshot = as_snapshot(context), as_snapshot(output)
     inputs = validate_priorless_snapshot(output_snapshot)
-    expected = freeze_priorless_inputs(context_snapshot, root)
+    expected = _publication_inputs(context_snapshot, root)
     require(
         inputs.document == expected.document,
         "Priorless frozen inputs differ from paired Context",
@@ -261,7 +268,7 @@ def build_priorless_snapshots(
 ) -> tuple[Snapshot, ...]:
     """Freeze the inputs once and build a publication bundle from them."""
     context_snapshot = as_snapshot(context)
-    inputs = freeze_priorless_inputs(context_snapshot, root)
+    inputs = _publication_inputs(context_snapshot, root)
     directory = priorless_directory(
         context_snapshot, output_root or root / "data/processed/snapshots"
     )

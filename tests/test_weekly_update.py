@@ -1329,6 +1329,53 @@ def test_priorless_inputs_and_replay_work_without_context_artifacts(
         )
 
 
+def test_priorless_publication_requires_converged_context(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.priorless_snapshot import replay_priorless_snapshot
+    from gippyrank.site_data import SiteDataValidationError, build_site_data
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    diagnostics_path = update.context.directory / "diagnostics.json"
+    diagnostics = json.loads(diagnostics_path.read_bytes())
+    diagnostics["converged"] = False
+    diagnostics_path.write_text(json.dumps(diagnostics))
+    reason = f"{update.context.snapshot_id}: Inference did not converge"
+
+    replay_priorless_snapshot(update.priorless[0], root / "standalone-replay")
+    config = json.loads((root / "site/publish_config.json").read_bytes())
+    sources = {
+        snapshot.directory.relative_to(root).as_posix()
+        for snapshot in (update.context, *update.priorless)
+    }
+    config["snapshots"] = [
+        entry for entry in config["snapshots"] if entry["source"] in sources
+    ]
+    paired_config = root / "site/paired-publication.json"
+    paired_config.write_text(json.dumps(config))
+    with pytest.raises(SiteDataValidationError, match=reason):
+        build_site_data(
+            root=root, config_path=paired_config, output_directory=root / "export"
+        )
+
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+
+    # Reconstruction must also check Context before generating missing outputs.
+    shutil.rmtree(update.priorless[0].directory.parent)
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+    assert not update.priorless[0].directory.parent.exists()
+
+
 @pytest.mark.parametrize(
     "damage", ["metadata", "removed variant", "inputs", "updated metadata and artifact"]
 )
@@ -1379,7 +1426,9 @@ def test_stale_priorless_replay_assurance_is_discarded(
     assert len(blockers) == 1 and "quality_of_play" in blockers[0]
 
 
-@pytest.mark.parametrize("damage", ["ranking", "history_team_seasons"])
+@pytest.mark.parametrize(
+    "damage", ["ranking", "history_team_seasons", "history_diagnostics"]
+)
 def test_failed_same_cutoff_promotion_preserves_published_exports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
 ) -> None:
@@ -1400,11 +1449,21 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
         rows[0]["expected_rank"] = "1.9876"
         _write_csv(artifact, list(rows[0]), rows)
         error, reason = SiteDataValidationError, "PMF expected rank disagrees"
-    else:
+    elif damage == "history_team_seasons":
         artifact = interim.history.directory / "team_seasons.json"
         original = artifact.read_bytes()
         artifact.unlink()
         error, reason = PublicationDataError, "team-season prediction source is invalid"
+    else:
+        artifact = interim.history.directory / "diagnostics.json"
+        original = artifact.read_bytes()
+        diagnostics = json.loads(original)
+        diagnostics["converged"] = False
+        artifact.write_text(json.dumps(diagnostics))
+        error, reason = (
+            ValueError,
+            f"{interim.history.snapshot_id}: Inference did not converge",
+        )
 
     config = root / "site/publish_config.json"
     before = config.read_bytes()
@@ -1418,6 +1477,69 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
 
     artifact.write_bytes(original)
     assert prepare_weekly_update(season=2026, root=root, official=True).published
+
+
+@pytest.mark.parametrize("damage", ["blocked slot", "missing variant"])
+def test_validate_priorless_rejects_partial_reconstruction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    prepare_weekly_update(season=2026, root=root)
+    timestamp = datetime(2026, 9, 13, 15, tzinfo=UTC)
+    prepare_weekly_update(season=2026, root=root)
+    report = backfill_priorless(root=root)
+    damaged = report["publications"][0]
+    previous = [
+        {
+            "publication_slot": entry["publication_slot"],
+            "variants": {
+                variant: {"retained_metadata_sha256": detail["metadata_sha256"]}
+                for variant, detail in entry["variants"].items()
+            },
+        }
+        for entry in report["publications"]
+    ]
+    if damage == "blocked slot":
+        reason = "Context inputs failed validation"
+        damaged.update(validation_status="blocked", error=reason)
+        del damaged["variants"]
+        report["status"] = "blocked"
+        report["blockers"] = [f"{damaged['publication_slot']}: {reason}"]
+        expected = previous[1:]
+    else:
+        reason = "reconstruction inventory must contain all three Priorless variants"
+        del damaged["variants"]["quality_of_play"]
+        expected = [
+            {
+                **previous[0],
+                "variants": {
+                    variant: previous[0]["variants"][variant]
+                    for variant in damaged["variants"]
+                },
+            },
+            previous[1],
+        ]
+
+    audit = root / "data/processed/priorless_backfill"
+    (audit / "manifest.json").write_text(json.dumps(report))
+    validation_path = audit / "validation.json"
+    validation_path.write_text(json.dumps({"deterministic_replay": previous}))
+    script = root / "scripts/validate_priorless.py"
+    script.parent.mkdir()
+    shutil.copyfile(ROOT / "scripts/validate_priorless.py", script)
+    result = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, check=False
+    )
+
+    assert result.returncode != 0
+    assert f"{damaged['publication_slot']}: {reason}" in result.stderr
+    assert json.loads(validation_path.read_bytes())["deterministic_replay"] == expected
 
 
 def test_same_cutoff_restores_missing_variants_in_retained_families(

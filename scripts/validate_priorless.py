@@ -12,6 +12,7 @@ import numpy as np
 from gippyrank.performance_snapshot import _as_snapshot, _pmfs, _read_json
 from gippyrank.posterior.parity import parity
 from gippyrank.posterior.snapshots import _read_included_game_rows, sha256
+from gippyrank.priorless import PRIORLESS_EVIDENCE_MODES
 from gippyrank.priorless_snapshot import (
     PRIORLESS_ARTIFACTS,
     priorless_directory,
@@ -281,9 +282,24 @@ if __name__ == "__main__":
         # Persist invalidation before other checks can fail on the same damage.
         saved["deterministic_replay"] = kept
         write_json(previous, saved, sort_keys=True)
-    if blockers:
+    reconstruction_blockers = list(report["blockers"])
+    for entry in report["publications"]:
+        slot = entry["publication_slot"]
+        if entry["validation_status"] != "valid":
+            reason = entry.get("error", "reconstruction did not validate")
+            reconstruction_blockers.append(f"{slot}: {reason}")
+        elif entry["variants"].keys() != PRIORLESS_EVIDENCE_MODES.keys():
+            reconstruction_blockers.append(
+                f"{slot}: reconstruction inventory must contain all three Priorless variants"
+            )
+    if report["status"] != "complete" and not reconstruction_blockers:
+        reconstruction_blockers.append("Reconstruction did not complete")
+    if not report["publications"]:
+        reconstruction_blockers.append("Reconstruction inventory has no publications")
+    if reconstruction_blockers or blockers:
         raise ValueError(
-            "Replay inventory verification failed:\n" + "\n".join(blockers)
+            "Replay inventory verification failed:\n"
+            + "\n".join(dict.fromkeys([*reconstruction_blockers, *blockers]))
         )
 
     selected, _ = load_publish_config(ROOT / "site/publish_config.json", ROOT)

@@ -50,7 +50,7 @@ _COMPATIBLE_SOURCE_HASHES: dict[str, tuple[str, str]] = {
 # Require their audited bytes along with the compatible predecessor source.
 EXTRACTED_SOURCE_HASHES = {
     "src/gippyrank/posterior/parity.py": "64e5cb843276e1f173f98888c89ab8f269f50280d3b254d8806e516cdfda9c90",
-    "src/gippyrank/snapshot_artifacts.py": "b0ec0c3c75916f5a56863b385658d57b0d2ebbb28b0717efa0f432fd022cc246",
+    "src/gippyrank/snapshot_artifacts.py": "f3e387a20ac7376e5fb9bf966a32d1bb886ff9615c346f96aa4c2824e8399f42",
 }
 _EXTRACTED_FROM = {
     "src/gippyrank/posterior/parity.py": "src/gippyrank/research/issue_265_real_seasons.py",

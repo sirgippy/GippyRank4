@@ -50,6 +50,10 @@ from gippyrank.site_data import (
     publication_slot_metadata,
     resolve_previous_official,
 )
+from gippyrank.snapshot_artifacts import (
+    retained_configuration,
+    validate_snapshot_convergence,
+)
 
 # Slot IDs are used in report paths and automation branch names.  Keep explicit
 # IDs conservative while retaining compatibility with the existing date and
@@ -294,6 +298,11 @@ def _retained_snapshot(candidate: Snapshot, directory: Path) -> Snapshot:
     if variant is not None:
         validate_priorless_replay(directory, candidate.directory)
         return retained_snapshot
+
+    if retained["ranking_family"] == "predictive":
+        validate_snapshot_convergence(
+            retained_snapshot, retained_configuration(retained_snapshot)
+        )
 
     for key, filename in replay_fields.items():
         if key != "posterior_pmfs_sha256" and key not in candidate.metadata:
