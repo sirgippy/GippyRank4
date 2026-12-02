@@ -21,15 +21,15 @@ from gippyrank.priorless_snapshot import (
     validate_priorless_against_context,
     validate_priorless_replay,
 )
-from gippyrank.ranking_variants import performance_variant
+from gippyrank.ranking_variants import performance_variant, ranking_variant
 from gippyrank.research.issue_295_checkpoints import load_frozen_current
 from gippyrank.research.issue_295_network import expected_rank
 from gippyrank.research.issue_295_neutral import OUTPUT, read_jsonl
 from gippyrank.research.issue_295_rankings import compare_rankings, pmf_population
 from gippyrank.site_data import (
+    _parse_publish_config,
     _retained_publications,
     build_fbs_conference_map,
-    load_publish_config,
 )
 from gippyrank.snapshot_artifacts import artifact_hashes, write_json
 
@@ -197,7 +197,8 @@ def authenticate_retained_snapshot(root: Path, variant: str, detail: dict) -> st
         raise ValueError(f"{directory}: retained metadata hash differs from inventory")
     metadata = _read_json(metadata_path)
     if (
-        metadata["ranking_variant"] != variant
+        metadata["ranking_family"] != "priorless"
+        or metadata["ranking_variant"] != variant
         or any(
             metadata[key] != detail[key]
             for key in (
@@ -239,25 +240,36 @@ def retain_replay_assurances(
     return kept, blockers
 
 
-def replay_publication(publication: dict) -> dict:
+def replay_publication(publication: dict) -> tuple[dict, list[str]]:
+    slot = publication["publication_slot"]
+    replay = {}
+    blockers = []
     with tempfile.TemporaryDirectory(prefix="gippyrank-priorless-replay-") as temp:
-        replay = {}
         for variant, detail in publication["variants"].items():
-            retained_hash = authenticate_retained_snapshot(ROOT, variant, detail)
-            reference = ROOT / detail["source"]
-            result = replay_priorless_snapshot(reference, Path(temp) / variant)
-            replay[variant] = {
-                "retained_metadata_sha256": retained_hash,
-                "replayed_metadata_sha256": sha256(result.directory / "metadata.json"),
-                **validate_priorless_replay(reference, result.directory),
-            }
-    return {
-        "publication_slot": publication["publication_slot"],
-        "variants": replay,
-    }
+            try:
+                retained_hash = authenticate_retained_snapshot(ROOT, variant, detail)
+                reference = ROOT / detail["source"]
+                result = replay_priorless_snapshot(reference, Path(temp) / variant)
+                replay[variant] = {
+                    "retained_metadata_sha256": retained_hash,
+                    "replayed_metadata_sha256": sha256(
+                        result.directory / "metadata.json"
+                    ),
+                    **validate_priorless_replay(reference, result.directory),
+                }
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                RuntimeError,
+                ArithmeticError,
+            ) as error:
+                blockers.append(f"{slot}/{variant}: {error}")
+    return {"publication_slot": slot, "variants": replay}, blockers
 
 
-if __name__ == "__main__":
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--replay-workers",
@@ -304,16 +316,20 @@ if __name__ == "__main__":
         reconstruction_blockers.append("Reconstruction did not complete")
     if not report["publications"]:
         reconstruction_blockers.append("Reconstruction inventory has no publications")
-    if reconstruction_blockers or blockers:
-        raise ValueError(
-            "Replay inventory verification failed:\n"
-            + "\n".join(dict.fromkeys([*reconstruction_blockers, *blockers]))
-        )
-
-    selected, _ = load_publish_config(ROOT / "site/publish_config.json", ROOT)
-    metadata = {
-        item.source: _read_json(item.source / "metadata.json") for item in selected
-    }
+    selected, _ = _parse_publish_config(
+        _read_json(ROOT / "site/publish_config.json"),
+        ROOT,
+        check_source_directories=False,
+    )
+    metadata = {}
+    for source in dict.fromkeys(item.source for item in selected):
+        try:
+            metadata[source] = _read_json(source / "metadata.json")
+        except (OSError, ValueError) as error:
+            blockers.append(
+                f"{source}: cannot read configured snapshot metadata: {error}"
+            )
+    selected = [item for item in selected if item.source in metadata]
     selected, _ = _retained_publications(selected, metadata)
     eligible_slots = {
         item.publication_slot
@@ -325,22 +341,55 @@ if __name__ == "__main__":
     }
     missing_slots = eligible_slots - slot_counts.keys()
     unexpected_slots = slot_counts.keys() - eligible_slots
-    eligible_replay = [
-        entry for entry in kept if entry["publication_slot"] in eligible_slots
-    ]
+    registered = defaultdict(list)
+    for item in selected:
+        if (
+            item.publication_slot in eligible_slots
+            and metadata[item.source]["ranking_family"] == "priorless"
+        ):
+            registered[
+                item.publication_slot, ranking_variant(metadata[item.source])
+            ].append(item.source)
+    mismatches = {
+        (slot, variant)
+        for entry in valid
+        if (slot := entry["publication_slot"]) in eligible_slots
+        for variant, detail in entry["variants"].items()
+        if registered[slot, variant] != [ROOT / detail["source"]]
+    }
+    eligible_replay = []
+    for entry in kept:
+        slot = entry["publication_slot"]
+        variants = {
+            variant: result
+            for variant, result in entry["variants"].items()
+            if (slot, variant) not in mismatches
+        }
+        if slot in eligible_slots and variants:
+            eligible_replay.append({"publication_slot": slot, "variants": variants})
     if eligible_replay != kept:
         saved["deterministic_replay"] = eligible_replay
         write_json(previous, saved, sort_keys=True)
-    if missing_slots or unexpected_slots:
-        coverage_blockers = [
+    coverage_blockers = (
+        [
             f"{slot}: retained Context publication missing from reconstruction inventory"
             for slot in sorted(missing_slots)
-        ] + [
+        ]
+        + [
             f"{slot}: reconstruction inventory has no eligible retained Context publication"
             for slot in sorted(unexpected_slots)
         ]
+        + [
+            f"{slot}/{variant}: reconstruction source must match exactly one retained publish configuration entry"
+            for slot, variant in sorted(mismatches)
+        ]
+    )
+    if reconstruction_blockers or blockers or coverage_blockers:
         raise ValueError(
-            "Replay inventory verification failed:\n" + "\n".join(coverage_blockers)
+            "Replay inventory verification failed:\n"
+            + "\n".join(
+                dict.fromkeys([*reconstruction_blockers, *blockers, *coverage_blockers])
+            )
         )
     matched = {
         (item.publication_slot, variant): item.source
@@ -357,10 +406,27 @@ if __name__ == "__main__":
         "frozen_issue_295_parity": frozen_parity(),
         "representative_checkpoints": describe(checkpoints, matched),
     }
+    replay_blockers = []
     if args.replay_workers:
+        if "deterministic_replay" in saved:
+            # An interrupted replay must not leave the superseded assurances in place.
+            del saved["deterministic_replay"]
+            write_json(previous, saved, sort_keys=True)
+        results["deterministic_replay"] = []
         with ProcessPoolExecutor(max_workers=args.replay_workers) as pool:
-            results["deterministic_replay"] = list(pool.map(replay_publication, valid))
-    elif kept:
-        results["deterministic_replay"] = kept
+            for result, errors in pool.map(replay_publication, valid):
+                if result["variants"]:
+                    results["deterministic_replay"].append(result)
+                replay_blockers.extend(errors)
+    elif eligible_replay:
+        results["deterministic_replay"] = eligible_replay
     write_json(previous, results, sort_keys=True)
+    if replay_blockers:
+        raise ValueError(
+            "Fresh replay validation failed:\n" + "\n".join(replay_blockers)
+        )
     print(json.dumps(results["frozen_issue_295_parity"], indent=2))
+
+
+if __name__ == "__main__":
+    main()

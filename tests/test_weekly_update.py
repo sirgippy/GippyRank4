@@ -1376,6 +1376,50 @@ def test_priorless_publication_requires_converged_context(
     assert not update.priorless[0].directory.parent.exists()
 
 
+@pytest.mark.parametrize("damage", ["missing", "population", "digest"])
+def test_priorless_publication_requires_valid_context_posterior(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.priorless_snapshot import (
+        replay_priorless_snapshot,
+        validate_priorless_against_context,
+    )
+    from gippyrank.snapshot_artifacts import read_pmfs, write_pmfs
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    path = update.context.directory / "posterior_pmfs.csv"
+    if damage == "missing":
+        path.unlink()
+        error, reason = FileNotFoundError, "posterior_pmfs.csv"
+    else:
+        pmfs = read_pmfs(path)
+        if damage == "population":
+            del pmfs["1"]
+            reason = "Paired Context posterior population mismatch"
+        else:
+            assert pmfs["1"][0] != pmfs["1"][1]
+            pmfs["1"] = pmfs["1"][::-1]
+            reason = "Context posterior hash mismatch"
+        error = ValueError
+        write_pmfs(path, pmfs)
+
+    snapshot = update.priorless[0]
+    replay_priorless_snapshot(snapshot, root / "standalone-replay")
+    with pytest.raises(error, match=reason):
+        validate_priorless_against_context(update.context, snapshot, root=root)
+    shutil.rmtree(snapshot.directory.parent)
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+    assert not snapshot.directory.parent.exists()
+
+
 @pytest.mark.parametrize(
     "damage", ["metadata", "removed variant", "inputs", "updated metadata and artifact"]
 )
@@ -1437,6 +1481,8 @@ def test_stale_priorless_replay_assurance_is_discarded(
         "record_iterations",
         "record_max_message_delta",
         "record_inference",
+        "record_eligible_games",
+        "record_eligible_evidence_count",
     ],
 )
 def test_failed_same_cutoff_promotion_preserves_published_exports(
@@ -1489,6 +1535,17 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
         )
         _write_csv(artifact, list(rows[0]), rows)
         error, reason = ValueError, "retained display ranks disagree with replay"
+    elif damage.startswith("record_eligible_"):
+        artifact = interim.quality_of_record.directory / "rankings.csv"
+        original = artifact.read_bytes()
+        with artifact.open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        field = damage.removeprefix("record_")
+        row = next(row for row in rows if row["team_id"] == "1")
+        assert row[field] == "1"
+        row[field] = "47"
+        _write_csv(artifact, list(rows[0]), rows)
+        error, reason = ValueError, f"retained {field} disagrees with replay"
     else:
         snapshot = interim.quality_of_record
         artifact = snapshot.directory / "diagnostics.json"
@@ -1546,7 +1603,7 @@ def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
     assert weekly_update._rows(retained)[0]["team_id"] == "a"
     assert weekly_update._rows(fresh)[0]["team_id"] == "b"
 
-    weekly_update._validate_retained_ranking_order(
+    weekly_update._validate_retained_rankings(
         retained, fresh, retained_pmfs, fresh_pmfs
     )
 
@@ -1559,6 +1616,9 @@ def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
         "missing slot",
         "duplicate slot",
         "unexpected slot",
+        "unregistered variant",
+        "different registered source",
+        "missing registered source",
     ],
 )
 def test_validate_priorless_rejects_partial_reconstruction(
@@ -1614,11 +1674,36 @@ def test_validate_priorless_rejects_partial_reconstruction(
         reason = "duplicate publication in reconstruction inventory"
         report["publications"].append(damaged)
         expected = previous[1:]
-    else:
+    elif damage == "unexpected slot":
         reason = "reconstruction inventory has no eligible retained Context publication"
         damaged["publication_slot"] = "2026-unconfigured"
         previous[0]["publication_slot"] = damaged["publication_slot"]
         expected = previous[1:]
+    else:
+        variant = "quality_of_play"
+        source = damaged["variants"][variant]["source"]
+        config_path = root / "site/publish_config.json"
+        config = json.loads(config_path.read_bytes())
+        item = next(entry for entry in config["snapshots"] if entry["source"] == source)
+        if damage == "unregistered variant":
+            config["snapshots"].remove(item)
+        else:
+            if damage == "different registered source":
+                shutil.copytree(root / source, root / "different-source")
+            item["source"] = "different-source"
+        config_path.write_text(json.dumps(config))
+        reason = f"{damaged['publication_slot']}/{variant}: reconstruction source must match exactly one retained publish configuration entry"
+        expected = [
+            {
+                **previous[0],
+                "variants": {
+                    name: assurance
+                    for name, assurance in previous[0]["variants"].items()
+                    if name != variant
+                },
+            },
+            previous[1],
+        ]
 
     audit = root / "data/processed/priorless_backfill"
     (audit / "manifest.json").write_text(json.dumps(report))
@@ -1632,8 +1717,79 @@ def test_validate_priorless_rejects_partial_reconstruction(
     )
 
     assert result.returncode != 0
-    assert f"{damaged['publication_slot']}: {reason}" in result.stderr
+    assert reason in result.stderr
     assert json.loads(validation_path.read_bytes())["deterministic_replay"] == expected
+
+
+def test_failed_fresh_replay_discards_previous_assurance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from contextlib import nullcontext
+
+    from gippyrank import priorless_snapshot
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    backfill_priorless(root=root)
+    path = root / "data/processed/priorless_backfill/validation.json"
+    validate = runpy.run_path(str(ROOT / "scripts/validate_priorless.py"))["main"]
+    scope = validate.__globals__
+    monkeypatch.setitem(scope, "ROOT", root)
+    monkeypatch.setitem(scope, "frozen_parity", dict)
+    monkeypatch.setitem(
+        scope,
+        "ProcessPoolExecutor",
+        lambda **_: nullcontext(SimpleNamespace(map=map)),
+    )
+    fresh = ["validate_priorless.py", "--replay-workers", "1"]
+    monkeypatch.setattr(sys, "argv", fresh)
+    validate()
+    recorded = json.loads(path.read_bytes())["deterministic_replay"][0]["variants"]
+    assert set(recorded) == {
+        "quality_of_play",
+        "quality_of_record",
+        "quality_of_results",
+    }
+
+    infer = priorless_snapshot.infer_priorless
+
+    def changed_inference(teams, games, likelihood, variant, **config):
+        if variant == "quality_of_play":
+            variant = "quality_of_record"
+        return infer(teams, games, likelihood, variant, **config)
+
+    with monkeypatch.context() as regression:
+        regression.setattr(priorless_snapshot, "infer_priorless", changed_inference)
+        with pytest.raises(
+            ValueError,
+            match=f"{update.publication_slot}/quality_of_play: .*replay PMFs",
+        ):
+            validate()
+
+    partial = {
+        variant: value
+        for variant, value in recorded.items()
+        if variant != "quality_of_play"
+    }
+    assert (
+        json.loads(path.read_bytes())["deterministic_replay"][0]["variants"] == partial
+    )
+    monkeypatch.setattr(sys, "argv", ["validate_priorless.py"])
+    validate()
+    assert (
+        json.loads(path.read_bytes())["deterministic_replay"][0]["variants"] == partial
+    )
+
+    monkeypatch.setattr(sys, "argv", fresh)
+    validate()
+    assert (
+        json.loads(path.read_bytes())["deterministic_replay"][0]["variants"] == recorded
+    )
 
 
 def test_same_cutoff_restores_missing_variants_in_retained_families(

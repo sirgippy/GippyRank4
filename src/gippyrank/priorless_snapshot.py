@@ -137,6 +137,13 @@ def _rankings(
 def _publication_inputs(context: Snapshot, root: Path) -> PriorlessInputs:
     inputs = freeze_priorless_inputs(context, root)
     validate_snapshot_convergence(context, inputs.configuration)
+    context_pmfs = read_pmfs(context.directory / "posterior_pmfs.csv")
+    validate_pmfs(context_pmfs, inputs.teams, "Paired Context posterior")
+    require(
+        posterior_pmfs_sha256(context_pmfs)
+        == context.metadata.get("posterior_pmfs_sha256"),
+        f"{context.snapshot_id}: Context posterior hash mismatch",
+    )
     return inputs
 
 

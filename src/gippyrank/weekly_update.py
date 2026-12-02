@@ -250,30 +250,38 @@ def _ranking_signature(snapshot: Snapshot) -> tuple[bytes, bytes]:
     )
 
 
-def _validate_retained_ranking_order(
+def _validate_retained_rankings(
     retained: Snapshot,
     candidate: Snapshot,
     retained_pmfs: dict[str, np.ndarray],
     fresh_pmfs: dict[str, np.ndarray],
 ) -> None:
-    retained_ranks, fresh_ranks = (
+    retained_rows, fresh_rows = (
         {
-            row["team_id"]: row["display_rank"]
+            row["team_id"]: row
             for row in _ranking_rows(
                 snapshot.directory / "rankings.csv", snapshot.metadata
             )
         }
         for snapshot in (retained, candidate)
     )
-    if retained_ranks == fresh_ranks:
-        return
-    rated = {team for team, rank in fresh_ranks.items() if rank != "NR"}
-    if retained_ranks.keys() != fresh_ranks.keys() or rated != {
-        team for team, rank in retained_ranks.items() if rank != "NR"
-    }:
+    if retained_rows.keys() != fresh_rows.keys() or any(
+        retained_rows[team]["rated"] != row["rated"] for team, row in fresh_rows.items()
+    ):
         raise ValueError(
             f"{retained.snapshot_id}: retained ranking population or rated status differs"
         )
+    for team, row in fresh_rows.items():
+        for field in ("eligible_games", "eligible_evidence_count"):
+            if retained_rows[team][field] != row[field]:
+                raise ValueError(
+                    f"{retained.snapshot_id}: retained {field} disagrees with replay for {team}"
+                )
+    retained_ranks = {team: row["display_rank"] for team, row in retained_rows.items()}
+    fresh_ranks = {team: row["display_rank"] for team, row in fresh_rows.items()}
+    if retained_ranks == fresh_ranks:
+        return
+    rated = {team for team, row in fresh_rows.items() if row["rated"]}
     match = parity(
         {team: retained_pmfs[team] for team in fresh_ranks},
         {team: fresh_pmfs[team] for team in fresh_ranks},
@@ -364,9 +372,7 @@ def _retained_snapshot(candidate: Snapshot, directory: Path) -> Snapshot:
         ):
             raise ValueError(f"Snapshot {candidate.snapshot_id} PMF replay differs")
         if key == "posterior_pmfs_sha256":
-            _validate_retained_ranking_order(
-                retained_snapshot, candidate, previous, current
-            )
+            _validate_retained_rankings(retained_snapshot, candidate, previous, current)
     return retained_snapshot
 
 
