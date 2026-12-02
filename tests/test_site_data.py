@@ -2981,10 +2981,12 @@ def test_site_builder_has_no_model_import_path() -> None:
 def test_site_uses_base_safe_relative_paths() -> None:
     index = (ROOT / "site/index.html").read_text(encoding="utf-8")
     app = (ROOT / "site/assets/app.js").read_text(encoding="utf-8")
+    site_data = (ROOT / "site/assets/site-data.js").read_text(encoding="utf-8")
     assert 'href="./assets/style.css"' in index
     assert 'src="./assets/app.js"' in index
     assert 'fetch("./data/manifest.json")' in app
-    assert "fetch(`./${entry.distribution_path}`)" in app
+    assert "fetchSiteData(entry.distribution_path," in app
+    assert "fetch(`./${path}`)" in site_data
     assert "distributionCache" in app
     assert "selectedEntry()?.snapshot_id !== entry.snapshot_id" in app
     assert "publication_slot" in app

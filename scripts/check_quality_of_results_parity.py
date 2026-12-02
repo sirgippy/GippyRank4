@@ -14,11 +14,11 @@ from pathlib import Path
 import numpy as np
 
 from gippyrank.performance_snapshot import _as_snapshot, _pmfs, _summary
+from gippyrank.posterior.parity import parity, validate_pmfs
 from gippyrank.posterior.snapshots import sha256
 from gippyrank.quality_of_results_snapshot import (
     validate_quality_of_results_against_context,
 )
-from gippyrank.research.issue_265_real_seasons import parity, validate_pmfs
 
 ROOT = Path(__file__).resolve().parents[1]
 

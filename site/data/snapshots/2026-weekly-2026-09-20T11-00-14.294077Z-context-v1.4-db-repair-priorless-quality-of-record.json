@@ -1,0 +1,5416 @@
+{
+  "comparison_display_label": "Week 3",
+  "comparison_snapshot_id": "2026-weekly-2026-09-13T12-02-55.255941Z-context-v1.4-db-repair-priorless-quality-of-record",
+  "effective_cutoff": "2026-09-20T11:00:14.294077+00:00",
+  "evidence_mode": "win_loss",
+  "excluded_lower_division_games": 57,
+  "generation_timestamp": "2026-10-04T14:32:58.915448+00:00",
+  "included_game_count": 410,
+  "method": "uniform_prior_inference",
+  "methodology_version": "1.0",
+  "model": "priorless_quality_of_record_v1",
+  "model_version": "1.0",
+  "model_versions": {
+    "priorless": "1.0"
+  },
+  "prior_policy": "globally_uniform",
+  "publication_slot": "2026-09-20",
+  "publication_status": "official",
+  "rank_count": 138,
+  "ranking_family": "priorless",
+  "ranking_variant": "quality_of_record",
+  "rankings": [
+    {
+      "conference": "Big Ten",
+      "display_rank": 1,
+      "eligible_evidence_count": 4,
+      "eligible_games": 4,
+      "expected_rank": 25.04598662733851,
+      "interval_50": [
+        8,
+        36
+      ],
+      "interval_80": [
+        3.0,
+        57.0
+      ],
+      "interval_95": [
+        1,
+        82
+      ],
+      "interval_widths": {
+        "50": 29,
+        "80": 55,
+        "95": 82
+      },
+      "median_rank": 18.0,
+      "mode_rank": 1,
+      "previous_official_rank": 1,
+      "rank_1_probability": 0.03701981736993796,
+      "rank_change": 0,
+      "rank_change_accessible": "Unchanged since Week 3",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "4-0",
+      "team_id": "30",
+      "team_name": "USC",
+      "top10_probability": 0.32103566444542175,
+      "top25_probability": 0.6195386977264739,
+      "top5_probability": 0.17436213073741974
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 2,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 27.742367150807787,
+      "interval_50": [
+        9,
+        41
+      ],
+      "interval_80": [
+        3.0,
+        64.0
+      ],
+      "interval_95": [
+        1,
+        90
+      ],
+      "interval_widths": {
+        "50": 33,
+        "80": 62,
+        "95": 90
+      },
+      "median_rank": 20.0,
+      "mode_rank": 1,
+      "previous_official_rank": 22,
+      "rank_1_probability": 0.03502749319693739,
+      "rank_change": 20,
+      "rank_change_accessible": "Up 20 since Week 3",
+      "rank_change_display": "\u219120",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "57",
+      "team_name": "Florida",
+      "top10_probability": 0.3009921582653223,
+      "top25_probability": 0.5806162581445875,
+      "top5_probability": 0.1641547003478087
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 3,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 28.25023010202381,
+      "interval_50": [
+        9,
+        41
+      ],
+      "interval_80": [
+        4.0,
+        65.0
+      ],
+      "interval_95": [
+        1,
+        90
+      ],
+      "interval_widths": {
+        "50": 33,
+        "80": 62,
+        "95": 90
+      },
+      "median_rank": 21.0,
+      "mode_rank": 1,
+      "previous_official_rank": 13,
+      "rank_1_probability": 0.03305853543798307,
+      "rank_change": 10,
+      "rank_change_accessible": "Up 10 since Week 3",
+      "rank_change_display": "\u219110",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "333",
+      "team_name": "Alabama",
+      "top10_probability": 0.2883037509152144,
+      "top25_probability": 0.5688230603129246,
+      "top5_probability": 0.15592925088342327
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 4,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 28.435663516693165,
+      "interval_50": [
+        9,
+        42
+      ],
+      "interval_80": [
+        4.0,
+        65.0
+      ],
+      "interval_95": [
+        1,
+        90
+      ],
+      "interval_widths": {
+        "50": 34,
+        "80": 62,
+        "95": 90
+      },
+      "median_rank": 21.0,
+      "mode_rank": 1,
+      "previous_official_rank": 2,
+      "rank_1_probability": 0.032095885835429036,
+      "rank_change": -2,
+      "rank_change_accessible": "Down 2 since Week 3",
+      "rank_change_display": "\u21932",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "150",
+      "team_name": "Duke",
+      "top10_probability": 0.28274548874216177,
+      "top25_probability": 0.5641943213088022,
+      "top5_probability": 0.15210543854557385
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 5,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 28.537110409719833,
+      "interval_50": [
+        9,
+        42
+      ],
+      "interval_80": [
+        4.0,
+        65.0
+      ],
+      "interval_95": [
+        1,
+        90
+      ],
+      "interval_widths": {
+        "50": 34,
+        "80": 62,
+        "95": 90
+      },
+      "median_rank": 21.0,
+      "mode_rank": 1,
+      "previous_official_rank": 17,
+      "rank_1_probability": 0.03215297399395132,
+      "rank_change": 12,
+      "rank_change_accessible": "Up 12 since Week 3",
+      "rank_change_display": "\u219112",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "251",
+      "team_name": "Texas",
+      "top10_probability": 0.28368961969296275,
+      "top25_probability": 0.5637481537059766,
+      "top5_probability": 0.15256551060186704
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 6,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 28.58165761155945,
+      "interval_50": [
+        9,
+        42
+      ],
+      "interval_80": [
+        4.0,
+        65.0
+      ],
+      "interval_95": [
+        1,
+        90
+      ],
+      "interval_widths": {
+        "50": 34,
+        "80": 62,
+        "95": 90
+      },
+      "median_rank": 21.0,
+      "mode_rank": 1,
+      "previous_official_rank": 8,
+      "rank_1_probability": 0.03246223718175361,
+      "rank_change": 2,
+      "rank_change_accessible": "Up 2 since Week 3",
+      "rank_change_display": "\u21912",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "130",
+      "team_name": "Michigan",
+      "top10_probability": 0.28536876547565826,
+      "top25_probability": 0.5643326664038807,
+      "top5_probability": 0.15378048077556122
+    },
+    {
+      "conference": "FBS Independents",
+      "display_rank": 7,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 29.334710859667357,
+      "interval_50": [
+        9,
+        43
+      ],
+      "interval_80": [
+        4.0,
+        67.0
+      ],
+      "interval_95": [
+        1,
+        92
+      ],
+      "interval_widths": {
+        "50": 35,
+        "80": 64,
+        "95": 92
+      },
+      "median_rank": 22.0,
+      "mode_rank": 1,
+      "previous_official_rank": 11,
+      "rank_1_probability": 0.031164543673731896,
+      "rank_change": 4,
+      "rank_change_accessible": "Up 4 since Week 3",
+      "rank_change_display": "\u21914",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "87",
+      "team_name": "Notre Dame",
+      "top10_probability": 0.2754510048832346,
+      "top25_probability": 0.5512868835296847,
+      "top5_probability": 0.14793701872478565
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 8,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 29.57323266902509,
+      "interval_50": [
+        9,
+        44
+      ],
+      "interval_80": [
+        4.0,
+        68.0
+      ],
+      "interval_95": [
+        1,
+        93
+      ],
+      "interval_widths": {
+        "50": 36,
+        "80": 65,
+        "95": 93
+      },
+      "median_rank": 22.0,
+      "mode_rank": 1,
+      "previous_official_rank": 16,
+      "rank_1_probability": 0.03187018631899586,
+      "rank_change": 8,
+      "rank_change_accessible": "Up 8 since Week 3",
+      "rank_change_display": "\u21918",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "344",
+      "team_name": "Mississippi State",
+      "top10_probability": 0.27739611080448406,
+      "top25_probability": 0.5500537519700779,
+      "top5_probability": 0.15010908846388923
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 9,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 29.62356785313812,
+      "interval_50": [
+        9,
+        44
+      ],
+      "interval_80": [
+        4.0,
+        68.0
+      ],
+      "interval_95": [
+        1,
+        93
+      ],
+      "interval_widths": {
+        "50": 36,
+        "80": 65,
+        "95": 93
+      },
+      "median_rank": 22.0,
+      "mode_rank": 1,
+      "previous_official_rank": 23,
+      "rank_1_probability": 0.031705990518629906,
+      "rank_change": 14,
+      "rank_change_accessible": "Up 14 since Week 3",
+      "rank_change_display": "\u219114",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "145",
+      "team_name": "Ole Miss",
+      "top10_probability": 0.27776509059431903,
+      "top25_probability": 0.5499345446964108,
+      "top5_probability": 0.14990309461041004
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 10,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 30.01899529108601,
+      "interval_50": [
+        9,
+        44
+      ],
+      "interval_80": [
+        4.0,
+        69.0
+      ],
+      "interval_95": [
+        1,
+        95
+      ],
+      "interval_widths": {
+        "50": 36,
+        "80": 66,
+        "95": 95
+      },
+      "median_rank": 22.0,
+      "mode_rank": 1,
+      "previous_official_rank": 21,
+      "rank_1_probability": 0.031632338807613354,
+      "rank_change": 11,
+      "rank_change_accessible": "Up 11 since Week 3",
+      "rank_change_display": "\u219111",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "2390",
+      "team_name": "Miami",
+      "top10_probability": 0.27555879235422887,
+      "top25_probability": 0.5460075311966275,
+      "top5_probability": 0.14907151667238025
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 11,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 31.254559168461387,
+      "interval_50": [
+        10,
+        46
+      ],
+      "interval_80": [
+        4.0,
+        70.0
+      ],
+      "interval_95": [
+        1,
+        95
+      ],
+      "interval_widths": {
+        "50": 37,
+        "80": 67,
+        "95": 95
+      },
+      "median_rank": 24.0,
+      "mode_rank": 1,
+      "previous_official_rank": 5,
+      "rank_1_probability": 0.028080856778195,
+      "rank_change": -6,
+      "rank_change_accessible": "Down 6 since Week 3",
+      "rank_change_display": "\u21936",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "213",
+      "team_name": "Penn State",
+      "top10_probability": 0.25265867875712456,
+      "top25_probability": 0.5199943133017045,
+      "top5_probability": 0.13432367777255308
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 12,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 32.25182034053092,
+      "interval_50": [
+        11,
+        48
+      ],
+      "interval_80": [
+        4.0,
+        72.0
+      ],
+      "interval_95": [
+        1,
+        97
+      ],
+      "interval_widths": {
+        "50": 38,
+        "80": 69,
+        "95": 97
+      },
+      "median_rank": 25.0,
+      "mode_rank": 1,
+      "previous_official_rank": 3,
+      "rank_1_probability": 0.027128948038723833,
+      "rank_change": -9,
+      "rank_change_accessible": "Down 9 since Week 3",
+      "rank_change_display": "\u21939",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "26",
+      "team_name": "UCLA",
+      "top10_probability": 0.24402009731140525,
+      "top25_probability": 0.5056892929886146,
+      "top5_probability": 0.12968307015588798
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 13,
+      "eligible_evidence_count": 4,
+      "eligible_games": 4,
+      "expected_rank": 33.54607879485928,
+      "interval_50": [
+        12,
+        50
+      ],
+      "interval_80": [
+        5.0,
+        73.0
+      ],
+      "interval_95": [
+        2,
+        97
+      ],
+      "interval_widths": {
+        "50": 39,
+        "80": 69,
+        "95": 96
+      },
+      "median_rank": 27.0,
+      "mode_rank": 1,
+      "previous_official_rank": 12,
+      "rank_1_probability": 0.024604437958488497,
+      "rank_change": -1,
+      "rank_change_accessible": "Down 1 since Week 3",
+      "rank_change_display": "\u21931",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "4-0",
+      "team_id": "2449",
+      "team_name": "North Dakota State",
+      "top10_probability": 0.22562973395908506,
+      "top25_probability": 0.48158724189268803,
+      "top5_probability": 0.11859918094097222
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 14,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 33.87437701269165,
+      "interval_50": [
+        11,
+        51
+      ],
+      "interval_80": [
+        4.0,
+        76.0
+      ],
+      "interval_95": [
+        1,
+        101
+      ],
+      "interval_widths": {
+        "50": 41,
+        "80": 73,
+        "95": 101
+      },
+      "median_rank": 26.0,
+      "mode_rank": 1,
+      "previous_official_rank": 37,
+      "rank_1_probability": 0.02626793708866313,
+      "rank_change": 23,
+      "rank_change_accessible": "Up 23 since Week 3",
+      "rank_change_display": "\u219123",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "252",
+      "team_name": "BYU",
+      "top10_probability": 0.23583773768414273,
+      "top25_probability": 0.48805763284720327,
+      "top5_probability": 0.12546301119229947
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 15,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 34.673107840571745,
+      "interval_50": [
+        12,
+        52
+      ],
+      "interval_80": [
+        5.0,
+        76.0
+      ],
+      "interval_95": [
+        2,
+        100
+      ],
+      "interval_widths": {
+        "50": 41,
+        "80": 72,
+        "95": 99
+      },
+      "median_rank": 28.0,
+      "mode_rank": 1,
+      "previous_official_rank": 15,
+      "rank_1_probability": 0.023930597053841676,
+      "rank_change": 0,
+      "rank_change_accessible": "Unchanged since Week 3",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "221",
+      "team_name": "Pittsburgh",
+      "top10_probability": 0.22022953137247314,
+      "top25_probability": 0.4698353409693675,
+      "top5_probability": 0.11559826808629921
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 16,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 36.358958686317926,
+      "interval_50": [
+        12,
+        55
+      ],
+      "interval_80": [
+        5.0,
+        80.0
+      ],
+      "interval_95": [
+        2,
+        105
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 76,
+        "95": 104
+      },
+      "median_rank": 29.0,
+      "mode_rank": 1,
+      "previous_official_rank": 44,
+      "rank_1_probability": 0.023964214065190604,
+      "rank_change": 28,
+      "rank_change_accessible": "Up 28 since Week 3",
+      "rank_change_display": "\u219128",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "259",
+      "team_name": "Virginia Tech",
+      "top10_probability": 0.21678754367081896,
+      "top25_probability": 0.4561655431798307,
+      "top5_probability": 0.11479469044975896
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 17,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 36.45978383129668,
+      "interval_50": [
+        13,
+        55
+      ],
+      "interval_80": [
+        5.0,
+        80.0
+      ],
+      "interval_95": [
+        2,
+        104
+      ],
+      "interval_widths": {
+        "50": 43,
+        "80": 76,
+        "95": 103
+      },
+      "median_rank": 29.0,
+      "mode_rank": 1,
+      "previous_official_rank": 6,
+      "rank_1_probability": 0.022883149685645088,
+      "rank_change": -11,
+      "rank_change_accessible": "Down 11 since Week 3",
+      "rank_change_display": "\u219311",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "202",
+      "team_name": "Tulsa",
+      "top10_probability": 0.21039338012265324,
+      "top25_probability": 0.4503928794184728,
+      "top5_probability": 0.11045583564375519
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 18,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 36.7366580779594,
+      "interval_50": [
+        13,
+        55
+      ],
+      "interval_80": [
+        5.0,
+        80.0
+      ],
+      "interval_95": [
+        2,
+        104
+      ],
+      "interval_widths": {
+        "50": 43,
+        "80": 76,
+        "95": 103
+      },
+      "median_rank": 30.0,
+      "mode_rank": 1,
+      "previous_official_rank": 4,
+      "rank_1_probability": 0.02243076997509793,
+      "rank_change": -14,
+      "rank_change_accessible": "Down 14 since Week 3",
+      "rank_change_display": "\u219314",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "58",
+      "team_name": "South Florida",
+      "top10_probability": 0.2066136105166923,
+      "top25_probability": 0.4450953134030774,
+      "top5_probability": 0.10832788727717511
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 19,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 37.44837117084285,
+      "interval_50": [
+        13,
+        56
+      ],
+      "interval_80": [
+        5.0,
+        81.0
+      ],
+      "interval_95": [
+        2,
+        106
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 77,
+        "95": 105
+      },
+      "median_rank": 30.0,
+      "mode_rank": 1,
+      "previous_official_rank": 45,
+      "rank_1_probability": 0.021961428269607248,
+      "rank_change": 26,
+      "rank_change_accessible": "Up 26 since Week 3",
+      "rank_change_display": "\u219126",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "256",
+      "team_name": "James Madison",
+      "top10_probability": 0.20283216343043353,
+      "top25_probability": 0.4379318524760939,
+      "top5_probability": 0.10620553993184542
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 20,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 37.563229925507514,
+      "interval_50": [
+        13,
+        56
+      ],
+      "interval_80": [
+        5.0,
+        81.0
+      ],
+      "interval_95": [
+        2,
+        106
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 77,
+        "95": 105
+      },
+      "median_rank": 31.0,
+      "mode_rank": 1,
+      "previous_official_rank": 42,
+      "rank_1_probability": 0.021604546755021027,
+      "rank_change": 22,
+      "rank_change_accessible": "Up 22 since Week 3",
+      "rank_change_display": "\u219122",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "2641",
+      "team_name": "Texas Tech",
+      "top10_probability": 0.2003130214211752,
+      "top25_probability": 0.4348871281755334,
+      "top5_probability": 0.10465772890254868
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 21,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 37.89462391437406,
+      "interval_50": [
+        14,
+        57
+      ],
+      "interval_80": [
+        5.0,
+        81.0
+      ],
+      "interval_95": [
+        2,
+        104
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 77,
+        "95": 103
+      },
+      "median_rank": 31.0,
+      "mode_rank": 1,
+      "previous_official_rank": 30,
+      "rank_1_probability": 0.020576327076659472,
+      "rank_change": 9,
+      "rank_change_accessible": "Up 9 since Week 3",
+      "rank_change_display": "\u21919",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "238",
+      "team_name": "Vanderbilt",
+      "top10_probability": 0.19297959097215747,
+      "top25_probability": 0.4249676790351706,
+      "top5_probability": 0.10019228252217714
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 22,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 38.48234157607288,
+      "interval_50": [
+        14,
+        58
+      ],
+      "interval_80": [
+        5.0,
+        83.0
+      ],
+      "interval_95": [
+        2,
+        107
+      ],
+      "interval_widths": {
+        "50": 45,
+        "80": 79,
+        "95": 106
+      },
+      "median_rank": 32.0,
+      "mode_rank": 1,
+      "previous_official_rank": 43,
+      "rank_1_probability": 0.021015212501559594,
+      "rank_change": 21,
+      "rank_change_accessible": "Up 21 since Week 3",
+      "rank_change_display": "\u219121",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "277",
+      "team_name": "West Virginia",
+      "top10_probability": 0.19499523201919872,
+      "top25_probability": 0.4244946823366578,
+      "top5_probability": 0.10182875700433644
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 23,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 38.80380356379164,
+      "interval_50": [
+        14,
+        58
+      ],
+      "interval_80": [
+        6.0,
+        83.0
+      ],
+      "interval_95": [
+        2,
+        107
+      ],
+      "interval_widths": {
+        "50": 45,
+        "80": 78,
+        "95": 106
+      },
+      "median_rank": 32.0,
+      "mode_rank": 1,
+      "previous_official_rank": 27,
+      "rank_1_probability": 0.0205389920156549,
+      "rank_change": 4,
+      "rank_change_accessible": "Up 4 since Week 3",
+      "rank_change_display": "\u21914",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "142",
+      "team_name": "Missouri",
+      "top10_probability": 0.191502101355962,
+      "top25_probability": 0.4196929453523814,
+      "top5_probability": 0.09973461822320291
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 24,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 39.85544318060866,
+      "interval_50": [
+        15,
+        60
+      ],
+      "interval_80": [
+        6.0,
+        84.0
+      ],
+      "interval_95": [
+        2,
+        108
+      ],
+      "interval_widths": {
+        "50": 46,
+        "80": 79,
+        "95": 107
+      },
+      "median_rank": 33.0,
+      "mode_rank": 1,
+      "previous_official_rank": 48,
+      "rank_1_probability": 0.01894322857247937,
+      "rank_change": 24,
+      "rank_change_accessible": "Up 24 since Week 3",
+      "rank_change_display": "\u219124",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "2306",
+      "team_name": "Kansas State",
+      "top10_probability": 0.17945279330810338,
+      "top25_probability": 0.4019775978937438,
+      "top5_probability": 0.09263938005486629
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 25,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 39.8706783809541,
+      "interval_50": [
+        15,
+        60
+      ],
+      "interval_80": [
+        6.0,
+        85.0
+      ],
+      "interval_95": [
+        2,
+        108
+      ],
+      "interval_widths": {
+        "50": 46,
+        "80": 80,
+        "95": 107
+      },
+      "median_rank": 33.0,
+      "mode_rank": 1,
+      "previous_official_rank": 28,
+      "rank_1_probability": 0.019380185977261884,
+      "rank_change": 3,
+      "rank_change_accessible": "Up 3 since Week 3",
+      "rank_change_display": "\u21913",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "2132",
+      "team_name": "Cincinnati",
+      "top10_probability": 0.1823290245919205,
+      "top25_probability": 0.40460768885791576,
+      "top5_probability": 0.09448727225776236
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 26,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 41.66260254203767,
+      "interval_50": [
+        15,
+        63
+      ],
+      "interval_80": [
+        6.0,
+        88.0
+      ],
+      "interval_95": [
+        2,
+        111
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 83,
+        "95": 110
+      },
+      "median_rank": 35.0,
+      "mode_rank": 1,
+      "previous_official_rank": 35,
+      "rank_1_probability": 0.018392753055622376,
+      "rank_change": 9,
+      "rank_change_accessible": "Up 9 since Week 3",
+      "rank_change_display": "\u21919",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "2026",
+      "team_name": "App State",
+      "top10_probability": 0.1730238659663997,
+      "top25_probability": 0.38671859443916534,
+      "top5_probability": 0.08962617263576034
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 27,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 44.04973639690403,
+      "interval_50": [
+        17,
+        66
+      ],
+      "interval_80": [
+        7.0,
+        91.0
+      ],
+      "interval_95": [
+        2,
+        113
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 85,
+        "95": 112
+      },
+      "median_rank": 38.0,
+      "mode_rank": 1,
+      "previous_official_rank": 31,
+      "rank_1_probability": 0.015853963798881147,
+      "rank_change": 4,
+      "rank_change_accessible": "Up 4 since Week 3",
+      "rank_change_display": "\u21914",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "2633",
+      "team_name": "Tennessee",
+      "top10_probability": 0.1526609414260899,
+      "top25_probability": 0.35392850116814445,
+      "top5_probability": 0.07803585794952553
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 28,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 44.47539135660119,
+      "interval_50": [
+        17,
+        67
+      ],
+      "interval_80": [
+        7.0,
+        92.0
+      ],
+      "interval_95": [
+        2,
+        114
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 86,
+        "95": 113
+      },
+      "median_rank": 39.0,
+      "mode_rank": 1,
+      "previous_official_rank": 53,
+      "rank_1_probability": 0.015937626716549472,
+      "rank_change": 25,
+      "rank_change_accessible": "Up 25 since Week 3",
+      "rank_change_display": "\u219125",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "61",
+      "team_name": "Georgia",
+      "top10_probability": 0.15283775216098927,
+      "top25_probability": 0.3526011955209765,
+      "top5_probability": 0.07830346427158402
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 29,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 44.5488740052487,
+      "interval_50": [
+        17,
+        67
+      ],
+      "interval_80": [
+        7.0,
+        92.0
+      ],
+      "interval_95": [
+        2,
+        114
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 86,
+        "95": 113
+      },
+      "median_rank": 39.0,
+      "mode_rank": 1,
+      "previous_official_rank": 24,
+      "rank_1_probability": 0.016120598843441143,
+      "rank_change": -5,
+      "rank_change_accessible": "Down 5 since Week 3",
+      "rank_change_display": "\u21935",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "2294",
+      "team_name": "Iowa",
+      "top10_probability": 0.15415135073978659,
+      "top25_probability": 0.352989262089922,
+      "top5_probability": 0.07912498193184735
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 30,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 44.79355213563408,
+      "interval_50": [
+        18,
+        67
+      ],
+      "interval_80": [
+        7.0,
+        91.0
+      ],
+      "interval_95": [
+        2,
+        113
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 85,
+        "95": 112
+      },
+      "median_rank": 39.0,
+      "mode_rank": 1,
+      "previous_official_rank": 20,
+      "rank_1_probability": 0.015077900672409949,
+      "rank_change": -10,
+      "rank_change_accessible": "Down 10 since Week 3",
+      "rank_change_display": "\u219310",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "158",
+      "team_name": "Nebraska",
+      "top10_probability": 0.14631236051989463,
+      "top25_probability": 0.34270922424013633,
+      "top5_probability": 0.07447375762815314
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 31,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 45.03342727260958,
+      "interval_50": [
+        17,
+        68
+      ],
+      "interval_80": [
+        7.0,
+        93.0
+      ],
+      "interval_95": [
+        2,
+        116
+      ],
+      "interval_widths": {
+        "50": 52,
+        "80": 87,
+        "95": 115
+      },
+      "median_rank": 39.0,
+      "mode_rank": 1,
+      "previous_official_rank": 55,
+      "rank_1_probability": 0.016299987532853947,
+      "rank_change": 24,
+      "rank_change_accessible": "Up 24 since Week 3",
+      "rank_change_display": "\u219124",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-0",
+      "team_id": "77",
+      "team_name": "Northwestern",
+      "top10_probability": 0.15516867654291563,
+      "top25_probability": 0.35230364423052163,
+      "top5_probability": 0.07985568010652777
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 32,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 45.93735235987538,
+      "interval_50": [
+        19,
+        69
+      ],
+      "interval_80": [
+        7.0,
+        93.0
+      ],
+      "interval_95": [
+        2,
+        115
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 87,
+        "95": 114
+      },
+      "median_rank": 41.0,
+      "mode_rank": 1,
+      "previous_official_rank": 26,
+      "rank_1_probability": 0.014609282169738235,
+      "rank_change": -6,
+      "rank_change_accessible": "Down 6 since Week 3",
+      "rank_change_display": "\u21936",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "84",
+      "team_name": "Indiana",
+      "top10_probability": 0.14193955243673131,
+      "top25_probability": 0.33366958763880744,
+      "top5_probability": 0.0721940026465411
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 33,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 48.301962259855465,
+      "interval_50": [
+        20,
+        72
+      ],
+      "interval_80": [
+        8.0,
+        97.0
+      ],
+      "interval_95": [
+        2,
+        118
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 90,
+        "95": 117
+      },
+      "median_rank": 43.0,
+      "mode_rank": 1,
+      "previous_official_rank": 33,
+      "rank_1_probability": 0.013523675910670895,
+      "rank_change": 0,
+      "rank_change_accessible": "Unchanged since Week 3",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "264",
+      "team_name": "Washington",
+      "top10_probability": 0.1318919690394207,
+      "top25_probability": 0.31272407535122765,
+      "top5_probability": 0.06693121535664234
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 34,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 49.63884130713808,
+      "interval_50": [
+        21,
+        74
+      ],
+      "interval_80": [
+        8.0,
+        99.0
+      ],
+      "interval_95": [
+        2,
+        119
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 92,
+        "95": 118
+      },
+      "median_rank": 45.0,
+      "mode_rank": 1,
+      "previous_official_rank": 47,
+      "rank_1_probability": 0.012933852509493157,
+      "rank_change": 13,
+      "rank_change_accessible": "Up 13 since Week 3",
+      "rank_change_display": "\u219113",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "254",
+      "team_name": "Utah",
+      "top10_probability": 0.12652545930920994,
+      "top25_probability": 0.3018751273656135,
+      "top5_probability": 0.06409260300572422
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 35,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 49.75992464215722,
+      "interval_50": [
+        24,
+        72
+      ],
+      "interval_80": [
+        12.0,
+        94.0
+      ],
+      "interval_95": [
+        4,
+        115
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 83,
+        "95": 112
+      },
+      "median_rank": 46.0,
+      "mode_rank": 24,
+      "previous_official_rank": 62,
+      "rank_1_probability": 0.0066651796868528014,
+      "rank_change": 27,
+      "rank_change_accessible": "Up 27 since Week 3",
+      "rank_change_display": "\u219127",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "201",
+      "team_name": "Oklahoma",
+      "top10_probability": 0.0868883631136168,
+      "top25_probability": 0.2636373076442917,
+      "top5_probability": 0.0381536539621965
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 36,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 49.943716297210614,
+      "interval_50": [
+        24,
+        72
+      ],
+      "interval_80": [
+        12.0,
+        95.0
+      ],
+      "interval_95": [
+        4,
+        115
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 84,
+        "95": 112
+      },
+      "median_rank": 46.0,
+      "mode_rank": 24,
+      "previous_official_rank": 9,
+      "rank_1_probability": 0.0066617736552247375,
+      "rank_change": -27,
+      "rank_change_accessible": "Down 27 since Week 3",
+      "rank_change_display": "\u219327",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "99",
+      "team_name": "LSU",
+      "top10_probability": 0.08667207384127468,
+      "top25_probability": 0.26225194955781433,
+      "top5_probability": 0.03810057580329915
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 37,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 50.003051058755815,
+      "interval_50": [
+        25,
+        72
+      ],
+      "interval_80": [
+        12.0,
+        94.0
+      ],
+      "interval_95": [
+        4,
+        115
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 83,
+        "95": 112
+      },
+      "median_rank": 46.0,
+      "mode_rank": 26,
+      "previous_official_rank": 58,
+      "rank_1_probability": 0.006375254870580111,
+      "rank_change": 21,
+      "rank_change_accessible": "Up 21 since Week 3",
+      "rank_change_display": "\u219121",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "276",
+      "team_name": "Marshall",
+      "top10_probability": 0.08376893402064307,
+      "top25_probability": 0.2582474716023062,
+      "top5_probability": 0.03660687665219132
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 38,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 50.08312127351965,
+      "interval_50": [
+        25,
+        72
+      ],
+      "interval_80": [
+        12.0,
+        95.0
+      ],
+      "interval_95": [
+        4,
+        115
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 84,
+        "95": 112
+      },
+      "median_rank": 46.0,
+      "mode_rank": 25,
+      "previous_official_rank": 66,
+      "rank_1_probability": 0.006495252682916321,
+      "rank_change": 28,
+      "rank_change_accessible": "Up 28 since Week 3",
+      "rank_change_display": "\u219128",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "278",
+      "team_name": "Fresno State",
+      "top10_probability": 0.084814359484977,
+      "top25_probability": 0.2601306389134372,
+      "top5_probability": 0.037185528906712915
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 39,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 51.52438896916918,
+      "interval_50": [
+        26,
+        74
+      ],
+      "interval_80": [
+        13.0,
+        97.0
+      ],
+      "interval_95": [
+        4,
+        117
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 85,
+        "95": 114
+      },
+      "median_rank": 48.0,
+      "mode_rank": 27,
+      "previous_official_rank": 68,
+      "rank_1_probability": 0.006048828263906973,
+      "rank_change": 29,
+      "rank_change_accessible": "Up 29 since Week 3",
+      "rank_change_display": "\u219129",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2226",
+      "team_name": "Florida Atlantic",
+      "top10_probability": 0.07964642423891725,
+      "top25_probability": 0.2468310139165212,
+      "top5_probability": 0.03476016519917366
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 40,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 52.440714638307796,
+      "interval_50": [
+        22,
+        79
+      ],
+      "interval_80": [
+        9.0,
+        104.0
+      ],
+      "interval_95": [
+        3,
+        123
+      ],
+      "interval_widths": {
+        "50": 58,
+        "80": 96,
+        "95": 121
+      },
+      "median_rank": 48.0,
+      "mode_rank": 1,
+      "previous_official_rank": 46,
+      "rank_1_probability": 0.012013602445260214,
+      "rank_change": 6,
+      "rank_change_accessible": "Up 6 since Week 3",
+      "rank_change_display": "\u21916",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-0",
+      "team_id": "113",
+      "team_name": "Massachusetts",
+      "top10_probability": 0.11767250295825742,
+      "top25_probability": 0.2821959810247155,
+      "top5_probability": 0.05955218882594783
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 41,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 53.037968942293844,
+      "interval_50": [
+        27,
+        76
+      ],
+      "interval_80": [
+        13.0,
+        98.0
+      ],
+      "interval_95": [
+        5,
+        118
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 86,
+        "95": 114
+      },
+      "median_rank": 50.0,
+      "mode_rank": 30,
+      "previous_official_rank": 18,
+      "rank_1_probability": 0.005485070961778859,
+      "rank_change": -23,
+      "rank_change_accessible": "Down 23 since Week 3",
+      "rank_change_display": "\u219323",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "127",
+      "team_name": "Michigan State",
+      "top10_probability": 0.07307108509078034,
+      "top25_probability": 0.23119187081430795,
+      "top5_probability": 0.03167257692964284
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 42,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 55.02200839838781,
+      "interval_50": [
+        29,
+        78
+      ],
+      "interval_80": [
+        15.0,
+        100.0
+      ],
+      "interval_95": [
+        5,
+        119
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 86,
+        "95": 115
+      },
+      "median_rank": 52.0,
+      "mode_rank": 34,
+      "previous_official_rank": 10,
+      "rank_1_probability": 0.004238627353426652,
+      "rank_change": -32,
+      "rank_change_accessible": "Down 32 since Week 3",
+      "rank_change_display": "\u219332",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2",
+      "team_name": "Auburn",
+      "top10_probability": 0.06047224370758163,
+      "top25_probability": 0.20742853521915824,
+      "top5_probability": 0.02526097002503303
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 43,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 55.05514009605594,
+      "interval_50": [
+        29,
+        79
+      ],
+      "interval_80": [
+        14.0,
+        101.0
+      ],
+      "interval_95": [
+        5,
+        121
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 88,
+        "95": 117
+      },
+      "median_rank": 52.0,
+      "mode_rank": 33,
+      "previous_official_rank": 95,
+      "rank_1_probability": 0.004700468283065283,
+      "rank_change": 52,
+      "rank_change_accessible": "Up 52 since Week 3",
+      "rank_change_display": "\u219152",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "96",
+      "team_name": "Kentucky",
+      "top10_probability": 0.0652908161676749,
+      "top25_probability": 0.21511545339903443,
+      "top5_probability": 0.027694176786411083
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 44,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 55.857419487500486,
+      "interval_50": [
+        29,
+        80
+      ],
+      "interval_80": [
+        14.0,
+        103.0
+      ],
+      "interval_95": [
+        5,
+        122
+      ],
+      "interval_widths": {
+        "50": 52,
+        "80": 90,
+        "95": 118
+      },
+      "median_rank": 53.0,
+      "mode_rank": 32,
+      "previous_official_rank": 36,
+      "rank_1_probability": 0.00514189282361736,
+      "rank_change": -8,
+      "rank_change_accessible": "Down 8 since Week 3",
+      "rank_change_display": "\u21938",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2636",
+      "team_name": "UTSA",
+      "top10_probability": 0.06821036190112248,
+      "top25_probability": 0.21588114246791706,
+      "top5_probability": 0.029625306601026736
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 45,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 55.88697711140447,
+      "interval_50": [
+        30,
+        79
+      ],
+      "interval_80": [
+        15.0,
+        101.0
+      ],
+      "interval_95": [
+        5,
+        119
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 87,
+        "95": 115
+      },
+      "median_rank": 53.0,
+      "mode_rank": 41,
+      "previous_official_rank": 61,
+      "rank_1_probability": 0.004445337227547899,
+      "rank_change": 16,
+      "rank_change_accessible": "Up 16 since Week 3",
+      "rank_change_display": "\u219116",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "228",
+      "team_name": "Clemson",
+      "top10_probability": 0.06082415490446904,
+      "top25_probability": 0.20092182252512147,
+      "top5_probability": 0.025958149664147105
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 46,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 56.45487857700206,
+      "interval_50": [
+        30,
+        81
+      ],
+      "interval_80": [
+        15.0,
+        102.0
+      ],
+      "interval_95": [
+        5,
+        121
+      ],
+      "interval_widths": {
+        "50": 52,
+        "80": 88,
+        "95": 117
+      },
+      "median_rank": 54.0,
+      "mode_rank": 35,
+      "previous_official_rank": 65,
+      "rank_1_probability": 0.004535003710538667,
+      "rank_change": 19,
+      "rank_change_accessible": "Up 19 since Week 3",
+      "rank_change_display": "\u219119",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "194",
+      "team_name": "Ohio State",
+      "top10_probability": 0.06165780782521173,
+      "top25_probability": 0.20288348822516278,
+      "top5_probability": 0.02640204003586587
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 47,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 56.65740020670541,
+      "interval_50": [
+        31,
+        80
+      ],
+      "interval_80": [
+        16.0,
+        102.0
+      ],
+      "interval_95": [
+        6,
+        120
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 87,
+        "95": 115
+      },
+      "median_rank": 54.0,
+      "mode_rank": 37,
+      "previous_official_rank": 7,
+      "rank_1_probability": 0.003734540692970943,
+      "rank_change": -40,
+      "rank_change_accessible": "Down 40 since Week 3",
+      "rank_change_display": "\u219340",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "154",
+      "team_name": "Wake Forest",
+      "top10_probability": 0.05420077317817262,
+      "top25_probability": 0.19203393337006908,
+      "top5_probability": 0.022408931364429393
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 48,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 57.90322462377551,
+      "interval_50": [
+        31,
+        83
+      ],
+      "interval_80": [
+        15.0,
+        105.0
+      ],
+      "interval_95": [
+        5,
+        123
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 91,
+        "95": 119
+      },
+      "median_rank": 55.0,
+      "mode_rank": 37,
+      "previous_official_rank": 82,
+      "rank_1_probability": 0.004506920665008537,
+      "rank_change": 34,
+      "rank_change_accessible": "Up 34 since Week 3",
+      "rank_change_display": "\u219134",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2711",
+      "team_name": "Western Michigan",
+      "top10_probability": 0.06065851221728886,
+      "top25_probability": 0.1972140484146981,
+      "top5_probability": 0.026118766360632047
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 49,
+      "eligible_evidence_count": 4,
+      "eligible_games": 4,
+      "expected_rank": 58.669765401714976,
+      "interval_50": [
+        33,
+        82
+      ],
+      "interval_80": [
+        17.0,
+        103.0
+      ],
+      "interval_95": [
+        6,
+        120
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 87,
+        "95": 115
+      },
+      "median_rank": 57.0,
+      "mode_rank": 48,
+      "previous_official_rank": 52,
+      "rank_1_probability": 0.003617426785612494,
+      "rank_change": 3,
+      "rank_change_accessible": "Up 3 since Week 3",
+      "rank_change_display": "\u21913",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "3-1",
+      "team_id": "235",
+      "team_name": "Memphis",
+      "top10_probability": 0.05000591949209856,
+      "top25_probability": 0.1728545205114981,
+      "top5_probability": 0.021164646660158642
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 50,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 58.69183654835348,
+      "interval_50": [
+        32,
+        84
+      ],
+      "interval_80": [
+        16.0,
+        106.0
+      ],
+      "interval_95": [
+        6,
+        124
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 91,
+        "95": 119
+      },
+      "median_rank": 56.0,
+      "mode_rank": 41,
+      "previous_official_rank": 99,
+      "rank_1_probability": 0.00412302063231782,
+      "rank_change": 49,
+      "rank_change_accessible": "Up 49 since Week 3",
+      "rank_change_display": "\u219149",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "97",
+      "team_name": "Louisville",
+      "top10_probability": 0.05713951798436691,
+      "top25_probability": 0.19011638516548884,
+      "top5_probability": 0.02424067307129306
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 51,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 58.8554553008347,
+      "interval_50": [
+        32,
+        84
+      ],
+      "interval_80": [
+        16.0,
+        106.0
+      ],
+      "interval_95": [
+        5,
+        124
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 91,
+        "95": 120
+      },
+      "median_rank": 56.0,
+      "mode_rank": 43,
+      "previous_official_rank": 80,
+      "rank_1_probability": 0.004306031891634858,
+      "rank_change": 29,
+      "rank_change_accessible": "Up 29 since Week 3",
+      "rank_change_display": "\u219129",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2116",
+      "team_name": "UCF",
+      "top10_probability": 0.05827681432594736,
+      "top25_probability": 0.1899818426387853,
+      "top5_probability": 0.02502505854305649
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 52,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 59.673636009294626,
+      "interval_50": [
+        32,
+        85
+      ],
+      "interval_80": [
+        16.0,
+        108.0
+      ],
+      "interval_95": [
+        5,
+        125
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 57.0,
+      "mode_rank": 43,
+      "previous_official_rank": 54,
+      "rank_1_probability": 0.004317709980344504,
+      "rank_change": 2,
+      "rank_change_accessible": "Up 2 since Week 3",
+      "rank_change_display": "\u21912",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "197",
+      "team_name": "Oklahoma State",
+      "top10_probability": 0.05809223028345442,
+      "top25_probability": 0.18781663720406172,
+      "top5_probability": 0.025029951211687603
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 53,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 60.71897973327441,
+      "interval_50": [
+        33,
+        86
+      ],
+      "interval_80": [
+        17.0,
+        108.0
+      ],
+      "interval_95": [
+        6,
+        125
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 92,
+        "95": 120
+      },
+      "median_rank": 59.0,
+      "mode_rank": 44,
+      "previous_official_rank": 71,
+      "rank_1_probability": 0.0038646034503021453,
+      "rank_change": 18,
+      "rank_change_accessible": "Up 18 since Week 3",
+      "rank_change_display": "\u219118",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "309",
+      "team_name": "Louisiana",
+      "top10_probability": 0.05286925706379213,
+      "top25_probability": 0.1767220864103939,
+      "top5_probability": 0.022549282619866183
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 54,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 61.23608867132343,
+      "interval_50": [
+        34,
+        87
+      ],
+      "interval_80": [
+        17.0,
+        108.0
+      ],
+      "interval_95": [
+        6,
+        126
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 92,
+        "95": 121
+      },
+      "median_rank": 59.0,
+      "mode_rank": 45,
+      "previous_official_rank": 25,
+      "rank_1_probability": 0.0034289624532640632,
+      "rank_change": -29,
+      "rank_change_accessible": "Down 29 since Week 3",
+      "rank_change_display": "\u219329",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "120",
+      "team_name": "Maryland",
+      "top10_probability": 0.048878857710944155,
+      "top25_probability": 0.17004470066485625,
+      "top5_probability": 0.020406607199125175
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 55,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 61.74288389563273,
+      "interval_50": [
+        36,
+        87
+      ],
+      "interval_80": [
+        19.0,
+        107.0
+      ],
+      "interval_95": [
+        7,
+        124
+      ],
+      "interval_widths": {
+        "50": 52,
+        "80": 89,
+        "95": 118
+      },
+      "median_rank": 60.0,
+      "mode_rank": 52,
+      "previous_official_rank": 19,
+      "rank_1_probability": 0.003240356820133249,
+      "rank_change": -36,
+      "rank_change_accessible": "Down 36 since Week 3",
+      "rank_change_display": "\u219336",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2567",
+      "team_name": "SMU",
+      "top10_probability": 0.0451227905976426,
+      "top25_probability": 0.15713117540287022,
+      "top5_probability": 0.0190259878321897
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 56,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 61.87934420255937,
+      "interval_50": [
+        36,
+        87
+      ],
+      "interval_80": [
+        18.0,
+        107.0
+      ],
+      "interval_95": [
+        7,
+        125
+      ],
+      "interval_widths": {
+        "50": 52,
+        "80": 90,
+        "95": 119
+      },
+      "median_rank": 61.0,
+      "mode_rank": 53,
+      "previous_official_rank": 59,
+      "rank_1_probability": 0.0034075547856568114,
+      "rank_change": 3,
+      "rank_change_accessible": "Up 3 since Week 3",
+      "rank_change_display": "\u21913",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "68",
+      "team_name": "Boise State",
+      "top10_probability": 0.04660574639985441,
+      "top25_probability": 0.158128730204263,
+      "top5_probability": 0.019847982018265885
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 57,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 62.46059191816986,
+      "interval_50": [
+        37,
+        87
+      ],
+      "interval_80": [
+        20.0,
+        107.0
+      ],
+      "interval_95": [
+        8,
+        123
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 88,
+        "95": 116
+      },
+      "median_rank": 61.0,
+      "mode_rank": 55,
+      "previous_official_rank": 14,
+      "rank_1_probability": 0.002625148138442726,
+      "rank_change": -43,
+      "rank_change_accessible": "Down 43 since Week 3",
+      "rank_change_display": "\u219343",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "245",
+      "team_name": "Texas A&M",
+      "top10_probability": 0.03873266726379951,
+      "top25_probability": 0.14466549417457134,
+      "top5_probability": 0.015821904845836874
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 58,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 63.530549011475685,
+      "interval_50": [
+        37,
+        89
+      ],
+      "interval_80": [
+        19.0,
+        110.0
+      ],
+      "interval_95": [
+        7,
+        127
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 92,
+        "95": 121
+      },
+      "median_rank": 62.0,
+      "mode_rank": 54,
+      "previous_official_rank": 32,
+      "rank_1_probability": 0.0031886400989837543,
+      "rank_change": -26,
+      "rank_change_accessible": "Down 26 since Week 3",
+      "rank_change_display": "\u219326",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "153",
+      "team_name": "North Carolina",
+      "top10_probability": 0.04424961536589199,
+      "top25_probability": 0.15244461550233337,
+      "top5_probability": 0.01870718621781211
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 59,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 64.1721123208245,
+      "interval_50": [
+        37,
+        90
+      ],
+      "interval_80": [
+        19.0,
+        111.0
+      ],
+      "interval_95": [
+        7,
+        128
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 93,
+        "95": 122
+      },
+      "median_rank": 63.0,
+      "mode_rank": 54,
+      "previous_official_rank": 38,
+      "rank_1_probability": 0.0031033256645621684,
+      "rank_change": -21,
+      "rank_change_accessible": "Down 21 since Week 3",
+      "rank_change_display": "\u219321",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "167",
+      "team_name": "New Mexico",
+      "top10_probability": 0.04350795420253736,
+      "top25_probability": 0.15083564629597498,
+      "top5_probability": 0.018301239423999534
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 60,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 64.52983665798342,
+      "interval_50": [
+        37,
+        91
+      ],
+      "interval_80": [
+        19.0,
+        111.0
+      ],
+      "interval_95": [
+        7,
+        127
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 63.0,
+      "mode_rank": 60,
+      "previous_official_rank": 49,
+      "rank_1_probability": 0.0030536457812597017,
+      "rank_change": -11,
+      "rank_change_accessible": "Down 11 since Week 3",
+      "rank_change_display": "\u219311",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2653",
+      "team_name": "Troy",
+      "top10_probability": 0.042746734156641736,
+      "top25_probability": 0.14890110676159796,
+      "top5_probability": 0.017987241177391134
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 61,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 64.65361649558753,
+      "interval_50": [
+        37,
+        91
+      ],
+      "interval_80": [
+        19.0,
+        112.0
+      ],
+      "interval_95": [
+        7,
+        127
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 94,
+        "95": 121
+      },
+      "median_rank": 64.0,
+      "mode_rank": 59,
+      "previous_official_rank": 41,
+      "rank_1_probability": 0.0030951044981970426,
+      "rank_change": -20,
+      "rank_change_accessible": "Down 20 since Week 3",
+      "rank_change_display": "\u219320",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "38",
+      "team_name": "Colorado",
+      "top10_probability": 0.043004467271564886,
+      "top25_probability": 0.14891064544524812,
+      "top5_probability": 0.018165840149965206
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 62,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 64.723545952364,
+      "interval_50": [
+        37,
+        91
+      ],
+      "interval_80": [
+        19.0,
+        112.0
+      ],
+      "interval_95": [
+        7,
+        128
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 94,
+        "95": 122
+      },
+      "median_rank": 64.0,
+      "mode_rank": 56,
+      "previous_official_rank": 64,
+      "rank_1_probability": 0.003153911148740605,
+      "rank_change": 2,
+      "rank_change_accessible": "Up 2 since Week 3",
+      "rank_change_display": "\u21912",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2483",
+      "team_name": "Oregon",
+      "top10_probability": 0.04345171201379386,
+      "top25_probability": 0.1482590719490993,
+      "top5_probability": 0.018442061686090236
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 63,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 65.67256377422483,
+      "interval_50": [
+        38,
+        93
+      ],
+      "interval_80": [
+        20.0,
+        113.0
+      ],
+      "interval_95": [
+        7,
+        129
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 94,
+        "95": 123
+      },
+      "median_rank": 65.0,
+      "mode_rank": 61,
+      "previous_official_rank": 93,
+      "rank_1_probability": 0.002980592106704535,
+      "rank_change": 30,
+      "rank_change_accessible": "Up 30 since Week 3",
+      "rank_change_display": "\u219130",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "48",
+      "team_name": "Delaware",
+      "top10_probability": 0.04169711762759934,
+      "top25_probability": 0.14509095831537117,
+      "top5_probability": 0.017553924332359618
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 64,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 66.03201555703929,
+      "interval_50": [
+        39,
+        93
+      ],
+      "interval_80": [
+        21.0,
+        113.0
+      ],
+      "interval_95": [
+        8,
+        128
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 65.0,
+      "mode_rank": 61,
+      "previous_official_rank": 60,
+      "rank_1_probability": 0.002483251887730326,
+      "rank_change": -4,
+      "rank_change_accessible": "Down 4 since Week 3",
+      "rank_change_display": "\u21934",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "25",
+      "team_name": "California",
+      "top10_probability": 0.03693576054420886,
+      "top25_probability": 0.13781230337913802,
+      "top5_probability": 0.01504571578923088
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 65,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 66.10611633992926,
+      "interval_50": [
+        39,
+        92
+      ],
+      "interval_80": [
+        21.0,
+        112.0
+      ],
+      "interval_95": [
+        8,
+        128
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 92,
+        "95": 121
+      },
+      "median_rank": 65.0,
+      "mode_rank": 64,
+      "previous_official_rank": 63,
+      "rank_1_probability": 0.0023371371850146646,
+      "rank_change": -2,
+      "rank_change_accessible": "Down 2 since Week 3",
+      "rank_change_display": "\u21932",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "356",
+      "team_name": "Illinois",
+      "top10_probability": 0.03521522571507548,
+      "top25_probability": 0.13377634745632827,
+      "top5_probability": 0.014240409440810167
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 66,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 66.21534331479761,
+      "interval_50": [
+        38,
+        94
+      ],
+      "interval_80": [
+        20.0,
+        114.0
+      ],
+      "interval_95": [
+        7,
+        129
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 123
+      },
+      "median_rank": 65.0,
+      "mode_rank": 61,
+      "previous_official_rank": 50,
+      "rank_1_probability": 0.0029380886817678836,
+      "rank_change": -16,
+      "rank_change_accessible": "Down 16 since Week 3",
+      "rank_change_display": "\u219316",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "248",
+      "team_name": "Houston",
+      "top10_probability": 0.04109100075188087,
+      "top25_probability": 0.1431069307617974,
+      "top5_probability": 0.01729996917542105
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 67,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 66.30014336845417,
+      "interval_50": [
+        39,
+        93
+      ],
+      "interval_80": [
+        20.0,
+        113.0
+      ],
+      "interval_95": [
+        8,
+        128
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 94,
+        "95": 121
+      },
+      "median_rank": 66.0,
+      "mode_rank": 65,
+      "previous_official_rank": 83,
+      "rank_1_probability": 0.002781131710398944,
+      "rank_change": 16,
+      "rank_change_accessible": "Up 16 since Week 3",
+      "rank_change_display": "\u219116",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "12",
+      "team_name": "Arizona",
+      "top10_probability": 0.03910505468566585,
+      "top25_probability": 0.13790928785969522,
+      "top5_probability": 0.016407012239422442
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 68,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 66.36399234136748,
+      "interval_50": [
+        38,
+        94
+      ],
+      "interval_80": [
+        20.0,
+        114.0
+      ],
+      "interval_95": [
+        7,
+        129
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 95,
+        "95": 123
+      },
+      "median_rank": 66.0,
+      "mode_rank": 62,
+      "previous_official_rank": 104,
+      "rank_1_probability": 0.002912471426155235,
+      "rank_change": 36,
+      "rank_change_accessible": "Up 36 since Week 3",
+      "rank_change_display": "\u219136",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2335",
+      "team_name": "Liberty",
+      "top10_probability": 0.04073553060093612,
+      "top25_probability": 0.1420042445093799,
+      "top5_probability": 0.01714867095410467
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 69,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 66.5595965891116,
+      "interval_50": [
+        39,
+        93
+      ],
+      "interval_80": [
+        21.0,
+        113.0
+      ],
+      "interval_95": [
+        8,
+        128
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 66.0,
+      "mode_rank": 64,
+      "previous_official_rank": 34,
+      "rank_1_probability": 0.0025337548600007486,
+      "rank_change": -35,
+      "rank_change_accessible": "Down 35 since Week 3",
+      "rank_change_display": "\u219335",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "258",
+      "team_name": "Virginia",
+      "top10_probability": 0.036832862185912675,
+      "top25_probability": 0.1345327447898962,
+      "top5_probability": 0.015183025112840648
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 70,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 67.14238759698704,
+      "interval_50": [
+        40,
+        94
+      ],
+      "interval_80": [
+        21.0,
+        114.0
+      ],
+      "interval_95": [
+        8,
+        129
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 94,
+        "95": 122
+      },
+      "median_rank": 67.0,
+      "mode_rank": 66,
+      "previous_official_rank": 98,
+      "rank_1_probability": 0.002504267552299274,
+      "rank_change": 28,
+      "rank_change_accessible": "Up 28 since Week 3",
+      "rank_change_display": "\u219128",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "275",
+      "team_name": "Wisconsin",
+      "top10_probability": 0.03642142707768041,
+      "top25_probability": 0.13326628561637768,
+      "top5_probability": 0.015009787044569636
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 71,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 68.39237250804852,
+      "interval_50": [
+        42,
+        94
+      ],
+      "interval_80": [
+        23.0,
+        113.0
+      ],
+      "interval_95": [
+        9,
+        128
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 91,
+        "95": 120
+      },
+      "median_rank": 68.0,
+      "mode_rank": 70,
+      "previous_official_rank": 111,
+      "rank_1_probability": 0.002230622395711388,
+      "rank_change": 40,
+      "rank_change_accessible": "Up 40 since Week 3",
+      "rank_change_display": "\u219140",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "6",
+      "team_name": "South Alabama",
+      "top10_probability": 0.03172273704344513,
+      "top25_probability": 0.11673425634821911,
+      "top5_probability": 0.013192234842312741
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 72,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 68.47736181140868,
+      "interval_50": [
+        41,
+        96
+      ],
+      "interval_80": [
+        22.0,
+        115.0
+      ],
+      "interval_95": [
+        9,
+        130
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 94,
+        "95": 122
+      },
+      "median_rank": 68.0,
+      "mode_rank": 69,
+      "previous_official_rank": 106,
+      "rank_1_probability": 0.0021591483848398085,
+      "rank_change": 34,
+      "rank_change_accessible": "Up 34 since Week 3",
+      "rank_change_display": "\u219134",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "135",
+      "team_name": "Minnesota",
+      "top10_probability": 0.03255260057007432,
+      "top25_probability": 0.12425311245508505,
+      "top5_probability": 0.013156761612798168
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 73,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 69.25028709232852,
+      "interval_50": [
+        42,
+        97
+      ],
+      "interval_80": [
+        22.0,
+        116.0
+      ],
+      "interval_95": [
+        8,
+        130
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 95,
+        "95": 123
+      },
+      "median_rank": 69.0,
+      "mode_rank": 71,
+      "previous_official_rank": 29,
+      "rank_1_probability": 0.0023708211488242554,
+      "rank_change": -44,
+      "rank_change_accessible": "Down 44 since Week 3",
+      "rank_change_display": "\u219344",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2247",
+      "team_name": "Georgia State",
+      "top10_probability": 0.03361653567959882,
+      "top25_probability": 0.12149026281188,
+      "top5_probability": 0.014023720638191548
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 74,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 69.35485395596581,
+      "interval_50": [
+        43,
+        96
+      ],
+      "interval_80": [
+        23.0,
+        115.0
+      ],
+      "interval_95": [
+        9,
+        129
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 70.0,
+      "mode_rank": 71,
+      "previous_official_rank": 79,
+      "rank_1_probability": 0.002125440190192317,
+      "rank_change": 5,
+      "rank_change_accessible": "Up 5 since Week 3",
+      "rank_change_display": "\u21915",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "9",
+      "team_name": "Arizona State",
+      "top10_probability": 0.030563338258301702,
+      "top25_probability": 0.11361786170401675,
+      "top5_probability": 0.012639878779250352
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 75,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 69.42788585494378,
+      "interval_50": [
+        43,
+        95
+      ],
+      "interval_80": [
+        25.0,
+        115.0
+      ],
+      "interval_95": [
+        11,
+        129
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 91,
+        "95": 119
+      },
+      "median_rank": 69.0,
+      "mode_rank": 67,
+      "previous_official_rank": 57,
+      "rank_1_probability": 0.0010918237730404743,
+      "rank_change": -18,
+      "rank_change_accessible": "Down 18 since Week 3",
+      "rank_change_display": "\u219318",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2655",
+      "team_name": "Tulane",
+      "top10_probability": 0.021413680889415834,
+      "top25_probability": 0.10275403193529974,
+      "top5_probability": 0.007565737767717712
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 76,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 69.63795434058126,
+      "interval_50": [
+        42,
+        98
+      ],
+      "interval_80": [
+        22.0,
+        117.0
+      ],
+      "interval_95": [
+        8,
+        131
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 96,
+        "95": 124
+      },
+      "median_rank": 70.0,
+      "mode_rank": 72,
+      "previous_official_rank": 70,
+      "rank_1_probability": 0.0024466701501809035,
+      "rank_change": -6,
+      "rank_change_accessible": "Down 6 since Week 3",
+      "rank_change_display": "\u21936",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "103",
+      "team_name": "Boston College",
+      "top10_probability": 0.03465293330863376,
+      "top25_probability": 0.12394444530219671,
+      "top5_probability": 0.014477948103434318
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 77,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 69.71264713971641,
+      "interval_50": [
+        42,
+        97
+      ],
+      "interval_80": [
+        23.0,
+        117.0
+      ],
+      "interval_95": [
+        9,
+        131
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 95,
+        "95": 123
+      },
+      "median_rank": 70.0,
+      "mode_rank": 72,
+      "previous_official_rank": 40,
+      "rank_1_probability": 0.002082396893995431,
+      "rank_change": -37,
+      "rank_change_accessible": "Down 37 since Week 3",
+      "rank_change_display": "\u219337",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2579",
+      "team_name": "South Carolina",
+      "top10_probability": 0.031409919120384884,
+      "top25_probability": 0.12010586668240068,
+      "top5_probability": 0.01269117227484424
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 78,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 69.97441254469278,
+      "interval_50": [
+        43,
+        97
+      ],
+      "interval_80": [
+        23.0,
+        116.0
+      ],
+      "interval_95": [
+        9,
+        130
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 94,
+        "95": 122
+      },
+      "median_rank": 70.0,
+      "mode_rank": 73,
+      "previous_official_rank": 92,
+      "rank_1_probability": 0.002188091937447598,
+      "rank_change": 14,
+      "rank_change_accessible": "Up 14 since Week 3",
+      "rank_change_display": "\u219114",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2649",
+      "team_name": "Toledo",
+      "top10_probability": 0.03160685766270963,
+      "top25_probability": 0.11654493661796805,
+      "top5_probability": 0.013055743786450188
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 79,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 70.17686786780865,
+      "interval_50": [
+        44,
+        97
+      ],
+      "interval_80": [
+        24.0,
+        115.0
+      ],
+      "interval_95": [
+        9,
+        129
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 92,
+        "95": 121
+      },
+      "median_rank": 71.0,
+      "mode_rank": 73,
+      "previous_official_rank": 86,
+      "rank_1_probability": 0.0020027294796765346,
+      "rank_change": 7,
+      "rank_change_accessible": "Up 7 since Week 3",
+      "rank_change_display": "\u21917",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2117",
+      "team_name": "Central Michigan",
+      "top10_probability": 0.02887237565891988,
+      "top25_probability": 0.10819801359319994,
+      "top5_probability": 0.011918590580267657
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 80,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 71.01261577725018,
+      "interval_50": [
+        44,
+        99
+      ],
+      "interval_80": [
+        23.0,
+        117.0
+      ],
+      "interval_95": [
+        9,
+        130
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 95,
+        "95": 122
+      },
+      "median_rank": 72.0,
+      "mode_rank": 75,
+      "previous_official_rank": 89,
+      "rank_1_probability": 0.002175987303962565,
+      "rank_change": 9,
+      "rank_change_accessible": "Up 9 since Week 3",
+      "rank_change_display": "\u21919",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "66",
+      "team_name": "Iowa State",
+      "top10_probability": 0.031079885649970343,
+      "top25_probability": 0.11331604578716263,
+      "top5_probability": 0.012916624840044634
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 81,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 71.15956127831507,
+      "interval_50": [
+        44,
+        99
+      ],
+      "interval_80": [
+        24.0,
+        117.0
+      ],
+      "interval_95": [
+        10,
+        131
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 94,
+        "95": 122
+      },
+      "median_rank": 72.0,
+      "mode_rank": 76,
+      "previous_official_rank": 39,
+      "rank_1_probability": 0.0018618615620363773,
+      "rank_change": -42,
+      "rank_change_accessible": "Down 42 since Week 3",
+      "rank_change_display": "\u219342",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "36",
+      "team_name": "Colorado State",
+      "top10_probability": 0.02832819838406701,
+      "top25_probability": 0.11036690825737418,
+      "top5_probability": 0.01138449082956918
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 82,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 71.48037615629752,
+      "interval_50": [
+        44,
+        99
+      ],
+      "interval_80": [
+        24.0,
+        118.0
+      ],
+      "interval_95": [
+        9,
+        131
+      ],
+      "interval_widths": {
+        "50": 56,
+        "80": 95,
+        "95": 123
+      },
+      "median_rank": 72.0,
+      "mode_rank": 77,
+      "previous_official_rank": 115,
+      "rank_1_probability": 0.0020022837855762803,
+      "rank_change": 33,
+      "rank_change_accessible": "Up 33 since Week 3",
+      "rank_change_display": "\u219133",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2393",
+      "team_name": "Middle Tennessee",
+      "top10_probability": 0.029177223412266865,
+      "top25_probability": 0.10913611825180666,
+      "top5_probability": 0.011992484031214348
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 83,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 73.31842510145484,
+      "interval_50": [
+        47,
+        101
+      ],
+      "interval_80": [
+        26.0,
+        118.0
+      ],
+      "interval_95": [
+        11,
+        131
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 74.0,
+      "mode_rank": 80,
+      "previous_official_rank": 90,
+      "rank_1_probability": 0.001609740309975911,
+      "rank_change": 7,
+      "rank_change_accessible": "Up 7 since Week 3",
+      "rank_change_display": "\u21917",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "239",
+      "team_name": "Baylor",
+      "top10_probability": 0.024269968218824538,
+      "top25_probability": 0.09566936543326979,
+      "top5_probability": 0.009781833867574358
+    },
+    {
+      "conference": "FBS Independents",
+      "display_rank": 84,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 73.92980757246032,
+      "interval_50": [
+        48,
+        101
+      ],
+      "interval_80": [
+        27.0,
+        118.0
+      ],
+      "interval_95": [
+        11,
+        131
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 92,
+        "95": 121
+      },
+      "median_rank": 75.0,
+      "mode_rank": 87,
+      "previous_official_rank": 107,
+      "rank_1_probability": 0.0014746852975663536,
+      "rank_change": 23,
+      "rank_change_accessible": "Up 23 since Week 3",
+      "rank_change_display": "\u219123",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "41",
+      "team_name": "UConn",
+      "top10_probability": 0.02237544804761194,
+      "top25_probability": 0.0901534534773351,
+      "top5_probability": 0.008974944804016125
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 85,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 75.40397646953555,
+      "interval_50": [
+        49,
+        103
+      ],
+      "interval_80": [
+        28.0,
+        120.0
+      ],
+      "interval_95": [
+        12,
+        132
+      ],
+      "interval_widths": {
+        "50": 55,
+        "80": 93,
+        "95": 121
+      },
+      "median_rank": 77.0,
+      "mode_rank": 91,
+      "previous_official_rank": 103,
+      "rank_1_probability": 0.001464684454261649,
+      "rank_change": 18,
+      "rank_change_accessible": "Up 18 since Week 3",
+      "rank_change_display": "\u219118",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-1",
+      "team_id": "2628",
+      "team_name": "TCU",
+      "top10_probability": 0.021863856980741104,
+      "top25_probability": 0.0864450754191281,
+      "top5_probability": 0.008849072597557808
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 86,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 75.6084156709677,
+      "interval_50": [
+        50,
+        102
+      ],
+      "interval_80": [
+        30.0,
+        119.0
+      ],
+      "interval_95": [
+        15,
+        131
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 90,
+        "95": 117
+      },
+      "median_rank": 77.0,
+      "mode_rank": 84,
+      "previous_official_rank": 125,
+      "rank_1_probability": 0.000592178191847197,
+      "rank_change": 39,
+      "rank_change_accessible": "Up 39 since Week 3",
+      "rank_change_display": "\u219139",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "151",
+      "team_name": "East Carolina",
+      "top10_probability": 0.012831752303009852,
+      "top25_probability": 0.07158056622399982,
+      "top5_probability": 0.004280956547182728
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 87,
+      "eligible_evidence_count": 4,
+      "eligible_games": 4,
+      "expected_rank": 76.5555585848608,
+      "interval_50": [
+        52,
+        102
+      ],
+      "interval_80": [
+        32.0,
+        119.0
+      ],
+      "interval_95": [
+        16,
+        131
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 88,
+        "95": 116
+      },
+      "median_rank": 78.0,
+      "mode_rank": 88,
+      "previous_official_rank": 51,
+      "rank_1_probability": 0.0004700781524222658,
+      "rank_change": -36,
+      "rank_change_accessible": "Down 36 since Week 3",
+      "rank_change_display": "\u219336",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-2",
+      "team_id": "23",
+      "team_name": "San Jos\u00e9 State",
+      "top10_probability": 0.010517595378831832,
+      "top25_probability": 0.06234979589517834,
+      "top5_probability": 0.0034399415001032984
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 88,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 77.59037813737655,
+      "interval_50": [
+        52,
+        104
+      ],
+      "interval_80": [
+        31.0,
+        121.0
+      ],
+      "interval_95": [
+        16,
+        133
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 91,
+        "95": 118
+      },
+      "median_rank": 79.0,
+      "mode_rank": 90,
+      "previous_official_rank": 72,
+      "rank_1_probability": 0.0005298267724207906,
+      "rank_change": -16,
+      "rank_change_accessible": "Down 16 since Week 3",
+      "rank_change_display": "\u219316",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "24",
+      "team_name": "Stanford",
+      "top10_probability": 0.011657342408396562,
+      "top25_probability": 0.06631403594422318,
+      "top5_probability": 0.0038566345956597406
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 89,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 78.74416872154893,
+      "interval_50": [
+        54,
+        105
+      ],
+      "interval_80": [
+        33.0,
+        122.0
+      ],
+      "interval_95": [
+        16,
+        133
+      ],
+      "interval_widths": {
+        "50": 52,
+        "80": 90,
+        "95": 118
+      },
+      "median_rank": 81.0,
+      "mode_rank": 92,
+      "previous_official_rank": 56,
+      "rank_1_probability": 0.0005169828567818916,
+      "rank_change": -33,
+      "rank_change_accessible": "Down 33 since Week 3",
+      "rank_change_display": "\u219333",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2229",
+      "team_name": "Florida International",
+      "top10_probability": 0.010966344522332805,
+      "top25_probability": 0.06074230531541253,
+      "top5_probability": 0.0036965685853314334
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 90,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 79.14769177996475,
+      "interval_50": [
+        52,
+        108
+      ],
+      "interval_80": [
+        29.0,
+        125.0
+      ],
+      "interval_95": [
+        12,
+        135
+      ],
+      "interval_widths": {
+        "50": 57,
+        "80": 97,
+        "95": 124
+      },
+      "median_rank": 82.0,
+      "mode_rank": 100,
+      "previous_official_rank": 84,
+      "rank_1_probability": 0.0012821805908903108,
+      "rank_change": -6,
+      "rank_change_accessible": "Down 6 since Week 3",
+      "rank_change_display": "\u21936",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "349",
+      "team_name": "Army",
+      "top10_probability": 0.0198742384828649,
+      "top25_probability": 0.08049976242955155,
+      "top5_probability": 0.007896976631274678
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 91,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 80.42455450318819,
+      "interval_50": [
+        56,
+        106
+      ],
+      "interval_80": [
+        35.0,
+        122.0
+      ],
+      "interval_95": [
+        18,
+        133
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 88,
+        "95": 116
+      },
+      "median_rank": 83.0,
+      "mode_rank": 95,
+      "previous_official_rank": 126,
+      "rank_1_probability": 0.0003911422104056996,
+      "rank_change": 35,
+      "rank_change_accessible": "Up 35 since Week 3",
+      "rank_change_display": "\u219135",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "326",
+      "team_name": "Texas State",
+      "top10_probability": 0.008755366569258688,
+      "top25_probability": 0.05242986233499888,
+      "top5_probability": 0.00286090175378128
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 92,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 81.0836445894025,
+      "interval_50": [
+        57,
+        107
+      ],
+      "interval_80": [
+        36.0,
+        122.0
+      ],
+      "interval_95": [
+        18,
+        133
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 87,
+        "95": 116
+      },
+      "median_rank": 83.0,
+      "mode_rank": 95,
+      "previous_official_rank": 69,
+      "rank_1_probability": 0.0004095198132367419,
+      "rank_change": -23,
+      "rank_change_accessible": "Down 23 since Week 3",
+      "rank_change_display": "\u219323",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "195",
+      "team_name": "Ohio",
+      "top10_probability": 0.008684345511768405,
+      "top25_probability": 0.049697910671755656,
+      "top5_probability": 0.0029199511985944296
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 93,
+      "eligible_evidence_count": 4,
+      "eligible_games": 4,
+      "expected_rank": 83.5735594538931,
+      "interval_50": [
+        60,
+        109
+      ],
+      "interval_80": [
+        38.0,
+        124.0
+      ],
+      "interval_95": [
+        20,
+        134
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 87,
+        "95": 115
+      },
+      "median_rank": 87.0,
+      "mode_rank": 101,
+      "previous_official_rank": 122,
+      "rank_1_probability": 0.0003539256126122454,
+      "rank_change": 29,
+      "rank_change_accessible": "Up 29 since Week 3",
+      "rank_change_display": "\u219129",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "2-2",
+      "team_id": "55",
+      "team_name": "Jacksonville State",
+      "top10_probability": 0.007379854140251802,
+      "top25_probability": 0.042567080947044915,
+      "top5_probability": 0.002498955109191413
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 94,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 83.60944096253341,
+      "interval_50": [
+        56,
+        114
+      ],
+      "interval_80": [
+        31.0,
+        129.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 59,
+        "80": 99,
+        "95": 124
+      },
+      "median_rank": 88.0,
+      "mode_rank": 125,
+      "previous_official_rank": 108,
+      "rank_1_probability": 0.0011339126473912313,
+      "rank_change": 14,
+      "rank_change_accessible": "Up 14 since Week 3",
+      "rank_change_display": "\u219114",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "2005",
+      "team_name": "Air Force",
+      "top10_probability": 0.017576578337550733,
+      "top25_probability": 0.07124193328806452,
+      "top5_probability": 0.0069852109324429
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 95,
+      "eligible_evidence_count": 2,
+      "eligible_games": 2,
+      "expected_rank": 84.4825744433473,
+      "interval_50": [
+        57,
+        115
+      ],
+      "interval_80": [
+        32.0,
+        129.0
+      ],
+      "interval_95": [
+        13,
+        136
+      ],
+      "interval_widths": {
+        "50": 59,
+        "80": 98,
+        "95": 124
+      },
+      "median_rank": 89.0,
+      "mode_rank": 132,
+      "previous_official_rank": 118,
+      "rank_1_probability": 0.0012319661210431305,
+      "rank_change": 23,
+      "rank_change_accessible": "Up 23 since Week 3",
+      "rank_change_display": "\u219123",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-1",
+      "team_id": "2426",
+      "team_name": "Navy",
+      "top10_probability": 0.018181527056820176,
+      "top25_probability": 0.07009511153773498,
+      "top5_probability": 0.007415317456012732
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 96,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 84.84395908380057,
+      "interval_50": [
+        62,
+        110
+      ],
+      "interval_80": [
+        40.0,
+        125.0
+      ],
+      "interval_95": [
+        21,
+        134
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 86,
+        "95": 114
+      },
+      "median_rank": 88.0,
+      "mode_rank": 102,
+      "previous_official_rank": 67,
+      "rank_1_probability": 0.0003112245586131741,
+      "rank_change": -29,
+      "rank_change_accessible": "Down 29 since Week 3",
+      "rank_change_display": "\u219329",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "249",
+      "team_name": "North Texas",
+      "top10_probability": 0.006582893155533262,
+      "top25_probability": 0.03889664458596547,
+      "top5_probability": 0.002210392077239866
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 97,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 86.90594505197312,
+      "interval_50": [
+        64,
+        113
+      ],
+      "interval_80": [
+        41.0,
+        126.0
+      ],
+      "interval_95": [
+        21,
+        135
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 86,
+        "95": 115
+      },
+      "median_rank": 91.0,
+      "mode_rank": 110,
+      "previous_official_rank": 74,
+      "rank_1_probability": 0.0002528437883210003,
+      "rank_change": -23,
+      "rank_change_accessible": "Down 23 since Week 3",
+      "rank_change_display": "\u219323",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "52",
+      "team_name": "Florida State",
+      "top10_probability": 0.005744964773609271,
+      "top25_probability": 0.03622580652838011,
+      "top5_probability": 0.0018572957674112523
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 98,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 88.31082299724194,
+      "interval_50": [
+        64,
+        116
+      ],
+      "interval_80": [
+        40.0,
+        129.0
+      ],
+      "interval_95": [
+        20,
+        136
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 90,
+        "95": 117
+      },
+      "median_rank": 93.0,
+      "mode_rank": 123,
+      "previous_official_rank": 113,
+      "rank_1_probability": 0.00034902178504091127,
+      "rank_change": 15,
+      "rank_change_accessible": "Up 15 since Week 3",
+      "rank_change_display": "\u219115",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2638",
+      "team_name": "UTEP",
+      "top10_probability": 0.007445331343458642,
+      "top25_probability": 0.04204713306112232,
+      "top5_probability": 0.0025002897852809155
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 99,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 88.74956987727299,
+      "interval_50": [
+        66,
+        115
+      ],
+      "interval_80": [
+        42.0,
+        128.0
+      ],
+      "interval_95": [
+        22,
+        136
+      ],
+      "interval_widths": {
+        "50": 50,
+        "80": 87,
+        "95": 115
+      },
+      "median_rank": 93.0,
+      "mode_rank": 117,
+      "previous_official_rank": 78,
+      "rank_1_probability": 0.0002647856663121116,
+      "rank_change": -21,
+      "rank_change_accessible": "Down 21 since Week 3",
+      "rank_change_display": "\u219321",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "152",
+      "team_name": "NC State",
+      "top10_probability": 0.005761961788097108,
+      "top25_probability": 0.034488640894585504,
+      "top5_probability": 0.0019082046046024444
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 100,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 88.85922678827673,
+      "interval_50": [
+        64,
+        117
+      ],
+      "interval_80": [
+        39.0,
+        130.0
+      ],
+      "interval_95": [
+        19,
+        136
+      ],
+      "interval_widths": {
+        "50": 54,
+        "80": 92,
+        "95": 118
+      },
+      "median_rank": 94.0,
+      "mode_rank": 131,
+      "previous_official_rank": 94,
+      "rank_1_probability": 0.00037750460975894047,
+      "rank_change": -6,
+      "rank_change_accessible": "Down 6 since Week 3",
+      "rank_change_display": "\u21936",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "193",
+      "team_name": "Miami (OH)",
+      "top10_probability": 0.007897919903219792,
+      "top25_probability": 0.04336544587585494,
+      "top5_probability": 0.0026822136123895953
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 101,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 89.45441322490743,
+      "interval_50": [
+        69,
+        114
+      ],
+      "interval_80": [
+        46.0,
+        126.0
+      ],
+      "interval_95": [
+        26,
+        135
+      ],
+      "interval_widths": {
+        "50": 46,
+        "80": 81,
+        "95": 110
+      },
+      "median_rank": 93.0,
+      "mode_rank": 110,
+      "previous_official_rank": 112,
+      "rank_1_probability": 0.00015473507179380495,
+      "rank_change": 11,
+      "rank_change_accessible": "Up 11 since Week 3",
+      "rank_change_display": "\u219111",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2439",
+      "team_name": "UNLV",
+      "top10_probability": 0.0035640643003437018,
+      "top25_probability": 0.024555116218523746,
+      "top5_probability": 0.0011369252286162616
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 102,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 90.81600316252724,
+      "interval_50": [
+        67,
+        119
+      ],
+      "interval_80": [
+        42.0,
+        131.0
+      ],
+      "interval_95": [
+        21,
+        136
+      ],
+      "interval_widths": {
+        "50": 53,
+        "80": 90,
+        "95": 116
+      },
+      "median_rank": 96.0,
+      "mode_rank": 130,
+      "previous_official_rank": 123,
+      "rank_1_probability": 0.00030134408567549344,
+      "rank_change": 21,
+      "rank_change_accessible": "Up 21 since Week 3",
+      "rank_change_display": "\u219121",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "265",
+      "team_name": "Washington State",
+      "top10_probability": 0.006421626681988428,
+      "top25_probability": 0.03660212985129119,
+      "top5_probability": 0.002156278338106115
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 103,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 91.22726120888763,
+      "interval_50": [
+        68,
+        119
+      ],
+      "interval_80": [
+        42.0,
+        131.0
+      ],
+      "interval_95": [
+        22,
+        137
+      ],
+      "interval_widths": {
+        "50": 52,
+        "80": 90,
+        "95": 116
+      },
+      "median_rank": 97.0,
+      "mode_rank": 132,
+      "previous_official_rank": 88,
+      "rank_1_probability": 0.0002548785408744899,
+      "rank_change": -15,
+      "rank_change_accessible": "Down 15 since Week 3",
+      "rank_change_display": "\u219315",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "21",
+      "team_name": "San Diego State",
+      "top10_probability": 0.005794327716675048,
+      "top25_probability": 0.03537070821219433,
+      "top5_probability": 0.0018786252504250107
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 104,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 91.56798646365853,
+      "interval_50": [
+        70,
+        117
+      ],
+      "interval_80": [
+        47.0,
+        129.0
+      ],
+      "interval_95": [
+        25,
+        136
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 83,
+        "95": 112
+      },
+      "median_rank": 96.0,
+      "mode_rank": 117,
+      "previous_official_rank": 73,
+      "rank_1_probability": 0.0001766931809243747,
+      "rank_change": -31,
+      "rank_change_accessible": "Down 31 since Week 3",
+      "rank_change_display": "\u219331",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "5",
+      "team_name": "UAB",
+      "top10_probability": 0.0039931056231572015,
+      "top25_probability": 0.02580472110245108,
+      "top5_probability": 0.0012920930206529319
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 105,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 91.86980690863302,
+      "interval_50": [
+        69,
+        119
+      ],
+      "interval_80": [
+        45.0,
+        130.0
+      ],
+      "interval_95": [
+        23,
+        136
+      ],
+      "interval_widths": {
+        "50": 51,
+        "80": 86,
+        "95": 114
+      },
+      "median_rank": 97.0,
+      "mode_rank": 126,
+      "previous_official_rank": 102,
+      "rank_1_probability": 0.00023714498943554535,
+      "rank_change": -3,
+      "rank_change_accessible": "Down 3 since Week 3",
+      "rank_change_display": "\u21933",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "324",
+      "team_name": "Coastal Carolina",
+      "top10_probability": 0.005151046653760151,
+      "top25_probability": 0.030780783805144117,
+      "top5_probability": 0.0017079221107262415
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 106,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 92.51103121500441,
+      "interval_50": [
+        71,
+        118
+      ],
+      "interval_80": [
+        47.0,
+        130.0
+      ],
+      "interval_95": [
+        25,
+        136
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 84,
+        "95": 112
+      },
+      "median_rank": 98.0,
+      "mode_rank": 123,
+      "previous_official_rank": 124,
+      "rank_1_probability": 0.00016302378072837124,
+      "rank_change": 18,
+      "rank_change_accessible": "Up 18 since Week 3",
+      "rank_change_display": "\u219118",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2534",
+      "team_name": "Sam Houston",
+      "top10_probability": 0.0038874882444697315,
+      "top25_probability": 0.026159897573491166,
+      "top5_probability": 0.0012233387715983816
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 107,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 92.64561430752396,
+      "interval_50": [
+        71,
+        118
+      ],
+      "interval_80": [
+        47.0,
+        130.0
+      ],
+      "interval_95": [
+        25,
+        136
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 84,
+        "95": 112
+      },
+      "median_rank": 98.0,
+      "mode_rank": 123,
+      "previous_official_rank": 129,
+      "rank_1_probability": 0.00015896256666428533,
+      "rank_change": 22,
+      "rank_change_accessible": "Up 22 since Week 3",
+      "rank_change_display": "\u219122",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "204",
+      "team_name": "Oregon State",
+      "top10_probability": 0.003790562570019275,
+      "top25_probability": 0.0255949568968641,
+      "top5_probability": 0.0011924849224520119
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 108,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 92.8857181557492,
+      "interval_50": [
+        71,
+        119
+      ],
+      "interval_80": [
+        46.0,
+        131.0
+      ],
+      "interval_95": [
+        24,
+        136
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 86,
+        "95": 113
+      },
+      "median_rank": 98.0,
+      "mode_rank": 127,
+      "previous_official_rank": 75,
+      "rank_1_probability": 0.00018593294722267398,
+      "rank_change": -33,
+      "rank_change_accessible": "Down 33 since Week 3",
+      "rank_change_display": "\u219333",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "242",
+      "team_name": "Rice",
+      "top10_probability": 0.004309109555312478,
+      "top25_probability": 0.027834218462994633,
+      "top5_probability": 0.0013781395166062355
+    },
+    {
+      "conference": "SEC",
+      "display_rank": 109,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 93.23783310276636,
+      "interval_50": [
+        71,
+        119
+      ],
+      "interval_80": [
+        46.0,
+        131.0
+      ],
+      "interval_95": [
+        25,
+        136
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 86,
+        "95": 112
+      },
+      "median_rank": 99.0,
+      "mode_rank": 127,
+      "previous_official_rank": 100,
+      "rank_1_probability": 0.00017748356562836005,
+      "rank_change": -9,
+      "rank_change_accessible": "Down 9 since Week 3",
+      "rank_change_display": "\u21939",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "8",
+      "team_name": "Arkansas",
+      "top10_probability": 0.004160883754290554,
+      "top25_probability": 0.027117239672934126,
+      "top5_probability": 0.0013232199134016426
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 110,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 93.29281601042558,
+      "interval_50": [
+        72,
+        119
+      ],
+      "interval_80": [
+        47.0,
+        131.0
+      ],
+      "interval_95": [
+        25,
+        136
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 85,
+        "95": 112
+      },
+      "median_rank": 99.0,
+      "mode_rank": 125,
+      "previous_official_rank": 81,
+      "rank_1_probability": 0.00016030815987136244,
+      "rank_change": -29,
+      "rank_change_accessible": "Down 29 since Week 3",
+      "rank_change_display": "\u219329",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "218",
+      "team_name": "Temple",
+      "top10_probability": 0.0037896187266981073,
+      "top25_probability": 0.02535690727482312,
+      "top5_probability": 0.0011979146515131685
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 111,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 93.50907417155166,
+      "interval_50": [
+        72,
+        120
+      ],
+      "interval_80": [
+        47.0,
+        131.0
+      ],
+      "interval_95": [
+        25,
+        137
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 85,
+        "95": 113
+      },
+      "median_rank": 99.0,
+      "mode_rank": 127,
+      "previous_official_rank": 101,
+      "rank_1_probability": 0.0001683412587470597,
+      "rank_change": -10,
+      "rank_change_accessible": "Down 10 since Week 3",
+      "rank_change_display": "\u219310",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2509",
+      "team_name": "Purdue",
+      "top10_probability": 0.003960148685010239,
+      "top25_probability": 0.026151378183500613,
+      "top5_probability": 0.0012556888894844256
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 112,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 93.96992074435387,
+      "interval_50": [
+        72,
+        120
+      ],
+      "interval_80": [
+        47.0,
+        131.0
+      ],
+      "interval_95": [
+        25,
+        137
+      ],
+      "interval_widths": {
+        "50": 49,
+        "80": 85,
+        "95": 113
+      },
+      "median_rank": 100.0,
+      "mode_rank": 130,
+      "previous_official_rank": 96,
+      "rank_1_probability": 0.00021015532619957596,
+      "rank_change": -16,
+      "rank_change_accessible": "Down 16 since Week 3",
+      "rank_change_display": "\u219316",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2084",
+      "team_name": "Buffalo",
+      "top10_probability": 0.004484919633326938,
+      "top25_probability": 0.026850122065282537,
+      "top5_probability": 0.001498811990125414
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 113,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 94.29968933004015,
+      "interval_50": [
+        73,
+        120
+      ],
+      "interval_80": [
+        49.0,
+        131.0
+      ],
+      "interval_95": [
+        26,
+        137
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 83,
+        "95": 112
+      },
+      "median_rank": 100.0,
+      "mode_rank": 127,
+      "previous_official_rank": 114,
+      "rank_1_probability": 0.00016059354127516428,
+      "rank_change": 1,
+      "rank_change_accessible": "Up 1 since Week 3",
+      "rank_change_display": "\u21911",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2050",
+      "team_name": "Ball State",
+      "top10_probability": 0.0036410323929885894,
+      "top25_probability": 0.023481676131307097,
+      "top5_probability": 0.001176620661073224
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 114,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 94.47728993955107,
+      "interval_50": [
+        73,
+        120
+      ],
+      "interval_80": [
+        49.0,
+        131.0
+      ],
+      "interval_95": [
+        27,
+        137
+      ],
+      "interval_widths": {
+        "50": 48,
+        "80": 83,
+        "95": 111
+      },
+      "median_rank": 100.0,
+      "mode_rank": 127,
+      "previous_official_rank": 76,
+      "rank_1_probability": 0.00015240927241453393,
+      "rank_change": -38,
+      "rank_change_accessible": "Down 38 since Week 3",
+      "rank_change_display": "\u219338",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2006",
+      "team_name": "Akron",
+      "top10_probability": 0.0034791387305597894,
+      "top25_probability": 0.02273399004727396,
+      "top5_probability": 0.001119537014676257
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 115,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 95.59951184474984,
+      "interval_50": [
+        75,
+        121
+      ],
+      "interval_80": [
+        50.0,
+        131.0
+      ],
+      "interval_95": [
+        27,
+        137
+      ],
+      "interval_widths": {
+        "50": 47,
+        "80": 82,
+        "95": 111
+      },
+      "median_rank": 101.0,
+      "mode_rank": 129,
+      "previous_official_rank": 85,
+      "rank_1_probability": 0.00014662279186449727,
+      "rank_change": -30,
+      "rank_change_accessible": "Down 30 since Week 3",
+      "rank_change_display": "\u219330",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2309",
+      "team_name": "Kent State",
+      "top10_probability": 0.003328355835270384,
+      "top25_probability": 0.021639982560361336,
+      "top5_probability": 0.0010743021034425012
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 116,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 97.12937424812247,
+      "interval_50": [
+        77,
+        122
+      ],
+      "interval_80": [
+        52.0,
+        132.0
+      ],
+      "interval_95": [
+        29,
+        137
+      ],
+      "interval_widths": {
+        "50": 46,
+        "80": 81,
+        "95": 109
+      },
+      "median_rank": 103.0,
+      "mode_rank": 131,
+      "previous_official_rank": 87,
+      "rank_1_probability": 9.956951708591515e-05,
+      "rank_change": -29,
+      "rank_change_accessible": "Down 29 since Week 3",
+      "rank_change_display": "\u219329",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2623",
+      "team_name": "Missouri State",
+      "top10_probability": 0.002481362271301589,
+      "top25_probability": 0.01808737522415137,
+      "top5_probability": 0.0007603657896764105
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 117,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 97.64628284197778,
+      "interval_50": [
+        77,
+        123
+      ],
+      "interval_80": [
+        52.0,
+        133.0
+      ],
+      "interval_95": [
+        28,
+        137
+      ],
+      "interval_widths": {
+        "50": 47,
+        "80": 82,
+        "95": 110
+      },
+      "median_rank": 104.0,
+      "mode_rank": 137,
+      "previous_official_rank": 120,
+      "rank_1_probability": 0.00013057045855923664,
+      "rank_change": 3,
+      "rank_change_accessible": "Up 3 since Week 3",
+      "rank_change_display": "\u21913",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "183",
+      "team_name": "Syracuse",
+      "top10_probability": 0.0030514436760123165,
+      "top25_probability": 0.020398171634580648,
+      "top5_probability": 0.0009696135114638353
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 118,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 97.89247951396409,
+      "interval_50": [
+        78,
+        123
+      ],
+      "interval_80": [
+        52.0,
+        133.0
+      ],
+      "interval_95": [
+        28,
+        137
+      ],
+      "interval_widths": {
+        "50": 46,
+        "80": 82,
+        "95": 110
+      },
+      "median_rank": 105.0,
+      "mode_rank": 138,
+      "previous_official_rank": 91,
+      "rank_1_probability": 0.00013793537846570528,
+      "rank_change": -27,
+      "rank_change_accessible": "Down 27 since Week 3",
+      "rank_change_display": "\u219327",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2348",
+      "team_name": "Louisiana Tech",
+      "top10_probability": 0.00311019198949836,
+      "top25_probability": 0.0200596062244034,
+      "top5_probability": 0.0010077715341586736
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 119,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 98.13089023555816,
+      "interval_50": [
+        78,
+        123
+      ],
+      "interval_80": [
+        53.0,
+        132.0
+      ],
+      "interval_95": [
+        29,
+        137
+      ],
+      "interval_widths": {
+        "50": 46,
+        "80": 80,
+        "95": 109
+      },
+      "median_rank": 105.0,
+      "mode_rank": 134,
+      "previous_official_rank": 97,
+      "rank_1_probability": 0.00011714602598498443,
+      "rank_change": -22,
+      "rank_change_accessible": "Down 22 since Week 3",
+      "rank_change_display": "\u219322",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "295",
+      "team_name": "Old Dominion",
+      "top10_probability": 0.0026909918918882956,
+      "top25_probability": 0.01812220298914661,
+      "top5_probability": 0.0008612397525143562
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 120,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 98.58427287780457,
+      "interval_50": [
+        79,
+        123
+      ],
+      "interval_80": [
+        54.0,
+        132.0
+      ],
+      "interval_95": [
+        30,
+        137
+      ],
+      "interval_widths": {
+        "50": 45,
+        "80": 79,
+        "95": 108
+      },
+      "median_rank": 105.0,
+      "mode_rank": 133,
+      "previous_official_rank": 110,
+      "rank_1_probability": 0.00011266986068405716,
+      "rank_change": -10,
+      "rank_change_accessible": "Down 10 since Week 3",
+      "rank_change_display": "\u219310",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "290",
+      "team_name": "Georgia Southern",
+      "top10_probability": 0.0025232825951398935,
+      "top25_probability": 0.016734883833311058,
+      "top5_probability": 0.0008183337116106984
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 121,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 99.73135872995941,
+      "interval_50": [
+        81,
+        124
+      ],
+      "interval_80": [
+        55.0,
+        133.0
+      ],
+      "interval_95": [
+        30,
+        137
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 79,
+        "95": 108
+      },
+      "median_rank": 107.0,
+      "mode_rank": 138,
+      "previous_official_rank": 109,
+      "rank_1_probability": 0.00011150433734612844,
+      "rank_change": -12,
+      "rank_change_accessible": "Down 12 since Week 3",
+      "rank_change_display": "\u219312",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2032",
+      "team_name": "Arkansas State",
+      "top10_probability": 0.0025285678562511284,
+      "top25_probability": 0.016744996662852188,
+      "top5_probability": 0.0008155350609314109
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 122,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 100.04168549997415,
+      "interval_50": [
+        83,
+        123
+      ],
+      "interval_80": [
+        59.0,
+        132.0
+      ],
+      "interval_95": [
+        35,
+        137
+      ],
+      "interval_widths": {
+        "50": 41,
+        "80": 74,
+        "95": 103
+      },
+      "median_rank": 106.0,
+      "mode_rank": 126,
+      "previous_official_rank": 128,
+      "rank_1_probability": 6.828850613800044e-05,
+      "rank_change": 6,
+      "rank_change_accessible": "Up 6 since Week 3",
+      "rank_change_display": "\u21916",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "62",
+      "team_name": "Hawai'i",
+      "top10_probability": 0.0015417778824670045,
+      "top25_probability": 0.011163770158418051,
+      "top5_probability": 0.0004946873070051588
+    },
+    {
+      "conference": "ACC",
+      "display_rank": 123,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 100.26567981003026,
+      "interval_50": [
+        82,
+        124
+      ],
+      "interval_80": [
+        57.0,
+        133.0
+      ],
+      "interval_95": [
+        32,
+        137
+      ],
+      "interval_widths": {
+        "50": 43,
+        "80": 77,
+        "95": 106
+      },
+      "median_rank": 107.0,
+      "mode_rank": 135,
+      "previous_official_rank": 130,
+      "rank_1_probability": 7.030632357238692e-05,
+      "rank_change": 7,
+      "rank_change_accessible": "Up 7 since Week 3",
+      "rank_change_display": "\u21917",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "59",
+      "team_name": "Georgia Tech",
+      "top10_probability": 0.0018310168149553885,
+      "top25_probability": 0.01422756160532304,
+      "top5_probability": 0.0005470269230083963
+    },
+    {
+      "conference": "Big 12",
+      "display_rank": 124,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 100.40922322551525,
+      "interval_50": [
+        82,
+        125
+      ],
+      "interval_80": [
+        56.0,
+        133.0
+      ],
+      "interval_95": [
+        31,
+        137
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 78,
+        "95": 107
+      },
+      "median_rank": 107.0,
+      "mode_rank": 138,
+      "previous_official_rank": 117,
+      "rank_1_probability": 8.738761087332612e-05,
+      "rank_change": -7,
+      "rank_change_accessible": "Down 7 since Week 3",
+      "rank_change_display": "\u21937",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2305",
+      "team_name": "Kansas",
+      "top10_probability": 0.0021714680773544624,
+      "top25_probability": 0.015801331214698414,
+      "top5_probability": 0.000666518555516298
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 125,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 100.56096017202651,
+      "interval_50": [
+        82,
+        125
+      ],
+      "interval_80": [
+        56.0,
+        133.0
+      ],
+      "interval_95": [
+        31,
+        137
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 78,
+        "95": 107
+      },
+      "median_rank": 108.0,
+      "mode_rank": 138,
+      "previous_official_rank": 119,
+      "rank_1_probability": 0.00010067334866040243,
+      "rank_change": -6,
+      "rank_change_accessible": "Down 6 since Week 3",
+      "rank_change_display": "\u21936",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "338",
+      "team_name": "Kennesaw State",
+      "top10_probability": 0.002373699813219787,
+      "top25_probability": 0.016301223292495764,
+      "top5_probability": 0.0007496964948218358
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 126,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 100.73057535501006,
+      "interval_50": [
+        82,
+        125
+      ],
+      "interval_80": [
+        56.0,
+        133.0
+      ],
+      "interval_95": [
+        32,
+        137
+      ],
+      "interval_widths": {
+        "50": 44,
+        "80": 78,
+        "95": 106
+      },
+      "median_rank": 108.0,
+      "mode_rank": 138,
+      "previous_official_rank": 105,
+      "rank_1_probability": 0.00010094887652154443,
+      "rank_change": -21,
+      "rank_change_accessible": "Down 21 since Week 3",
+      "rank_change_display": "\u219321",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2751",
+      "team_name": "Wyoming",
+      "top10_probability": 0.002285894426155697,
+      "top25_probability": 0.015261234327419836,
+      "top5_probability": 0.0007372833363533831
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 127,
+      "eligible_evidence_count": 4,
+      "eligible_games": 4,
+      "expected_rank": 100.95299283937074,
+      "interval_50": [
+        84,
+        122
+      ],
+      "interval_80": [
+        62.0,
+        131.0
+      ],
+      "interval_95": [
+        39,
+        136
+      ],
+      "interval_widths": {
+        "50": 39,
+        "80": 70,
+        "95": 98
+      },
+      "median_rank": 106.0,
+      "mode_rank": 123,
+      "previous_official_rank": 116,
+      "rank_1_probability": 1.3719984022173178e-05,
+      "rank_change": -11,
+      "rank_change_accessible": "Down 11 since Week 3",
+      "rank_change_display": "\u219311",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-3",
+      "team_id": "2199",
+      "team_name": "Eastern Michigan",
+      "top10_probability": 0.0005241315152848419,
+      "top25_probability": 0.006519180002141292,
+      "top5_probability": 0.00012658294089951783
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 128,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 101.25185641345277,
+      "interval_50": [
+        83,
+        125
+      ],
+      "interval_80": [
+        58.0,
+        133.0
+      ],
+      "interval_95": [
+        33,
+        137
+      ],
+      "interval_widths": {
+        "50": 43,
+        "80": 76,
+        "95": 105
+      },
+      "median_rank": 108.0,
+      "mode_rank": 137,
+      "previous_official_rank": 77,
+      "rank_1_probability": 7.367850626327775e-05,
+      "rank_change": -51,
+      "rank_change_accessible": "Down 51 since Week 3",
+      "rank_change_display": "\u219351",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2572",
+      "team_name": "Southern Miss",
+      "top10_probability": 0.0017911941617847135,
+      "top25_probability": 0.013136869127934379,
+      "top5_probability": 0.0005548706110443022
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 129,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 103.08853001341832,
+      "interval_50": [
+        88,
+        124
+      ],
+      "interval_80": [
+        65.0,
+        132.0
+      ],
+      "interval_95": [
+        36,
+        137
+      ],
+      "interval_widths": {
+        "50": 37,
+        "80": 68,
+        "95": 102
+      },
+      "median_rank": 109.0,
+      "mode_rank": 125,
+      "previous_official_rank": 121,
+      "rank_1_probability": 7.579340838912492e-05,
+      "rank_change": -8,
+      "rank_change_accessible": "Down 8 since Week 3",
+      "rank_change_display": "\u21938",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "2440",
+      "team_name": "Nevada",
+      "top10_probability": 0.0013783847646117468,
+      "top25_probability": 0.009620519933869559,
+      "top5_probability": 0.0004933288646306253
+    },
+    {
+      "conference": "Big Ten",
+      "display_rank": 130,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 105.74528075603243,
+      "interval_50": [
+        90,
+        128
+      ],
+      "interval_80": [
+        65.0,
+        134.0
+      ],
+      "interval_95": [
+        40,
+        138
+      ],
+      "interval_widths": {
+        "50": 39,
+        "80": 70,
+        "95": 99
+      },
+      "median_rank": 113.0,
+      "mode_rank": 138,
+      "previous_official_rank": 131,
+      "rank_1_probability": 1.4550146780167628e-05,
+      "rank_change": 1,
+      "rank_change_accessible": "Up 1 since Week 3",
+      "rank_change_display": "\u21911",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "0-3",
+      "team_id": "164",
+      "team_name": "Rutgers",
+      "top10_probability": 0.0005816619818310364,
+      "top25_probability": 0.007010623602774484,
+      "top5_probability": 0.00013797756489025657
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 131,
+      "eligible_evidence_count": 4,
+      "eligible_games": 4,
+      "expected_rank": 107.42725317381944,
+      "interval_50": [
+        93,
+        128
+      ],
+      "interval_80": [
+        69.0,
+        134.0
+      ],
+      "interval_95": [
+        44,
+        138
+      ],
+      "interval_widths": {
+        "50": 36,
+        "80": 66,
+        "95": 95
+      },
+      "median_rank": 114.0,
+      "mode_rank": 138,
+      "previous_official_rank": 132,
+      "rank_1_probability": 1.2024414603341817e-05,
+      "rank_change": 1,
+      "rank_change_accessible": "Up 1 since Week 3",
+      "rank_change_display": "\u21911",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-3",
+      "team_id": "16",
+      "team_name": "Sacramento State",
+      "top10_probability": 0.0004308029847072438,
+      "top25_probability": 0.004973369770155736,
+      "top5_probability": 0.00010795190335523538
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 132,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 108.10589631891713,
+      "interval_50": [
+        94,
+        129
+      ],
+      "interval_80": [
+        69.0,
+        135.0
+      ],
+      "interval_95": [
+        42,
+        138
+      ],
+      "interval_widths": {
+        "50": 36,
+        "80": 67,
+        "95": 97
+      },
+      "median_rank": 116.0,
+      "mode_rank": 138,
+      "previous_official_rank": 134,
+      "rank_1_probability": 4.7782757518607674e-05,
+      "rank_change": 2,
+      "rank_change_accessible": "Up 2 since Week 3",
+      "rank_change_display": "\u21912",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "1-2",
+      "team_id": "166",
+      "team_name": "New Mexico State",
+      "top10_probability": 0.0010118179340801016,
+      "top25_probability": 0.006925059157290071,
+      "top5_probability": 0.0003360051872798418
+    },
+    {
+      "conference": "Conference USA",
+      "display_rank": 133,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 108.51417794445138,
+      "interval_50": [
+        94,
+        129
+      ],
+      "interval_80": [
+        70.0,
+        135.0
+      ],
+      "interval_95": [
+        44,
+        138
+      ],
+      "interval_widths": {
+        "50": 36,
+        "80": 66,
+        "95": 95
+      },
+      "median_rank": 116.0,
+      "mode_rank": 138,
+      "previous_official_rank": 133,
+      "rank_1_probability": 1.742707239046307e-05,
+      "rank_change": 0,
+      "rank_change_accessible": "Unchanged since Week 3",
+      "rank_change_display": "\u2014",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "0-3",
+      "team_id": "98",
+      "team_name": "Western Kentucky",
+      "top10_probability": 0.0005527636114620485,
+      "top25_probability": 0.005487161462605808,
+      "top5_probability": 0.00014836418002593362
+    },
+    {
+      "conference": "Pac-12",
+      "display_rank": 134,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 114.5617013807398,
+      "interval_50": [
+        105,
+        131
+      ],
+      "interval_80": [
+        83.0,
+        136.0
+      ],
+      "interval_95": [
+        55,
+        138
+      ],
+      "interval_widths": {
+        "50": 27,
+        "80": 54,
+        "95": 84
+      },
+      "median_rank": 121.0,
+      "mode_rank": 138,
+      "previous_official_rank": 137,
+      "rank_1_probability": 8.386686852972883e-06,
+      "rank_change": 3,
+      "rank_change_accessible": "Up 3 since Week 3",
+      "rank_change_display": "\u21913",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "0-3",
+      "team_id": "328",
+      "team_name": "Utah State",
+      "top10_probability": 0.00022958520696232201,
+      "top25_probability": 0.0025692892191128084,
+      "top5_probability": 6.592616245343684e-05
+    },
+    {
+      "conference": "Mountain West",
+      "display_rank": 135,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 115.00485766175677,
+      "interval_50": [
+        105,
+        131
+      ],
+      "interval_80": [
+        85.0,
+        136.0
+      ],
+      "interval_95": [
+        57,
+        138
+      ],
+      "interval_widths": {
+        "50": 27,
+        "80": 52,
+        "95": 82
+      },
+      "median_rank": 121.0,
+      "mode_rank": 138,
+      "previous_official_rank": 136,
+      "rank_1_probability": 6.2927926243588e-06,
+      "rank_change": 1,
+      "rank_change_accessible": "Up 1 since Week 3",
+      "rank_change_display": "\u21911",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "0-3",
+      "team_id": "2459",
+      "team_name": "Northern Illinois",
+      "top10_probability": 0.00017712589365872963,
+      "top25_probability": 0.0021023588938945837,
+      "top5_probability": 4.998458596324724e-05
+    },
+    {
+      "conference": "Mid-American",
+      "display_rank": 136,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 115.3993933395378,
+      "interval_50": [
+        106,
+        131
+      ],
+      "interval_80": [
+        85.0,
+        136.0
+      ],
+      "interval_95": [
+        58,
+        138
+      ],
+      "interval_widths": {
+        "50": 26,
+        "80": 52,
+        "95": 81
+      },
+      "median_rank": 122.0,
+      "mode_rank": 138,
+      "previous_official_rank": 135,
+      "rank_1_probability": 5.667700349251073e-06,
+      "rank_change": -1,
+      "rank_change_accessible": "Down 1 since Week 3",
+      "rank_change_display": "\u21931",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "0-3",
+      "team_id": "189",
+      "team_name": "Bowling Green",
+      "top10_probability": 0.00015982287044909423,
+      "top25_probability": 0.0019210716421978506,
+      "top5_probability": 4.502270706930215e-05
+    },
+    {
+      "conference": "American Athletic",
+      "display_rank": 137,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 118.0440827966648,
+      "interval_50": [
+        110,
+        133
+      ],
+      "interval_80": [
+        89.0,
+        137.0
+      ],
+      "interval_95": [
+        58,
+        138
+      ],
+      "interval_widths": {
+        "50": 24,
+        "80": 49,
+        "95": 81
+      },
+      "median_rank": 125.0,
+      "mode_rank": 138,
+      "previous_official_rank": 138,
+      "rank_1_probability": 1.0373617949796285e-05,
+      "rank_change": 1,
+      "rank_change_accessible": "Up 1 since Week 3",
+      "rank_change_display": "\u21911",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "0-3",
+      "team_id": "2429",
+      "team_name": "Charlotte",
+      "top10_probability": 0.00026325591976953544,
+      "top25_probability": 0.0026151685579733704,
+      "top5_probability": 7.905798676101011e-05
+    },
+    {
+      "conference": "Sun Belt",
+      "display_rank": 138,
+      "eligible_evidence_count": 3,
+      "eligible_games": 3,
+      "expected_rank": 119.88768237641297,
+      "interval_50": [
+        113,
+        133
+      ],
+      "interval_80": [
+        94.0,
+        137.0
+      ],
+      "interval_95": [
+        68,
+        138
+      ],
+      "interval_widths": {
+        "50": 21,
+        "80": 44,
+        "95": 71
+      },
+      "median_rank": 126.0,
+      "mode_rank": 138,
+      "previous_official_rank": 127,
+      "rank_1_probability": 3.5363173897471692e-06,
+      "rank_change": -11,
+      "rank_change_accessible": "Down 11 since Week 3",
+      "rank_change_display": "\u219311",
+      "rank_change_status": "ranked",
+      "rated": true,
+      "record": "0-3",
+      "team_id": "2433",
+      "team_name": "UL Monroe",
+      "top10_probability": 9.359266595289123e-05,
+      "top25_probability": 0.0010938765552914401,
+      "top5_probability": 2.7239758374592872e-05
+    }
+  ],
+  "rated_count": 138,
+  "requested_cutoff": "2026-09-20T11:00:14.294077+00:00",
+  "schema_version": "1.0",
+  "season": 2026,
+  "snapshot_id": "2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair-priorless-quality-of-record",
+  "snapshot_type": "weekly",
+  "source_context_snapshot_id": "2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair",
+  "source_retrieved_at": "2026-09-20T11:00:14.294077+00:00",
+  "team_seasons_path": "data/team-seasons/2026-weekly-2026-09-20T11-00-14.294077Z-context-v1.4-db-repair-priorless-quality-of-record.json",
+  "unrated_count": 0
+}

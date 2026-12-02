@@ -8,6 +8,7 @@ relationships before the static exporter writes a publication resource.
 
 from __future__ import annotations
 
+import gzip
 import json
 import logging
 import math
@@ -19,7 +20,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from gippyrank.ranking_variants import performance_variant
+from gippyrank.ranking_variants import performance_variant, ranking_variant
 from gippyrank.result_provenance import known_unmodeled_result
 
 from .models import (
@@ -145,11 +146,12 @@ class PublicationStore:
                     metadata.publication_slot,
                     metadata.ranking_family,
                     metadata.prior_family,
-                    metadata.performance_variant,
+                    metadata.ranking_variant or metadata.performance_variant,
                     (
                         metadata.model_versions.context_prior
                         if metadata.ranking_family == "predictive"
-                        else metadata.model_versions.performance
+                        else metadata.model_versions.priorless
+                        or metadata.model_versions.performance
                     ),
                 )
                 if selector_key in seen_slots:
@@ -175,6 +177,20 @@ class PublicationStore:
                 team_season_artifact = _read_object(
                     team_season_path, f"team-season {snapshot_id}"
                 )
+                shared_team_source = entry.get("team_seasons_source_snapshot_id")
+                if shared_team_source is not None:
+                    if (
+                        metadata.ranking_family not in {"performance", "priorless"}
+                        or shared_team_source != team_season_artifact.get("snapshot_id")
+                        or shared_team_source
+                        != team_season_artifact.get("source_context_snapshot_id")
+                        or metadata.source_context_snapshot_id
+                        not in {None, shared_team_source}
+                    ):
+                        raise PublicationDataError(
+                            f"{snapshot_id}: shared team-season source is invalid"
+                        )
+                    team_season_artifact["snapshot_id"] = snapshot_id
                 _validate_team_season_artifact(team_season_artifact, metadata, rankings)
                 metadata = _merge_team_provenance(metadata, team_season_artifact)
 
@@ -271,7 +287,11 @@ class PublicationStore:
             and (family is None or item.metadata.ranking_family == family)
             and (prior is None or item.metadata.prior_family == prior)
             and (status is None or item.metadata.publication_status == status)
-            and (variant is None or item.metadata.performance_variant == variant)
+            and (
+                variant is None
+                or (item.metadata.ranking_variant or item.metadata.performance_variant)
+                == variant
+            )
         ]
 
     def resolve(
@@ -290,7 +310,7 @@ class PublicationStore:
             prior=prior,
             status=status,
             variant=(variant or "quality_of_play")
-            if family == "performance"
+            if family in {"performance", "priorless"}
             else variant,
         )
         matches = [
@@ -310,8 +330,12 @@ class PublicationStore:
 
 def _read_object(path: Path, label: str) -> dict[str, Any]:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+        if path.suffix == ".gz":
+            with gzip.open(path, "rt", encoding="utf-8") as handle:
+                value = json.load(handle)
+        else:
+            value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, EOFError, UnicodeError, json.JSONDecodeError) as error:
         raise PublicationDataError(f"cannot read {label}: {error}") from error
     if not isinstance(value, dict):
         raise PublicationDataError(f"{label} must contain a JSON object")
@@ -371,6 +395,9 @@ def _publication_metadata(
         "ranking_family",
         "prior_family",
         "performance_variant",
+        "ranking_variant",
+        "prior_policy",
+        "methodology_version",
         "evidence_mode",
         "margin_weight",
         "model",
@@ -400,6 +427,13 @@ def _publication_metadata(
         "display_label": entry.get("display_label"),
         "ranking_family": family,
         "performance_variant": performance_variant({**snapshot, **entry}),
+        "ranking_variant": ranking_variant({**snapshot, **entry})
+        if family == "priorless"
+        else None,
+        "prior_policy": entry.get("prior_policy", snapshot.get("prior_policy")),
+        "methodology_version": entry.get(
+            "methodology_version", snapshot.get("methodology_version")
+        ),
         "evidence_mode": entry.get(
             "evidence_mode",
             snapshot.get(
@@ -467,6 +501,13 @@ def _publication_metadata(
         raise PublicationDataError(
             "Performance publication cannot declare a prior family"
         )
+    if metadata.ranking_family == "priorless" and (
+        metadata.prior_policy != "globally_uniform"
+        or metadata.prior_family is not None
+        or metadata.snapshot_type == "preseason"
+        or metadata.source_context_snapshot_id is None
+    ):
+        raise PublicationDataError("Priorless publication metadata is inconsistent")
     return metadata
 
 
@@ -487,16 +528,19 @@ def _model_versions(value: object) -> ModelVersions:
 
 
 def _expected_prediction_source(metadata: PublicationMetadata) -> str:
-    if metadata.ranking_family == "performance" or metadata.prior_family == "context":
+    if (
+        metadata.ranking_family in {"performance", "priorless"}
+        or metadata.prior_family == "context"
+    ):
         return "predictive_context"
     return "predictive_history"
 
 
 def _expected_prediction_snapshot_id(metadata: PublicationMetadata) -> str:
-    if metadata.ranking_family == "performance":
+    if metadata.ranking_family in {"performance", "priorless"}:
         if metadata.source_context_snapshot_id is None:
             raise PublicationDataError(
-                f"{metadata.snapshot_id}: Performance prediction source is missing"
+                f"{metadata.snapshot_id}: paired Context prediction source is missing"
             )
         return metadata.source_context_snapshot_id
     return metadata.snapshot_id
@@ -555,9 +599,18 @@ def _merge_team_provenance(
         raise PublicationDataError(
             f"{metadata.snapshot_id}: predictive provenance is inconsistent"
         )
+    if metadata.ranking_family == "priorless" and (
+        anchor_family != "context"
+        or source_context_snapshot_id != metadata.source_context_snapshot_id
+    ):
+        raise PublicationDataError(
+            f"{metadata.snapshot_id}: paired Context team-season provenance mismatch"
+        )
     return metadata.model_copy(
         update={
-            "anchor_family": anchor_family,
+            "anchor_family": anchor_family
+            if metadata.ranking_family != "priorless"
+            else None,
             "source_context_snapshot_id": source_context_snapshot_id,
         }
     )

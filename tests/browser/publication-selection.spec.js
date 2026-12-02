@@ -5,7 +5,7 @@ const { SITE_ORIGIN, installStaticSiteRoute } = require("./static-site");
 const surfaces = ["rankings", "schedule", "team"];
 const historyEntry = manifest.snapshots.find((entry) => entry.season === 2026 && entry.ranking_family === "predictive" && entry.prior_family === "history" && entry.publication_slot === manifest.default_publication_slot);
 const contextEntry = manifest.snapshots.find((entry) => entry.season === 2026 && entry.ranking_family === "predictive" && entry.prior_family === "context" && entry.publication_slot === manifest.default_publication_slot);
-const qualityOfPlayEntry = manifest.snapshots.find((entry) => entry.season === 2026 && entry.ranking_family === "performance" && (entry.performance_variant ?? "quality_of_play") === "quality_of_play" && entry.publication_slot === manifest.default_publication_slot);
+const qualityOfPlayEntry = manifest.snapshots.find((entry) => entry.season === 2026 && entry.ranking_family === "performance" && (entry.ranking_variant ?? entry.performance_variant ?? "quality_of_play") === "quality_of_play" && entry.publication_slot === manifest.default_publication_slot);
 const qualityOfRecordEntry = manifest.snapshots.find((entry) => entry.season === 2026 && entry.ranking_family === "performance" && entry.performance_variant === "quality_of_record" && entry.publication_slot === manifest.default_publication_slot);
 const alternateQualityOfRecordEntry = manifest.snapshots.find((entry) => entry.season === 2026 && entry.ranking_family === "performance" && entry.performance_variant === "quality_of_record" && entry.publication_slot !== manifest.default_publication_slot);
 const missingVariantSlot = manifest.default_publication_slot;
@@ -51,7 +51,7 @@ async function expectResolved(page, surface, entry, familyText) {
     if (entry.ranking_family === "predictive") {
       await expect(page.locator(`[data-prior="${entry.prior_family}"]`)).toHaveClass(/is-active/);
     } else {
-      await expect(page.locator(`[data-variant="${entry.performance_variant ?? "quality_of_play"}"]`)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(`[data-variant="${entry.ranking_variant ?? entry.performance_variant ?? "quality_of_play"}"]`)).toHaveAttribute("aria-pressed", "true");
     }
   } else {
     await expect(page.locator("#team-page-meta")).toContainText(familyText);
@@ -135,7 +135,7 @@ for (const surface of surfaces) {
       },
       {
         query: { season: "2026", family: "predictive", variant: "quality_of_record", snapshot: contextEntry.publication_slot },
-        expected: "applies to Performance publications",
+        expected: "applies to Performance and Priorless publications",
         entry: contextEntry,
       },
     ];
@@ -185,7 +185,7 @@ for (const surface of surfaces) {
 }
 
 function qualityOfPlayEntryForSlot(slot) {
-  return manifest.snapshots.find((entry) => entry.season === 2026 && entry.publication_slot === slot && entry.ranking_family === "performance" && (entry.performance_variant ?? "quality_of_play") === "quality_of_play");
+  return manifest.snapshots.find((entry) => entry.season === 2026 && entry.publication_slot === slot && entry.ranking_family === "performance" && (entry.ranking_variant ?? entry.performance_variant ?? "quality_of_play") === "quality_of_play");
 }
 
 test("rankings clears a legacy slot while switching variants and publications", async ({ page }) => {
@@ -322,4 +322,56 @@ test("published Quality of Results remains selected through ballot, team and sch
   await page.locator("#back-to-schedule").click();
   await expect(page.locator('[data-variant="quality_of_results"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/variant=quality_of_results/);
+});
+
+
+test("Priorless selectors and links preserve the publication and variant across views", async ({ page }) => {
+  const entry = manifest.snapshots.find((item) => item.ranking_family === "priorless"
+    && item.ranking_variant === "quality_of_record" && item.publication_slot === manifest.default_publication_slot);
+  expect(entry).toBeTruthy();
+  await page.goto(urlFor("rankings", { snapshot: entry.snapshot_id }));
+  await expectResolved(page, "rankings", entry, "Priorless Quality of Record");
+  await expect(page.getByLabel("Ranking family")).toHaveValue("priorless");
+  await page.getByRole("button", { name: /rank uncertainty/ }).first().click();
+  await expect(page.locator("#detail-content .distribution-chart")).toBeVisible();
+  await page.locator("#detail-close").click();
+  await expect(page.getByRole("button", { name: "Download r/CFB ballot" })).toBeEnabled();
+  const ballotPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download r/CFB ballot" }).click();
+  const ballot = await ballotPromise;
+  expect(ballot.suggestedFilename()).toContain("-priorless-quality-of-record.json");
+
+  await page.getByRole("button", { name: "Quality of Results", exact: true }).click();
+  await expect(page.locator("#snapshot-title")).toContainText("Priorless Quality of Results");
+  const next = manifest.snapshots.find((item) => item.ranking_family === "priorless"
+    && item.ranking_variant === "quality_of_results" && item.publication_slot === entry.publication_slot);
+  await page.goto(urlFor("schedule", { snapshot: next.snapshot_id }));
+  await expectResolved(page, "schedule", next, "Priorless Quality of Results");
+  await page.goto(urlFor("team", { snapshot: next.snapshot_id }));
+  await expectResolved(page, "team", next, "Priorless Quality of Results");
+  await expect(page.locator("#prediction-source")).toContainText("Predictive Context");
+});
+
+test("Priorless historical schedule retains the paired Context kickoff time", async ({ page }) => {
+  const priorless = manifest.snapshots.find((item) => item.publication_slot === "2026-09-27"
+    && item.ranking_family === "priorless" && item.ranking_variant === "quality_of_play");
+  const kickoff = page.locator('[data-game-id="401858246"] .weekly-game-date span');
+  await page.goto(urlFor("schedule", { snapshot: priorless.source_context_snapshot_id, week: "5" }));
+  await expect(kickoff).toBeVisible();
+  const pairedTime = await kickoff.textContent();
+  await page.goto(urlFor("schedule", { snapshot: priorless.snapshot_id, week: "5" }));
+  await expect(kickoff).toBeVisible();
+  await expect(kickoff).toHaveText(pairedTime);
+});
+
+test("Priorless Schedule keeps the inferred variant when switching publications", async ({ page }) => {
+  const [first, second] = manifest.snapshots.filter((item) => item.ranking_family === "priorless"
+    && item.ranking_variant === "quality_of_record");
+  await page.goto(urlFor("schedule", { snapshot: first.snapshot_id }));
+  await expectResolved(page, "schedule", first, "Priorless Quality of Record");
+
+  await page.locator("#snapshot-select").selectOption(second.publication_slot);
+
+  await expectResolved(page, "schedule", second, "Priorless Quality of Record");
+  await expect(page.locator("#family-select")).toHaveValue("priorless");
 });

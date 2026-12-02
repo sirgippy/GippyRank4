@@ -21,7 +21,7 @@ _COMPATIBLE_SOURCE_HASHES: dict[str, tuple[str, str]] = {
     ),
     "src/gippyrank/research/issue_265_real_seasons.py": (
         "d5e02b75ae7bbe0925dae1cffaf0f693fd407314a5822f92b92be5ae5ede334d",
-        "eba67f2a6653cd851de0463e857169ca941db35221e9d59180accb861a9eee70",
+        "9e6cd2db947e88bfa42e46502d1b07aa140b8c0c7eab7696e5e542f4fe6889e6",
     ),
     "src/gippyrank/research/issue_267_analysis.py": (
         "68b1760775c68dc2c8fda053266d08cf5d7e13f449b4feaad7395d3431547e05",
@@ -35,6 +35,27 @@ _COMPATIBLE_SOURCE_HASHES: dict[str, tuple[str, str]] = {
         "4976152fb82fcdb369dbde196f684e12bb340cf5975a542c4586debda4d29204",
         "8a0bfee2864b10830a17bf0f76bf195bcef952e123b7396bc9d452c4b8ef5264",
     ),
+    # Issue #297 moves unchanged validation and PMF calculations into shared code.
+    "src/gippyrank/performance_snapshot.py": (
+        "9433f64aebf7f1348b410d3050712ab276dda5a336f5bb3504a09ed6f3958e60",
+        "36446abc88de965a6e867131e9d4cd211dd134c05b1f3e799d7f89907ac6906a",
+    ),
+    # Retained Record artifacts also pass the binary convergence check.
+    "src/gippyrank/quality_of_record_snapshot.py": (
+        "50350315b9adb348013be3430950cedd3854f0d0513d2151dd58c044ef87d555",
+        "4b547fc8bee04fa510692f4bde9e7035445036da35defeac844b186b8b56134a",
+    ),
+}
+
+# The retained executions predating the extraction did not list these modules.
+# Require their audited bytes along with the compatible predecessor source.
+EXTRACTED_SOURCE_HASHES = {
+    "src/gippyrank/posterior/parity.py": "64e5cb843276e1f173f98888c89ab8f269f50280d3b254d8806e516cdfda9c90",
+    "src/gippyrank/snapshot_artifacts.py": "fdabd26d11747a61c16179ab71f8ef489c51cc77ed5d27e8f92cf031dbb8bd58",
+}
+_EXTRACTED_FROM = {
+    "src/gippyrank/posterior/parity.py": "src/gippyrank/research/issue_265_real_seasons.py",
+    "src/gippyrank/snapshot_artifacts.py": "src/gippyrank/performance_snapshot.py",
 }
 
 
@@ -48,7 +69,15 @@ def source_hash_matches(path: str, recorded: str, current: str) -> bool:
 def source_hashes_match(
     recorded: Mapping[str, str], current: Mapping[str, str]
 ) -> bool:
-    return recorded.keys() == current.keys() and all(
-        source_hash_matches(path, digest, current[path])
-        for path, digest in recorded.items()
+    return (
+        recorded.keys() <= current.keys()
+        and all(
+            source_hash_matches(path, digest, current[path])
+            for path, digest in recorded.items()
+        )
+        and all(
+            _EXTRACTED_FROM.get(path) in recorded
+            and current[path] == EXTRACTED_SOURCE_HASHES[path]
+            for path in current.keys() - recorded.keys()
+        )
     )

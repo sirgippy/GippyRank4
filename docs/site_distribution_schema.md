@@ -5,7 +5,7 @@ published manifest entry additionally exposes a relative `distribution_path`.
 The ranking snapshot JSON remains a compact table payload. The linked file is
 loaded only when a visitor opens a team's uncertainty detail.
 
-The manifest registry contains `predictive` and `performance`. Predictive
+The manifest registry supports `predictive`, `performance`, and `priorless`. Predictive
 entries carry `prior_family` (`context` or `history`); Performance entries do
 not carry a prior family and instead expose `anchor_family: "context"`,
 `model_version: "1.0"`, and `method: "prior_stripping"`.
@@ -107,3 +107,27 @@ remains `performance`; variant joins publication identity and official movement
 comparison keys. Predictive entries continue using `prior_family`. Rank PMF and
 summary schemas are identical for both variants. Existing Performance IDs and
 URLs remain valid; browser links may add `variant=quality_of_record`.
+
+
+Priorless entries expose `ranking_variant`, `evidence_mode`, and
+`prior_policy: "globally_uniform"`. The variant identifies the corresponding
+Quality of Play, Quality of Record, or Quality of Results evidence. Movement
+compares Priorless publications within the same variant. The paired Predictive
+Context snapshot supplies game forecasts and season simulation.
+
+
+## Deployed browser data transport
+
+Local exports use ordinary JSON and the file paths described above. In the
+Pages deployment, `data/manifest.json` remains ordinary JSON at the same URL.
+A manifest declaring `artifact_transport_version: "2.0"` can point to gzip
+files ending in `.json.gz`. Consumers should read current artifact paths from
+the manifest and from the linked artifacts, decompress gzip responses once,
+and parse the resulting JSON. The decoded artifacts retain Site Schema V1.
+When a Performance or Priorless team-season payload matches paired Context
+apart from the snapshot ID, both entries link to the same payload. The
+entry's `team_seasons_source_snapshot_id` gives the expected ID in that
+payload. Use the entry's own snapshot ID for its rankings and distributions.
+The former direct JSON artifact URLs are superseded by those manifest links.
+The Python publication store accepts local and deployed encodings. For public
+ranking and schedule consumers, see the [static API contract](api.md).

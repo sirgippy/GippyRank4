@@ -36,6 +36,9 @@ from gippyrank.posterior.engine import (
     Team,
     infer_posterior,
 )
+from gippyrank.posterior.parity import mean_rank as mean_rank  # noqa: PLC0414
+from gippyrank.posterior.parity import parity as parity  # noqa: PLC0414
+from gippyrank.posterior.parity import validate_pmfs as validate_pmfs  # noqa: PLC0414
 from gippyrank.posterior.snapshots import load_pinned_likelihood, sha256
 from gippyrank.quality_of_record import infer_quality_of_record
 from gippyrank.research.issue_242_quality_of_results import (
@@ -70,6 +73,7 @@ BASELINE_SOURCES = (
     "src/gippyrank/performance_snapshot.py",
     "src/gippyrank/performance_v1.py",
     "src/gippyrank/posterior/engine.py",
+    "src/gippyrank/posterior/parity.py",
     "src/gippyrank/posterior/predictive.py",
     "src/gippyrank/posterior/season_simulation.py",
     "src/gippyrank/posterior/snapshots.py",
@@ -80,6 +84,7 @@ BASELINE_SOURCES = (
     "src/gippyrank/research/issue_263_real_season_design.py",
     "src/gippyrank/research/quality_of_results.py",
     "src/gippyrank/research/issue_265_real_seasons.py",
+    "src/gippyrank/snapshot_artifacts.py",
     "scripts/run_issue_265_real_seasons.py",
     "uv.lock",
     ".python-version",
@@ -95,14 +100,11 @@ HISTORICAL_MANIFEST_SHA256 = (
     "6c6454697b19109ad76b3cf4dfd8cde8afa5aa7162882e9a81cff692b03c8f37"
 )
 HISTORICAL_RUNNER_SHA256 = (
-    "b30fd16de9a26437d1a2f379cc759fae9b8d12a233d537a52e3c9706bc0eb3d8"
+    "02a54464ae3a98d370b1bc260e4349803a04fd642d73977bc62110d4f671d031"
 )
 HISTORICAL_RUNNER_DEFINITIONS = {
     "Network",
     "load_network",
-    "validate_pmfs",
-    "mean_rank",
-    "parity",
     "cell_fingerprint",
     "current_rss_bytes",
     "resource_guard",
@@ -227,62 +229,6 @@ def load_network(root: Path, spec: dict, snapshot_id: str) -> Network:
     return network
 
 
-def validate_pmfs(pmfs: dict[str, np.ndarray], support: dict[str, int]) -> None:
-    if pmfs.keys() != support.keys():
-        raise ValueError("PMF population mismatch")
-    for team_id, p in pmfs.items():
-        if (
-            p.shape != (support[team_id],)
-            or not np.isfinite(p).all()
-            or np.any(p < 0)
-            or abs(float(p.sum()) - 1) > 1e-9
-        ):
-            raise ValueError(f"invalid PMF: {team_id}")
-
-
-def mean_rank(p: np.ndarray) -> float:
-    return float(p @ np.arange(1, len(p) + 1))
-
-
-def parity(
-    actual: dict[str, np.ndarray],
-    reference: dict[str, np.ndarray],
-    counts: dict[str, int],
-) -> dict:
-    """Check complete PMFs, means and ordering; enumerate numerical ties."""
-    if actual.keys() != reference.keys():
-        raise ValueError("parity population mismatch")
-    cell = max(float(np.max(np.abs(actual[t] - reference[t]))) for t in actual)
-    mean_errors = {
-        t: abs(mean_rank(actual[t]) - mean_rank(reference[t])) for t in actual
-    }
-    tolerance = len(next(iter(actual.values()))) * 1e-8
-    rated = sorted(t for t in actual if counts[t])
-    ties, inversions = [], []
-    for i, a in enumerate(rated):
-        for b in rated[i + 1 :]:
-            da = mean_rank(actual[a]) - mean_rank(actual[b])
-            dr = mean_rank(reference[a]) - mean_rank(reference[b])
-            if min(abs(da), abs(dr)) <= tolerance:
-                ties.append(
-                    {"first": a, "second": b, "actual_gap": da, "reference_gap": dr}
-                )
-            elif da * dr < 0:
-                inversions.append([a, b])
-    return {
-        "passed": cell <= 1e-8
-        and max(mean_errors.values()) <= tolerance
-        and not inversions,
-        "max_absolute_pmf_difference": cell,
-        "max_expected_rank_difference": max(mean_errors.values()),
-        "pmf_tolerance": 1e-8,
-        "expected_rank_tolerance": tolerance,
-        "numerical_ties": ties,
-        "non_tied_order_inversions": inversions,
-        "team_count": len(actual),
-    }
-
-
 def frozen_input_hashes(root: Path, spec: dict) -> dict[str, str]:
     """The protocol's exact inventory, validated rather than relabeled on drift."""
     from gippyrank.research.frozen_source_hashes import source_hash_matches
@@ -384,7 +330,7 @@ class VerifiedExecution:
 
 
 def historical_runner_signature(root: Path) -> str:
-    """Pin the original inference path while allowing the provenance repair.
+    """Pin the retained inference path after extracting shared code.
 
     This single-run compatibility check covers the original inference/loader
     definitions and project imports. It does not exempt arbitrary edits to solve
@@ -421,7 +367,10 @@ def verify_completed_execution(root: Path, output: Path) -> VerifiedExecution:
     Historical runtime versions remain audit data; reading immutable PMFs on a
     different platform does not assert that inference ran on that platform.
     """
-    from gippyrank.research.frozen_source_hashes import source_hash_matches
+    from gippyrank.research.frozen_source_hashes import (
+        EXTRACTED_SOURCE_HASHES,
+        source_hash_matches,
+    )
 
     spec = check_design(root, root / ARTIFACT_DIR)
     origin = _read_json(output / "provenance.json")
@@ -449,7 +398,11 @@ def verify_completed_execution(root: Path, output: Path) -> VerifiedExecution:
             if path == "src/gippyrank/research/issue_265_real_seasons.py":
                 continue  # Its inference definitions/imports are checked below.
             if not source_hash_matches(
-                path, origin["source_sha256"][path], sha256(root / path)
+                path,
+                origin["source_sha256"].get(
+                    path, EXTRACTED_SOURCE_HASHES.get(path, "")
+                ),
+                sha256(root / path),
             ):
                 raise ValueError(f"historical inference dependency changed: {path}")
         if historical_runner_signature(root) != HISTORICAL_RUNNER_SHA256:

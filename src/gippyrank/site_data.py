@@ -39,11 +39,12 @@ from gippyrank.methodology import (
     WEEKLY_GAME_SCHEMA_VERSION,
     production_methodology_metadata,
 )
+from gippyrank.priorless_snapshot import validate_priorless_against_context
 from gippyrank.quality_of_results import QUALITY_OF_RESULTS_VARIANT
 from gippyrank.quality_of_results_snapshot import (
     validate_quality_of_results_against_context,
 )
-from gippyrank.ranking_variants import performance_variant
+from gippyrank.ranking_variants import performance_variant, ranking_variant
 from gippyrank.redditcfb import (
     TeamHandleMappingError,
     TeamHandleTable,
@@ -79,6 +80,7 @@ MARQUEE_RULE = {
 RANKING_FAMILIES: dict[str, dict[str, str]] = {
     "predictive": {"label": "Predictive"},
     "performance": {"label": "Performance"},
+    "priorless": {"label": "Priorless"},
 }
 DEFAULT_SITE_URL = "https://sirgippy.github.io/GippyRank4/"
 DEFAULT_TEAM_HANDLE_MAPPING_PATH = "data/reference/redditcfb_team_handles.csv"
@@ -262,7 +264,7 @@ def load_publish_config(
 
 
 def _parse_publish_config(
-    config: dict[str, Any], root: Path
+    config: dict[str, Any], root: Path, *, check_source_directories: bool = True
 ) -> tuple[list[PublishedSnapshot], str | None]:
     if config.get("schema_version") != SITE_SCHEMA_VERSION:
         raise SiteDataValidationError("Unsupported publish configuration schema")
@@ -295,7 +297,7 @@ def _parse_publish_config(
                 f"Snapshot {source} references a publication slot without status: {slot}"
             )
         source_path = root / source
-        if not source_path.is_dir():
+        if check_source_directories and not source_path.is_dir():
             raise SiteDataValidationError(
                 f"Selected snapshot directory does not exist: {source}"
             )
@@ -974,7 +976,7 @@ def _comparison_descriptor(snapshot: PreparedSnapshot) -> PublicationComparison:
         publication_slot=snapshot.selected.publication_slot,
         publication_status=snapshot.selected.publication_status,
         publication_order=snapshot.selected.publication_order,
-        performance_variant=performance_variant(metadata),
+        performance_variant=ranking_variant(metadata),
         snapshot_id=snapshot.snapshot_id,
         display_label=snapshot.selected.display_label,
         prior_model_version=(
@@ -1575,6 +1577,25 @@ def _validate_metadata(metadata: dict[str, Any], source: Path) -> None:
                 raise SiteDataValidationError(
                     f"{metadata['snapshot_id']}: legacy source retrieval timestamp is not the first response"
                 )
+    if metadata["ranking_family"] == "priorless":
+        if (
+            metadata.get("prior_family") is not None
+            or metadata.get("anchor_family") is not None
+        ):
+            raise SiteDataValidationError(
+                f"{source}: Priorless cannot declare an informative anchor"
+            )
+        if (
+            metadata["snapshot_type"] == "preseason"
+            or metadata.get("historical_likelihood_sha256")
+            != HISTORICAL_LIKELIHOOD_SHA256
+            or metadata.get("historical_likelihood_provenance")
+            != "loaded_from_artifact"
+        ):
+            raise SiteDataValidationError(
+                f"{source}: Priorless requires in-season evidence and pinned likelihood"
+            )
+        return
     if metadata["ranking_family"] != "performance":
         if metadata.get("prior_family") not in {"context", "history"}:
             raise SiteDataValidationError(
@@ -1948,7 +1969,7 @@ def _validate_artifact_methodology_versions(
         metadata = prepared.metadata
         snapshot_id = prepared.snapshot_id
         ranking_family = metadata.get("ranking_family")
-        if ranking_family not in {"predictive", "performance"}:
+        if ranking_family not in {"predictive", "performance", "priorless"}:
             continue
         _require_supported_methodology_version(
             metadata.get("schema_version"),
@@ -1993,6 +2014,9 @@ def _validate_artifact_methodology_versions(
                 snapshot_id=snapshot_id,
                 field="team-season Historical Likelihood",
             )
+
+        if ranking_family == "priorless":
+            continue  # The full frozen declaration was validated during snapshot preparation.
 
         if ranking_family == "performance":
             if performance_variant(metadata) != QUALITY_OF_RESULTS_VARIANT:
@@ -4798,7 +4822,7 @@ def _team_season_artifact(
 
     Context supplies compatible schedule and completed-game performance ratings.
     When selected, History supplies future predictions, full-posterior hindsight,
-    and season simulation. Performance consumes its paired Context artifact.
+    and season simulation. Performance and Priorless use the paired Context artifact.
     """
 
     def candidate_for(path: Path, source_metadata: dict[str, Any]) -> Path:
@@ -4813,6 +4837,13 @@ def _team_season_artifact(
         anchor_metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         artifact = _read_json(candidate)
+        if (
+            validation_metadata.get("ranking_family") == "priorless"
+            and anchor_metadata is not None
+        ):
+            artifact = _project_retained_kickoff_certainty(
+                artifact, anchor_metadata, root
+            )
         return _validate_team_season_artifact(
             artifact,
             validation_metadata,
@@ -4821,14 +4852,14 @@ def _team_season_artifact(
             anchor_metadata=anchor_metadata,
         )
 
-    is_performance = metadata.get("ranking_family") == "performance"
+    uses_paired_context = metadata.get("ranking_family") in {"performance", "priorless"}
     is_history = (
         metadata.get("ranking_family") == "predictive"
         and metadata.get("prior_family") == "history"
     )
     selected_candidate = candidate_for(source, metadata)
 
-    if is_performance:
+    if uses_paired_context:
         if context_source is None:
             raise SiteDataValidationError(
                 f"{metadata['snapshot_id']}: no paired Context snapshot for team-season ratings"
@@ -4980,6 +5011,21 @@ def _logo_handles(identities: set[tuple[str, str]]) -> dict[str, str]:
     return handles
 
 
+def _priorless_public_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
+    fields = (
+        "ranking_variant",
+        "model",
+        "model_version",
+        "methodology_version",
+        "method",
+        "prior_policy",
+        "evidence_mode",
+        "margin_weight",
+        "source_context_snapshot_id",
+    )
+    return {field: metadata[field] for field in fields if field in metadata}
+
+
 def build_site_data(
     *,
     root: Path,
@@ -5051,9 +5097,13 @@ def build_site_data(
         source = selected_snapshot.source
         metadata = metadata_by_source[source]
         _validate_metadata(metadata, source)
-        if metadata["ranking_family"] == "predictive" or performance_variant(
-            metadata
-        ) in {"quality_of_record", "quality_of_results"}:
+        if metadata["ranking_family"] in {
+            "predictive",
+            "priorless",
+        } or performance_variant(metadata) in {
+            "quality_of_record",
+            "quality_of_results",
+        }:
             _validate_included_game_hashes(source, metadata)
         if metadata["ranking_family"] == "performance":
             _validate_performance_source(metadata, root, source)
@@ -5064,14 +5114,14 @@ def build_site_data(
             )
         seen_ids.add(snapshot_id)
         publication = (
-            performance_variant(metadata),
+            ranking_variant(metadata),
             metadata["season"],
             metadata["ranking_family"],
             metadata.get("prior_family", metadata.get("anchor_family")),
             selected_snapshot.publication_slot,
             (
                 _context_lineage_version(metadata)
-                if metadata["ranking_family"] != "performance"
+                if metadata["ranking_family"] not in {"performance", "priorless"}
                 else str(
                     metadata.get("prior_model_version") or metadata.get("model_version")
                 )
@@ -5118,6 +5168,23 @@ def build_site_data(
             ]
             if len(alternatives) == 1:
                 paired_context = alternatives[0]
+        if metadata["ranking_family"] == "priorless":
+            matches = [
+                pair
+                for pair in context_sources_by_slot[
+                    (season, selected_snapshot.publication_slot)
+                ]
+                if pair[1]["snapshot_id"] == metadata.get("source_context_snapshot_id")
+            ]
+            if len(matches) != 1:
+                raise SiteDataValidationError(
+                    f"{snapshot_id}: Priorless requires its frozen Context source in the same publication"
+                )
+            paired_context = matches[0]
+            try:
+                validate_priorless_against_context(paired_context[0], source, root=root)
+            except (ValueError, KeyError, TypeError, OSError) as error:
+                raise SiteDataValidationError(f"{snapshot_id}: {error}") from error
         team_seasons = _team_season_artifact(
             source=source,
             metadata=metadata,
@@ -5225,7 +5292,11 @@ def build_site_data(
             ),
             "model_versions": metadata.get(
                 "model_versions",
-                {"performance": metadata.get("model_version", "unknown")},
+                {
+                    "priorless"
+                    if metadata["ranking_family"] == "priorless"
+                    else "performance": metadata.get("model_version", "unknown")
+                },
             ),
             "team_seasons_path": relative_team_seasons_path,
             "rank_count": distribution["rank_count"],
@@ -5243,7 +5314,9 @@ def build_site_data(
             ),
             "rankings": rankings,
         }
-        if metadata["ranking_family"] != "performance":
+        if metadata["ranking_family"] == "priorless":
+            consumer_snapshot.update(_priorless_public_metadata(metadata))
+        elif metadata["ranking_family"] != "performance":
             consumer_snapshot.update(
                 {
                     "prior_family": metadata["prior_family"],
@@ -5493,7 +5566,11 @@ def build_site_data(
             "rank_count": distribution["rank_count"],
             "model_versions": metadata.get(
                 "model_versions",
-                {"performance": metadata.get("model_version", "unknown")},
+                {
+                    "priorless"
+                    if metadata["ranking_family"] == "priorless"
+                    else "performance": metadata.get("model_version", "unknown")
+                },
             ),
             "rated_count": metadata.get(
                 "rated_count", sum(row["rated"] for row in rankings)
@@ -5503,7 +5580,9 @@ def build_site_data(
             ),
             "valid": True,
         }
-        if metadata["ranking_family"] != "performance":
+        if metadata["ranking_family"] == "priorless":
+            manifest_entry.update(_priorless_public_metadata(metadata))
+        elif metadata["ranking_family"] != "performance":
             manifest_entry.update(
                 {
                     "prior_family": metadata["prior_family"],

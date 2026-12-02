@@ -1,6 +1,7 @@
-import { variantFor, performanceLabel } from "./ranking-variants.js";
+import { variantFor, variantRankingLabel } from "./ranking-variants.js";
 import { percentage, matchupProbability, matchupProbabilityPair } from "./probability.js";
 import { publicationParams, renderPublicationAlternatives, resolvePublication } from "./publication-selection.js";
+import { fetchSiteData } from "./site-data.js";
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(window.location.search);
@@ -439,9 +440,7 @@ function lazyRankDistributionDisclosure(point, teamId, rankCount, teamName) {
     requested = true;
     body.replaceChildren(node("p", "distribution-loading", "Loading distribution…"));
     try {
-      const response = await fetch(`./${point.distribution_path}`);
-      if (!response.ok) throw new Error("The published distribution is unavailable.");
-      const distribution = await response.json();
+      const distribution = await fetchSiteData(point.distribution_path, "The published distribution is unavailable.");
       const team = distributionTeam(distribution, point.snapshot_id, rankCount, teamId, "Published snapshot");
       body.replaceChildren(rankDistributionChart(teamName, team, rankCount, `${label} rank distribution`));
     } catch (error) {
@@ -487,12 +486,12 @@ function renderSummary(entry, row) {
   $("#team-page-logo").replaceChildren(...(logo ? [logo] : []));
   $("#team-page-kind").textContent = `${entry.season} ${entry.display_label} · ${publicationStatusLabel(entry)} publication`;
   $("#team-page-title").textContent = row.team_name;
-  $("#team-page-meta").textContent = `${row.conference || "Independent"} · ${entry.snapshot_type === "preseason" ? "Before game evidence" : `Through ${formatDate(entry.effective_cutoff)}`} · ${entry.ranking_family === "performance" ? performanceLabel(entry) : `Predictive ${priorLabel(entry.prior_family)}`}`;
-  $("#prediction-source").textContent = `Completed-game expectations use ${entry.ranking_family === "performance" ? "Predictive Context at the selected publication" : `Predictive ${priorLabel(entry.prior_family)} at the selected snapshot`} and include that game. They are retrospective, not pregame forecasts. Checkpoint rows show shared published belief changes. Future matchups use ${entry.ranking_family === "performance" ? "Predictive Context" : `Predictive ${priorLabel(entry.prior_family)}`} at this snapshot.`;
+  $("#team-page-meta").textContent = `${row.conference || "Independent"} · ${entry.snapshot_type === "preseason" ? "Before game evidence" : `Through ${formatDate(entry.effective_cutoff)}`} · ${entry.ranking_family !== "predictive" ? variantRankingLabel(entry) : `Predictive ${priorLabel(entry.prior_family)}`}`;
+  $("#prediction-source").textContent = `Completed-game expectations use ${entry.ranking_family !== "predictive" ? "Predictive Context at the selected publication" : `Predictive ${priorLabel(entry.prior_family)} at the selected snapshot`} and include that game. They are retrospective, not pregame forecasts. Checkpoint rows show shared published belief changes. Future matchups use ${entry.ranking_family !== "predictive" ? "Predictive Context" : `Predictive ${priorLabel(entry.prior_family)}`} at this snapshot.`;
 
   const summary = node("div", "team-summary-grid");
   summary.append(summaryItem("Published rank", rankLabel), summaryItem("Record", row.record));
-  if (entry.ranking_family === "performance") {
+  if (entry.ranking_family !== "predictive") {
     summary.append(
       summaryItem("Expected rank", rank(row.expected_rank)),
       summaryItem("Central 80%", rankRange(row.interval_80)),
@@ -830,11 +829,11 @@ function renderSeasonMovement(entry, trajectory, row, rankCount, distribution) {
   const section = $("#season-movement-section");
   const content = $("#season-movement");
   const context = $("#season-movement-context");
-  if (entry.ranking_family === "performance") {
+  if (entry.ranking_family !== "predictive") {
     renderSeasonStory(entry, [], row, rankCount, distribution);
     section.hidden = false;
-    context.textContent = `${performanceLabel(entry)} summarizes completed-game evidence.`;
-    content.replaceChildren(node("p", "season-movement-not-applicable", `${performanceLabel(entry)} begins after eligible games have been played.`));
+    context.textContent = `${variantRankingLabel(entry)} summarizes completed-game evidence.`;
+    content.replaceChildren(node("p", "season-movement-not-applicable", `${variantRankingLabel(entry)} begins after eligible games have been played.`));
     return;
   }
   if (!trajectory?.points?.length) {
@@ -1223,12 +1222,15 @@ function updatePriorSwitch(manifest, entry) {
   const predictive = entry?.ranking_family === "predictive";
   const performanceNav = $("#team-performance-switch");
   performanceNav.hidden = predictive;
+  const variantGroupLabel = entry?.ranking_family === "priorless" ? "Priorless variant" : "Performance variant";
+  performanceNav.setAttribute("aria-label", variantGroupLabel);
+  performanceNav.querySelector(".team-prior-switch-label").textContent = variantGroupLabel;
   if (!predictive && entry) {
     ["quality_of_play", "quality_of_record", "quality_of_results"].forEach((variant) => {
       const link = performanceNav.querySelector(`[data-variant-link="${variant}"]`);
       const counterpart = manifest.snapshots.find((candidate) => candidate.season === entry.season
         && candidate.publication_slot === entry.publication_slot
-        && candidate.ranking_family === "performance" && variantFor(candidate) === variant);
+        && candidate.ranking_family === entry.ranking_family && variantFor(candidate) === variant);
       link.hidden = !counterpart;
       if (counterpart) {
         const url = new URL(window.location.href);
@@ -1288,9 +1290,7 @@ function updateBackLink(entry) {
 
 async function optionalJson(path) {
   if (!path) return null;
-  const response = await fetch(`./${path}`);
-  if (!response.ok) throw new Error("The selected team-season artifact is unavailable.");
-  return response.json();
+  return fetchSiteData(path, "The selected team-season artifact is unavailable.");
 }
 
 async function load() {
@@ -1317,7 +1317,12 @@ async function load() {
   ]);
   const preseasonDistribution = loadedPreseasonDistribution || (samePreseason ? distribution : null);
   const preseasonArtifact = loadedPreseasonArtifact || (samePreseason ? artifact : null);
-  if (artifact.snapshot_id !== entry.snapshot_id || artifact.season !== entry.season) throw new Error("The team-season artifact does not match the selected snapshot.");
+  const sharedSource = entry.team_seasons_source_snapshot_id;
+  if (artifact.snapshot_id !== (sharedSource ?? entry.snapshot_id) || artifact.season !== entry.season
+    || (sharedSource && (predictive || artifact.source_context_snapshot_id !== sharedSource
+      || (entry.source_context_snapshot_id && entry.source_context_snapshot_id !== sharedSource)))) {
+    throw new Error("The team-season artifact does not match the selected snapshot.");
+  }
   const row = snapshot.rankings.find((item) => item.team_id === teamId);
   if (!row) throw new Error("This team is not available in the selected ranking snapshot.");
   distributionTeam(distribution, entry.snapshot_id, snapshot.rank_count, teamId, "Selected snapshot");

@@ -29,29 +29,34 @@ from gippyrank.posterior.snapshots import (
     load_teams,
     sha256,
 )
+from gippyrank.snapshot_artifacts import (
+    PMF_TOLERANCE,
+)
+from gippyrank.snapshot_artifacts import (
+    SnapshotValidationError as PerformanceSnapshotValidationError,
+)
+from gippyrank.snapshot_artifacts import (
+    as_snapshot as _as_snapshot,
+)
+from gippyrank.snapshot_artifacts import (
+    read_json as _read_json,
+)
+from gippyrank.snapshot_artifacts import (
+    read_pmfs as _pmfs,
+)
+from gippyrank.snapshot_artifacts import (
+    relative_or_absolute as _relative_or_absolute,
+)
+from gippyrank.snapshot_artifacts import (
+    summarize_pmf as _summary,
+)
+from gippyrank.snapshot_artifacts import (
+    validated_pmf as _validated_pmf,
+)
 
 PERFORMANCE_MODEL_VERSION = PERFORMANCE_VERSION
 PERFORMANCE_RANKING_FAMILY = "performance"
 PERFORMANCE_METHOD = "prior_stripping"
-PMF_TOLERANCE = 1e-9
-
-
-class PerformanceSnapshotValidationError(ValueError):
-    """Raised when a production Performance source or output is unsafe."""
-
-
-def _read_json(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(value, dict):
-        raise PerformanceSnapshotValidationError(f"{path} must contain a JSON object")
-    return value
-
-
-def _as_snapshot(value: Snapshot | Path) -> Snapshot:
-    if isinstance(value, Snapshot):
-        return value
-    metadata = _read_json(value / "metadata.json")
-    return Snapshot(str(metadata["snapshot_id"]), value, metadata)
 
 
 def _require_metadata(metadata: dict[str, Any], fields: tuple[str, ...]) -> None:
@@ -205,20 +210,6 @@ def validate_performance_against_context(
         )
 
 
-def _validated_pmf(values: list[float] | np.ndarray, label: str) -> np.ndarray:
-    pmf = np.asarray(values, dtype=float)
-    if pmf.ndim != 1 or not len(pmf) or not np.isfinite(pmf).all():
-        raise PerformanceSnapshotValidationError(f"{label} must be finite and nonempty")
-    if np.any(pmf < 0):
-        raise PerformanceSnapshotValidationError(f"{label} contains negative probability")
-    total = float(np.sum(pmf, dtype=float))
-    if not math.isclose(total, 1.0, rel_tol=0.0, abs_tol=PMF_TOLERANCE):
-        raise PerformanceSnapshotValidationError(
-            f"{label} sums to {total}, not 1; refusing to renormalize"
-        )
-    return pmf
-
-
 def strip_context_prior(posterior: np.ndarray, prior: np.ndarray) -> np.ndarray:
     """Compute the frozen ratio in log space without clipping or smoothing."""
     posterior = _validated_pmf(posterior, "Context posterior PMF")
@@ -256,63 +247,6 @@ def strip_context_prior(posterior: np.ndarray, prior: np.ndarray) -> np.ndarray:
     return result
 
 
-def _quantile(pmf: np.ndarray, probability: float) -> int:
-    cumulative = np.cumsum(pmf)
-    index = int(np.searchsorted(cumulative, probability, side="left"))
-    return min(index + 1, len(pmf))
-
-
-def _summary(pmf: np.ndarray) -> dict[str, float | int]:
-    pmf = _validated_pmf(pmf, "Performance PMF")
-    result: dict[str, float | int] = {
-        "expected_rank": float(np.dot(np.arange(1, len(pmf) + 1), pmf)),
-        "median_rank": _quantile(pmf, 0.50),
-        "mode_rank": int(np.argmax(pmf) + 1),
-        "rank_1_probability": float(pmf[0]),
-    }
-    for level, tail in ((50, 0.25), (80, 0.10), (95, 0.025)):
-        low = _quantile(pmf, tail)
-        high = _quantile(pmf, 1 - tail)
-        result[f"interval_{level}_low"] = low
-        result[f"interval_{level}_high"] = high
-        result[f"interval_{level}_width"] = high - low + 1
-    for threshold in (5, 10, 25):
-        result[f"top{threshold}_probability"] = float(np.sum(pmf[:threshold]))
-    return result
-
-
-def _pmfs(path: Path) -> dict[str, np.ndarray]:
-    with path.open(newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        required = {"team_id", "rank", "probability"}
-        missing = required - set(reader.fieldnames or [])
-        if missing:
-            raise PerformanceSnapshotValidationError(
-                f"Context posterior PMF artifact missing {sorted(missing)}"
-            )
-        rows: dict[str, dict[int, float]] = {}
-        for row in reader:
-            team_id = row["team_id"]
-            rank = int(row["rank"])
-            if rank < 1 or rank in rows.setdefault(team_id, {}):
-                raise PerformanceSnapshotValidationError(
-                    f"Context posterior PMF has duplicate or invalid rank for {team_id}"
-                )
-            rows[team_id][rank] = float(row["probability"])
-    result: dict[str, np.ndarray] = {}
-    for team_id, values in rows.items():
-        expected = set(range(1, max(values) + 1))
-        if set(values) != expected:
-            raise PerformanceSnapshotValidationError(
-                f"Context posterior PMF ranks for {team_id} are not contiguous"
-            )
-        result[team_id] = _validated_pmf(
-            [values[rank] for rank in range(1, max(values) + 1)],
-            f"Context posterior PMF for {team_id}",
-        )
-    return result
-
-
 def _eligible_counts(path: Path) -> dict[str, int]:
     counts: dict[str, int] = {}
     with path.open(newline="", encoding="utf-8") as handle:
@@ -344,13 +278,6 @@ def _logical_snapshot_id(source_snapshot_id: str) -> tuple[str, str]:
     else:
         base = source_snapshot_id
     return f"{base}-performance", base
-
-
-def _relative_or_absolute(path: Path, root: Path) -> str:
-    try:
-        return path.relative_to(root).as_posix()
-    except ValueError:
-        return path.as_posix()
 
 
 def build_performance_snapshot(

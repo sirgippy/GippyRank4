@@ -40,6 +40,7 @@ class PublicationLinks(PublicModel):
 
     rankings: str
     weeks: str
+    week: str | None = Field(default=None, exclude_if=lambda value: value is None)
     season_outlook: str
     teams: str
     team_season: str
@@ -52,6 +53,7 @@ class ModelVersions(PublicModel):
     historical_likelihood: str | None = None
     posterior: str | None = None
     performance: str | None = None
+    priorless: str | None = Field(default=None, exclude_if=lambda value: value is None)
     season_simulation: str | None = None
 
 
@@ -63,11 +65,20 @@ class PublicationMetadata(PublicModel):
     publication_slot: str
     publication_status: Literal["official", "temporary"]
     display_label: str
-    ranking_family: Literal["predictive", "performance"]
+    ranking_family: Literal["predictive", "performance", "priorless"]
     prior_family: Literal["context", "history"] | None = None
     performance_variant: (
         Literal["quality_of_play", "quality_of_record", "quality_of_results"] | None
     ) = None
+    ranking_variant: (
+        Literal["quality_of_play", "quality_of_record", "quality_of_results"] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    prior_policy: Literal["globally_uniform"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    methodology_version: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     evidence_mode: (
         Literal["margin", "win_loss", "outcome_and_tempered_margin"] | None
     ) = None

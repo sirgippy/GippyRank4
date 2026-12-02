@@ -43,6 +43,7 @@
               <li><a href="#posterior">Posterior rankings</a></li>
               <li><a href="#families">Context vs History</a></li>
               <li><a href="#performance">Performance rankings</a></li>
+              <li><a href="#priorless">Priorless rankings</a></li>
               <li><a href="#game-performance">Game performance</a></li>
               <li><a href="#future">Future predictions</a></li>
               <li><a href="#simulation">Season simulation</a></li>
@@ -263,6 +264,14 @@
             </div>
           </section>
 
+          <section id="priorless" class="methodology-section" aria-labelledby="priorless-title">
+            <h2 id="priorless-title">Priorless rankings</h2>
+            <p>Predictive estimates team quality using preseason expectations and current-season games. Performance evaluates current-season games with informative opponent-quality anchors. Priorless evaluates the same games and derives both team and opponent quality from current-season evidence.</p>
+            <p>Each FBS and FCS team starts with a uniform distribution over its subdivision’s rank support. Priorless runs fresh inference over the eligible games and reports the resulting rank distributions directly. Teams with no eligible game keep a uniform distribution and appear as NR. The game likelihood still draws on historical data.</p>
+            <p>The three variants use the same evidence as Performance. Quality of Play uses scoring margins, Quality of Record uses wins and losses, and Quality of Results uses wins and losses with conditional scoring margins tempered by an exponent of <span data-results-margin-weight>0.25</span>.</p>
+            <p>Priorless supports comparisons about the role of preseason information. In the scoring-margin study, forecasts lost accuracy early in the season and recovered much of that difference late in the season. Conference placements could still shift when few games linked conferences. Game predictions and season simulations on Priorless pages use paired Predictive Context.</p>
+          </section>
+
           <section id="game-performance" class="methodology-section" aria-labelledby="game-performance-title">
             <p class="methodology-number">08</p>
             <h2 id="game-performance-title">Individual game-performance ratings</h2>
@@ -322,6 +331,7 @@
                   <tr><th scope="row">Predictive Context</th><td>Predictive Context</td></tr>
                   <tr><th scope="row">Predictive History</th><td>Predictive History</td></tr>
                   <tr><th scope="row">Performance</th><td>Predictive Context</td></tr>
+                  <tr><th scope="row">Priorless</th><td>Predictive Context</td></tr>
                 </tbody>
               </table>
             </div>
@@ -403,7 +413,7 @@
                 </tbody>
               </table>
             </div>
-            <p>Context and History entries in the same slot represent the same information checkpoint, even though their priors differ. Ranking movement is computed separately for the compatible ranking family and prior family. A temporary publication can be useful for browsing without becoming the next official comparison point.</p>
+            <p>Context and History entries in the same slot represent the same information checkpoint, even though their priors differ. Ranking movement is computed separately within the compatible ranking family, variant, and Predictive starting point. A temporary publication can be useful for browsing without becoming the next official comparison point.</p>
           </section>
 
           <section id="validation" class="methodology-section" aria-labelledby="validation-title">

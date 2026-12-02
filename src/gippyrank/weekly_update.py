@@ -9,18 +9,30 @@ import json
 import re
 import shutil
 import tempfile
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import numpy as np
+
+from gippyrank.artifact_hashes import posterior_pmfs_sha256
 from gippyrank.data.cfbd import fetch_current_season, update_processed_game_corpus
 from gippyrank.performance_snapshot import (
+    _pmfs,
     build_performance_snapshot,
     validate_performance_against_context,
 )
+from gippyrank.posterior.parity import parity
 from gippyrank.posterior.snapshots import Snapshot, build_snapshot
+from gippyrank.priorless_snapshot import (
+    build_priorless_snapshots,
+    validate_priorless_against_context,
+    validate_priorless_replay,
+)
 from gippyrank.quality_of_record_snapshot import (
     build_quality_of_record_snapshot,
     validate_quality_of_record_against_context,
@@ -33,12 +45,18 @@ from gippyrank.quality_of_results_snapshot import (
     build_quality_of_results_snapshot,
     validate_quality_of_results_against_context,
 )
-from gippyrank.ranking_variants import performance_variant
+from gippyrank.ranking_variants import PERFORMANCE_VARIANTS, ranking_variant
 from gippyrank.site_data import (
     PublicationComparison,
+    _ranking_rows,
     build_site_data,
     publication_slot_metadata,
     resolve_previous_official,
+)
+from gippyrank.snapshot_artifacts import (
+    read_matching_rankings,
+    retained_configuration,
+    validate_snapshot_convergence,
 )
 
 # Slot IDs are used in report paths and automation branch names.  Keep explicit
@@ -66,6 +84,7 @@ class WeeklyUpdate:
     published: bool
     report: dict[str, Any]
     candidate_paths: PublicationCandidatePaths | None = None
+    priorless: tuple[Snapshot, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -82,6 +101,7 @@ class PublicationCandidatePaths:
     performance_snapshot: Path
     quality_of_record_snapshot: Path
     quality_of_results_snapshot: Path
+    priorless_snapshots: Path
     report_md: Path
     report_json: Path
     publish_config: Path
@@ -182,6 +202,7 @@ def _github_output_lines(update: WeeklyUpdate, *, root: Path) -> list[str]:
             "quality_of_results_snapshot_path",
             update.candidate_paths.quality_of_results_snapshot,
         ),
+        ("priorless_snapshots_path", update.candidate_paths.priorless_snapshots),
         ("report_md_path", update.candidate_paths.report_md),
         ("report_json_path", update.candidate_paths.report_json),
         ("publish_config_path", update.candidate_paths.publish_config),
@@ -230,6 +251,133 @@ def _ranking_signature(snapshot: Snapshot) -> tuple[bytes, bytes]:
     )
 
 
+def _validate_retained_rankings(
+    retained: Snapshot,
+    candidate: Snapshot,
+    retained_pmfs: dict[str, np.ndarray],
+    fresh_pmfs: dict[str, np.ndarray],
+) -> None:
+    retained_rows, fresh_rows = (
+        {
+            row["team_id"]: row
+            for row in _ranking_rows(
+                snapshot.directory / "rankings.csv", snapshot.metadata
+            )
+        }
+        for snapshot in (retained, candidate)
+    )
+    if retained_rows.keys() != fresh_rows.keys() or any(
+        retained_rows[team]["rated"] != row["rated"] for team, row in fresh_rows.items()
+    ):
+        raise ValueError(
+            f"{retained.snapshot_id}: retained ranking population or rated status differs"
+        )
+    for team, row in fresh_rows.items():
+        for field in ("eligible_games", "eligible_evidence_count"):
+            if retained_rows[team][field] != row[field]:
+                raise ValueError(
+                    f"{retained.snapshot_id}: retained {field} disagrees with replay for {team}"
+                )
+    retained_ranks = {team: row["display_rank"] for team, row in retained_rows.items()}
+    fresh_ranks = {team: row["display_rank"] for team, row in fresh_rows.items()}
+    if retained_ranks == fresh_ranks:
+        return
+    rated = {team for team, row in fresh_rows.items() if row["rated"]}
+    match = parity(
+        {team: retained_pmfs[team] for team in fresh_ranks},
+        {team: fresh_pmfs[team] for team in fresh_ranks},
+        {team: team in rated for team in fresh_ranks},
+    )
+    ties = {(tie["first"], tie["second"]) for tie in match["numerical_ties"]}
+    for first, second in combinations(sorted(rated), 2):
+        retained_first = retained_ranks[first] < retained_ranks[second]
+        fresh_first = fresh_ranks[first] < fresh_ranks[second]
+        if retained_first != fresh_first and (first, second) not in ties:
+            raise ValueError(
+                f"{retained.snapshot_id}: retained display ranks disagree with replay for {first} and {second}"
+            )
+
+
+def _retained_snapshot(candidate: Snapshot, directory: Path) -> Snapshot:
+    """Reuse a retained snapshot after verifying its frozen inputs and replay."""
+    if not directory.exists():
+        return candidate
+    retained = _load_json(directory / "metadata.json")
+    variant = candidate.metadata.get("ranking_variant")
+    replay_fields = {
+        "posterior_pmfs_sha256": "posterior_pmfs.csv",
+        "blended_context_posterior_pmfs_sha256": "blended_context_posterior_pmfs.csv",
+    }
+    # The binary anchored PMFs are transient and only their published transform
+    # is available for numerical replay. Context diagnostics contain runtime.
+    transient_fields = {
+        "source_context_diagnostics_sha256",
+        "binary_context_posterior_pmfs_sha256",
+    }
+    generated_files = {
+        "diagnostics.json",
+        "rankings.csv",
+        "rankings.json",
+        *replay_fields.values(),
+    }
+
+    def frozen(metadata: dict[str, Any]) -> dict[str, Any]:
+        return {
+            **{
+                key: value
+                for key, value in metadata.items()
+                if key
+                not in replay_fields.keys() | transient_fields | {"artifact_sha256"}
+            },
+            "artifact_sha256": {
+                name: digest
+                for name, digest in metadata.get("artifact_sha256", {}).items()
+                if name not in generated_files
+            },
+        }
+
+    retained_snapshot = Snapshot(candidate.snapshot_id, directory, retained)
+    if (
+        frozen(retained) != frozen(candidate.metadata)
+        or (directory / "included_games.csv").read_bytes()
+        != (candidate.directory / "included_games.csv").read_bytes()
+    ):
+        raise ValueError(
+            f"Snapshot {candidate.snapshot_id} already exists with different frozen metadata"
+        )
+
+    if variant is not None:
+        validate_priorless_replay(directory, candidate.directory)
+        return retained_snapshot
+
+    if retained["ranking_family"] == "predictive":
+        validate_snapshot_convergence(
+            retained_snapshot, retained_configuration(retained_snapshot)
+        )
+
+    for key, filename in replay_fields.items():
+        if key != "posterior_pmfs_sha256" and key not in candidate.metadata:
+            continue
+        previous = _pmfs(directory / filename)
+        current = _pmfs(candidate.directory / filename)
+        if key in candidate.metadata and retained.get(key) != posterior_pmfs_sha256(
+            previous
+        ):
+            raise ValueError(
+                f"Snapshot {candidate.snapshot_id} retained PMF hash mismatch"
+            )
+        if previous.keys() != current.keys() or any(
+            pmf.shape != current[team].shape
+            or not np.allclose(pmf, current[team], atol=1e-8, rtol=0)
+            for team, pmf in previous.items()
+        ):
+            raise ValueError(f"Snapshot {candidate.snapshot_id} PMF replay differs")
+        if key == "posterior_pmfs_sha256":
+            _validate_retained_rankings(retained_snapshot, candidate, previous, current)
+    read_matching_rankings(directory)
+    return retained_snapshot
+
+
 def _configured_snapshot(
     root: Path, config: dict[str, Any], family: str
 ) -> Path | None:
@@ -240,6 +388,10 @@ def _configured_snapshot(
         "performance": "/performance",
         "quality_of_record": "/performance/quality_of_record",
         QUALITY_OF_RESULTS_VARIANT: f"/performance/{QUALITY_OF_RESULTS_DIRECTORY}",
+        **{
+            f"priorless/{variant}": f"/priorless/{variant}"
+            for variant in PERFORMANCE_VARIANTS
+        },
     }.get(family)
     if suffix is None:
         raise ValueError(f"Unsupported publication family: {family}")
@@ -262,6 +414,7 @@ def _is_publishable_change(
     *,
     publication_slot: str,
     publication_status: str,
+    priorless: tuple[Snapshot, ...] = (),
 ) -> bool:
     slot_exists = False
     for entry in config.get("publication_slots", []):
@@ -278,6 +431,10 @@ def _is_publishable_change(
         ("performance", performance),
         ("quality_of_record", quality_of_record),
         ("quality_of_results", quality_of_results),
+        *(
+            (f"priorless/{snapshot.metadata['ranking_variant']}", snapshot)
+            for snapshot in priorless
+        ),
     ):
         previous = _configured_snapshot(root, config, family)
         if previous is None or not previous.is_dir():
@@ -287,6 +444,19 @@ def _is_publishable_change(
             if any(
                 previous_metadata.get(field) != snapshot.metadata[field]
                 for field in ("model", "model_version", "margin_weight")
+            ):
+                return True
+        if family.startswith("priorless/"):
+            previous_metadata = _load_json(previous / "metadata.json")
+            if any(
+                previous_metadata.get(field) != snapshot.metadata.get(field)
+                for field in (
+                    "model",
+                    "prior_policy",
+                    "evidence_mode",
+                    "margin_weight",
+                    "posterior_pmfs_sha256",
+                )
             ):
                 return True
         if _ranking_signature(snapshot) != (
@@ -308,6 +478,7 @@ def _upsert_publication(
     performance: Snapshot | None = None,
     quality_of_record: Snapshot | None = None,
     quality_of_results: Snapshot | None = None,
+    priorless: tuple[Snapshot, ...] = (),
     official: bool = False,
 ) -> None:
     config = _load_json(config_path)
@@ -336,7 +507,7 @@ def _upsert_publication(
         snapshots.append(quality_of_record)
     if quality_of_results is not None:
         snapshots.append(quality_of_results)
-    for snapshot in snapshots:
+    for snapshot in (*snapshots, *priorless):
         retained.append(
             {
                 "source": snapshot.directory.relative_to(root).as_posix(),
@@ -349,6 +520,54 @@ def _upsert_publication(
     config_path.write_text(
         json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
+
+
+def _export_weekly_publication(
+    root: Path, config_path: Path, **publication: Any
+) -> None:
+    """Validate both exports before replacing the current publication files."""
+    with tempfile.TemporaryDirectory(
+        prefix=".weekly-export-", dir=config_path.parent
+    ) as temp:
+        staging = Path(temp)
+        staged_config = staging / config_path.name
+        original = config_path.read_bytes()
+        staged_config.write_bytes(original)
+        _upsert_publication(root=root, config_path=staged_config, **publication)
+
+        site_data = root / "site/data"
+        site_api = root / "site/api/v1"
+        staged_data, staged_api = staging / "data", staging / "v1"
+        if site_data.exists():
+            shutil.copytree(site_data, staged_data, symlinks=True)
+        export = {
+            "root": root,
+            "config_path": staged_config,
+            "output_directory": staged_data,
+            "static_api_directory": staged_api,
+        }
+        build_site_data(**export)
+        first_export = (_tree_hash(staged_data), _tree_hash(staged_api))
+        build_site_data(**export)
+        if (_tree_hash(staged_data), _tree_hash(staged_api)) != first_export:
+            raise ValueError("Static site and API exports are not deterministic")
+        if config_path.read_bytes() != original:
+            raise ValueError("Publish configuration changed during export")
+
+        with ExitStack() as rollback:
+            for candidate, target in (
+                (staged_data, site_data),
+                (staged_api, site_api),
+                (staged_config, config_path),
+            ):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if target.exists():
+                    backup = staging / f"previous-{target.name}"
+                    target.rename(backup)
+                    rollback.callback(backup.rename, target)
+                candidate.rename(target)
+                rollback.callback(target.rename, candidate)
+            rollback.pop_all()
 
 
 def _rows(snapshot: Snapshot) -> list[dict[str, str]]:
@@ -491,21 +710,24 @@ def _report(
 
 
 def _publication_comparisons(
-    root: Path, config: dict[str, Any]
+    root: Path, config: dict[str, Any], *, current_slot: str | None = None
 ) -> tuple[list[PublicationComparison], dict[str, Path]]:
     slots = publication_slot_metadata(config)
     comparisons: list[PublicationComparison] = []
     sources: dict[str, Path] = {}
     for entry in config.get("snapshots", []):
         source = root / entry["source"]
-        metadata = _load_json(source / "metadata.json")
+        metadata_path = source / "metadata.json"
+        if entry["publication_slot"] == current_slot and not metadata_path.is_file():
+            continue
+        metadata = _load_json(metadata_path)
         status, order, _ = slots[entry["publication_slot"]]
         snapshot_id = str(metadata["snapshot_id"])
         comparisons.append(
             PublicationComparison(
                 season=int(metadata["season"]),
                 ranking_family=str(metadata["ranking_family"]),
-                performance_variant=performance_variant(metadata),
+                performance_variant=ranking_variant(metadata),
                 prior_family=(
                     str(metadata["prior_family"])
                     if metadata["ranking_family"] == "predictive"
@@ -547,7 +769,7 @@ def _previous_rows(
     )
     if previous_comparison is None:
         return []
-    _, sources = _publication_comparisons(root, config)
+    _, sources = _publication_comparisons(root, config, current_slot=publication_slot)
     previous = sources[previous_comparison.snapshot_id]
     with (previous / "rankings.csv").open(newline="", encoding="utf-8") as handle:
         return [row for row in csv.DictReader(handle) if row["subdivision"] == "fbs"]
@@ -561,29 +783,36 @@ def _previous_official_comparison(
     season: int,
     publication_slot: str,
 ) -> PublicationComparison | None:
-    comparisons, _ = _publication_comparisons(root, config)
+    comparisons, _ = _publication_comparisons(
+        root, config, current_slot=publication_slot
+    )
     slot_metadata = publication_slot_metadata(config)
     if publication_slot in slot_metadata:
         status, order, _ = slot_metadata[publication_slot]
     else:
         status, order = "temporary", len(slot_metadata)
+    priorless = family.startswith("priorless/")
     ranking_family = (
-        "performance"
+        "priorless"
+        if priorless
+        else "performance"
         if family
         in {"performance", "quality_of_play", "quality_of_record", "quality_of_results"}
         else "predictive"
     )
-    prior_family = None if ranking_family == "performance" else family
+    prior_family = family if ranking_family == "predictive" else None
     current = PublicationComparison(
         season=season,
         ranking_family=ranking_family,
         prior_family=prior_family,
         performance_variant=(
-            family
+            family.split("/", 1)[1]
+            if priorless
+            else family
             if family in {"quality_of_record", "quality_of_results"}
             else "quality_of_play"
         )
-        if ranking_family == "performance"
+        if ranking_family != "predictive"
         else None,
         publication_slot=publication_slot,
         publication_status=status,
@@ -662,10 +891,11 @@ def render_review_markdown(report: dict[str, Any]) -> str:
             newly_rated_summary += ", …"
 
     def section(name: str, values: dict[str, Any]) -> str:
+        runtime = values.get("runtime_seconds")
+        runtime_text = f" · runtime: `{runtime:.2f}s`" if runtime is not None else ""
         return (
             f"## {name}\n\n"
-            f"Converged: `{values['converged']}` · iterations: `{values['iterations']}` · "
-            f"runtime: `{values['runtime_seconds']:.2f}s`\n\n"
+            f"Converged: `{values['converged']}` · iterations: `{values['iterations']}`{runtime_text}\n\n"
             f"### Top 25\n\n{values['top25']}\n"
         )
 
@@ -715,6 +945,13 @@ def render_review_markdown(report: dict[str, Any]) -> str:
             + f"Previous comparable official publication: `{report['quality_of_results'].get('movement_baseline') or 'none'}`\n"
             if "quality_of_results" in report
             else ""
+        )
+        + "".join(
+            "\n"
+            + section(f"Priorless {PERFORMANCE_VARIANTS[variant]}", details)
+            + f"\nEvidence: `{details['evidence_mode']}` · rated teams: `{details['rated_count']}` · "
+            + f"previous comparable official publication: `{details.get('movement_baseline') or 'none'}`\n"
+            for variant, details in report.get("priorless", {}).items()
         )
         + "\n## Review diagnostics\n\n"
         + "### Completed-game evidence exclusions\n\n"
@@ -907,6 +1144,27 @@ def prepare_weekly_update(
     publication_status = _publication_status(official)
     config_path = root / "site/publish_config.json"
     config = _load_json(config_path)
+
+    def priorless_review(snapshots: tuple[Snapshot, ...]) -> dict[str, Any]:
+        result = {}
+        for snapshot in snapshots:
+            variant = snapshot.metadata["ranking_variant"]
+            baseline = _previous_official_comparison(
+                root,
+                config,
+                f"priorless/{variant}",
+                season=season,
+                publication_slot=slot,
+            )
+            result[variant] = {
+                **_diagnostics(snapshot),
+                **_performance_counts(snapshot),
+                "top25": _top25(snapshot),
+                "evidence_mode": snapshot.metadata["evidence_mode"],
+                "movement_baseline": baseline.display_label if baseline else None,
+            }
+        return result
+
     with tempfile.TemporaryDirectory(prefix="gippyrank-weekly-", dir=root) as temp:
         temporary = Path(temp)
         common = {
@@ -917,16 +1175,17 @@ def prepare_weekly_update(
             "output_root": temporary,
             "generation_timestamp": requested,
         }
-        context = build_snapshot(prior_family="context", **common)
-        history = build_snapshot(prior_family="history", **common)
-        _same_evidence(context, history)
-        final_context_path = (
-            root
-            / "data/processed/snapshots"
-            / str(season)
-            / context.snapshot_id
-            / "predictive/context"
-        )
+        snapshot_root = root / "data/processed/snapshots"
+
+        def destination(snapshot: Snapshot) -> Path:
+            return snapshot_root / snapshot.directory.relative_to(temporary)
+
+        staged_context = build_snapshot(prior_family="context", **common)
+        staged_history = build_snapshot(prior_family="history", **common)
+        _same_evidence(staged_context, staged_history)
+        final_context_path = destination(staged_context)
+        context = _retained_snapshot(staged_context, final_context_path)
+        history = _retained_snapshot(staged_history, destination(staged_history))
         performance = build_performance_snapshot(
             context,
             root=root,
@@ -934,16 +1193,12 @@ def prepare_weekly_update(
             source_context_path=final_context_path,
             generation_timestamp=requested,
         )
-        validate_performance_against_context(context, performance)
         quality_of_record = build_quality_of_record_snapshot(
             context,
             root=root,
             output_root=temporary,
             source_context_path=final_context_path,
             generation_timestamp=requested,
-        )
-        validate_quality_of_record_against_context(
-            context, quality_of_record, root=root
         )
         quality_of_results = build_quality_of_results_snapshot(
             context,
@@ -952,6 +1207,27 @@ def prepare_weekly_update(
             source_context_path=final_context_path,
             generation_timestamp=requested,
         )
+        priorless = build_priorless_snapshots(
+            context,
+            root=root,
+            output_root=temporary,
+            source_context_path=final_context_path,
+            generation_timestamp=requested,
+        )
+        performance, quality_of_record, quality_of_results, *retained_priorless = [
+            _retained_snapshot(snapshot, destination(snapshot))
+            for snapshot in (
+                performance,
+                quality_of_record,
+                quality_of_results,
+                *priorless,
+            )
+        ]
+        priorless = tuple(retained_priorless)
+        validate_performance_against_context(context, performance)
+        validate_quality_of_record_against_context(
+            context, quality_of_record, root=root
+        )
         validate_quality_of_results_against_context(
             context,
             quality_of_results,
@@ -959,6 +1235,10 @@ def prepare_weekly_update(
             source_context_path=final_context_path,
             require_current=True,
         )
+        for snapshot in priorless:
+            validate_priorless_against_context(
+                context, snapshot, root=root, source_context_path=final_context_path
+            )
         report = _report(
             context,
             history,
@@ -970,6 +1250,7 @@ def prepare_weekly_update(
             corpus=corpus,
             publication_status=publication_status,
         )
+        report["priorless"] = priorless_review(priorless)
         previous_context = _previous_rows(
             root, config, "context", season=season, publication_slot=slot
         )
@@ -1015,6 +1296,7 @@ def prepare_weekly_update(
             quality_of_results,
             publication_slot=slot,
             publication_status=publication_status,
+            priorless=priorless,
         ):
             effective = datetime.fromisoformat(
                 str(context.metadata["effective_cutoff"])
@@ -1033,56 +1315,47 @@ def prepare_weekly_update(
                 corpus,
                 False,
                 report,
+                priorless=priorless,
             )
-        final_snapshots: list[Snapshot] = []
-        for snapshot in (context, history):
-            final = (
-                root
-                / "data/processed/snapshots"
-                / str(season)
-                / snapshot.snapshot_id
-                / "predictive"
-                / snapshot.metadata["prior_family"]
+        # Install only missing directories after the entire bundle passes preflight.
+        # Moving a parent also installs its staged children.
+        for candidate in (
+            context,
+            history,
+            performance,
+            quality_of_record,
+            quality_of_results,
+            *priorless,
+        ):
+            if not candidate.directory.is_relative_to(temporary):
+                continue
+            final = destination(candidate)
+            if not final.exists():
+                final.parent.mkdir(parents=True, exist_ok=True)
+                candidate.directory.rename(final)
+        (
+            context,
+            history,
+            performance,
+            quality_of_record,
+            quality_of_results,
+            *installed_priorless,
+        ) = [
+            replace(snapshot, directory=destination(snapshot))
+            if snapshot.directory.is_relative_to(temporary)
+            else snapshot
+            for snapshot in (
+                context,
+                history,
+                performance,
+                quality_of_record,
+                quality_of_results,
+                *priorless,
             )
-            final.parent.mkdir(parents=True, exist_ok=True)
-            if final.exists():
-                shutil.rmtree(final)
-            shutil.copytree(snapshot.directory, final)
-            final_snapshots.append(
-                Snapshot(snapshot.snapshot_id, final, snapshot.metadata)
-            )
-        performance_final = (
-            root
-            / "data/processed/snapshots"
-            / performance.directory.relative_to(temporary)
-        )
-        performance_final.parent.mkdir(parents=True, exist_ok=True)
-        if performance_final.exists():
-            shutil.rmtree(performance_final)
-        # The Performance directory includes both independently inferred variants.
-        shutil.copytree(performance.directory, performance_final)
-        quality_of_record_final = performance_final / "quality_of_record"
-        quality_of_results_final = performance_final / QUALITY_OF_RESULTS_DIRECTORY
-    context, history = final_snapshots
-    performance = Snapshot(
-        performance.snapshot_id, performance_final, performance.metadata
-    )
-    quality_of_record = Snapshot(
-        quality_of_record.snapshot_id,
-        quality_of_record_final,
-        quality_of_record.metadata,
-    )
-    quality_of_results = Snapshot(
-        quality_of_results.snapshot_id,
-        quality_of_results_final,
-        quality_of_results.metadata,
-    )
-    validate_performance_against_context(context, performance)
-    validate_quality_of_record_against_context(context, quality_of_record, root=root)
-    validate_quality_of_results_against_context(
-        context, quality_of_results, root=root, require_current=True
-    )
-    _upsert_publication(
+        ]
+        priorless = tuple(installed_priorless)
+        priorless_final = priorless[0].directory.parent
+    _export_weekly_publication(
         root=root,
         config_path=config_path,
         context=context,
@@ -1090,23 +1363,11 @@ def prepare_weekly_update(
         performance=performance,
         quality_of_record=quality_of_record,
         quality_of_results=quality_of_results,
+        priorless=priorless,
         slot=slot,
         label=label,
         official=official,
     )
-    build_site_data(
-        root=root, config_path=config_path, output_directory=root / "site/data"
-    )
-    first_export = _tree_hash(root / "site/data")
-    first_api_export = _tree_hash(root / "site/api/v1")
-    build_site_data(
-        root=root, config_path=config_path, output_directory=root / "site/data"
-    )
-    if (
-        _tree_hash(root / "site/data") != first_export
-        or _tree_hash(root / "site/api/v1") != first_api_export
-    ):
-        raise ValueError("Static site and API exports are not deterministic")
     report = _report(
         context,
         history,
@@ -1118,6 +1379,7 @@ def prepare_weekly_update(
         corpus=corpus,
         publication_status=publication_status,
     )
+    report["priorless"] = priorless_review(priorless)
     results_baseline = _previous_official_comparison(
         root, config, "quality_of_results", season=season, publication_slot=slot
     )
@@ -1165,6 +1427,7 @@ def prepare_weekly_update(
         performance_snapshot=performance.directory,
         quality_of_record_snapshot=quality_of_record.directory,
         quality_of_results_snapshot=quality_of_results.directory,
+        priorless_snapshots=priorless_final,
         report_md=report_dir / f"{slot}.md",
         report_json=report_dir / f"{slot}.json",
         publish_config=config_path,
@@ -1185,6 +1448,7 @@ def prepare_weekly_update(
         True,
         report,
         candidate_paths,
+        priorless=priorless,
     )
 
 

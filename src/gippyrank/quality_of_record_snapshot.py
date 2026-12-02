@@ -11,17 +11,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
 from gippyrank.artifact_hashes import (
     included_game_rows_sha256,
     posterior_pmfs_sha256,
     stable_values_sha256,
 )
-from gippyrank.likelihood_provenance import supplied_likelihood_sha256
 from gippyrank.methodology import (
     HISTORICAL_LIKELIHOOD_SHA256,
-    HISTORICAL_LIKELIHOOD_VERSION,
     PERFORMANCE_SCHEMA_VERSION,
     PERFORMANCE_VERSION,
 )
@@ -39,84 +35,28 @@ from gippyrank.performance_snapshot import (
     validate_context_source,
     validate_performance_against_context,
 )
-from gippyrank.posterior.engine import LikelihoodV1
 from gippyrank.posterior.snapshots import (
     Snapshot,
     _load_frozen_evidence,
     _read_included_game_rows,
-    _source_inference_configuration,
-    load_likelihood,
-    load_pinned_likelihood,
     load_teams,
     sha256,
 )
 from gippyrank.quality_of_record import infer_quality_of_record
+from gippyrank.snapshot_artifacts import (
+    load_source_likelihood as _load_source_likelihood,
+)
+from gippyrank.snapshot_artifacts import (
+    retained_configuration as _retained_configuration,
+)
+from gippyrank.snapshot_artifacts import (
+    validate_decisive_games as _validate_binary_evidence_rows,
+)
+from gippyrank.snapshot_artifacts import validate_snapshot_convergence
 
 QUALITY_OF_RECORD_VARIANT = "quality_of_record"
 QUALITY_OF_RECORD_EVIDENCE_MODE = "win_loss"
-
-
-def _validate_binary_evidence_rows(rows: list[dict[str, str]]) -> None:
-    for row in rows:
-        if int(row["homePoints"]) == int(row["awayPoints"]):
-            raise ValueError(f"game {row['id']} has no binary winner")
-
-
-def _load_source_likelihood(metadata: dict[str, Any], root: Path) -> LikelihoodV1:
-    if metadata.get("historical_likelihood_version") != HISTORICAL_LIKELIHOOD_VERSION:
-        raise PerformanceSnapshotValidationError("Source likelihood is not frozen V1")
-    expected = metadata.get("historical_likelihood_sha256")
-    if not isinstance(expected, str) or not expected:
-        raise PerformanceSnapshotValidationError(
-            "Source likelihood identity is missing"
-        )
-    provenance = metadata.get("historical_likelihood_provenance")
-    if provenance is None and expected == HISTORICAL_LIKELIHOOD_SHA256:
-        provenance = "loaded_from_artifact"
-    if provenance == "supplied_parameters":
-        parameters = metadata.get("historical_likelihood_parameters")
-        if (
-            not isinstance(parameters, dict)
-            or supplied_likelihood_sha256(parameters) != expected
-        ):
-            raise PerformanceSnapshotValidationError(
-                "Supplied likelihood identity mismatch"
-            )
-        return LikelihoodV1(
-            np.asarray([float.fromhex(value) for value in parameters["beta_hex"]]),
-            float.fromhex(parameters["scale_hex"]),
-            float.fromhex(parameters["degrees_of_freedom_hex"]),
-            str(parameters["fit_kind"]),
-        )
-    if provenance != "loaded_from_artifact":
-        raise PerformanceSnapshotValidationError("Unknown source likelihood provenance")
-    path = root / "data/processed/posterior/historical_likelihood_v1.json"
-    if sha256(path) != expected:
-        raise PerformanceSnapshotValidationError(
-            "Frozen likelihood artifact hash mismatch"
-        )
-    production = (
-        Path(__file__).resolve().parents[2]
-        / "data/processed/posterior/historical_likelihood_v1.json"
-    )
-    return (
-        load_pinned_likelihood(path)
-        if path.resolve() == production.resolve()
-        else load_likelihood(path)
-    )
-
-
-def _retained_configuration(context: Snapshot) -> dict[str, Any]:
-    if not isinstance(context.metadata.get("posterior_inference_configuration"), dict):
-        diagnostics = _read_json(context.directory / "diagnostics.json")
-        if (
-            diagnostics.get("inference") != "deterministic_damped_loopy_sum_product"
-            or diagnostics.get("converged") is not True
-        ):
-            raise PerformanceSnapshotValidationError(
-                "Legacy Context requires retained, converged BP diagnostics"
-            )
-    return _source_inference_configuration(context.directory, context.metadata)
+QUALITY_OF_RECORD_INFERENCE = "deterministic_damped_loopy_sum_product_binary"
 
 
 def validate_quality_of_record_against_context(
@@ -220,6 +160,13 @@ def validate_quality_of_record_against_context(
         raise PerformanceSnapshotValidationError(
             "Quality of Record inference diagnostics mismatch"
         )
+    validate_snapshot_convergence(
+        quality_of_record,
+        {
+            **identity["posterior_inference_configuration"],
+            "implementation": QUALITY_OF_RECORD_INFERENCE,
+        },
+    )
     pmfs = _pmfs(quality_of_record.directory / "posterior_pmfs.csv")
     if posterior_pmfs_sha256(pmfs) != output.get("posterior_pmfs_sha256"):
         raise PerformanceSnapshotValidationError(
@@ -446,7 +393,7 @@ def build_quality_of_record_snapshot(
         ]
     snapshot = Snapshot(snapshot_id, directory, metadata)
     diagnostics = {
-        "inference": "deterministic_damped_loopy_sum_product_binary",
+        "inference": QUALITY_OF_RECORD_INFERENCE,
         "converged": result.binary_context_posterior.converged,
         "iterations": result.binary_context_posterior.iterations,
         "max_message_delta": result.binary_context_posterior.max_message_delta,

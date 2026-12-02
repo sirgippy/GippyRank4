@@ -19,6 +19,7 @@ from .models import (
     APIDataInfo,
     GameResponse,
     PublicationLinks,
+    PublicationMetadata,
     PublicationsResponse,
     RankingsResponse,
     SeasonOutlookResponse,
@@ -71,22 +72,31 @@ def _model_data(value: Any) -> dict[str, Any]:
     return value.model_dump(mode="json", by_alias=True)
 
 
-def _publication_links(snapshot_id: str) -> PublicationLinks:
-    snapshot = _segment(snapshot_id, "snapshot ID")
+def _publication_links(metadata: PublicationMetadata) -> PublicationLinks:
+    snapshot = _segment(metadata.snapshot_id, "snapshot ID")
     base = f"rankings/{snapshot}"
+    schedule = base
+    if metadata.ranking_family == "priorless":
+        context = metadata.source_context_snapshot_id
+        if context is None:
+            raise StaticAPIError(f"{snapshot}: paired Context is required")
+        schedule = f"rankings/{_segment(context, 'Context snapshot ID')}"
     return PublicationLinks(
         rankings=f"{base}.json",
-        weeks=f"{base}/weeks.json",
-        season_outlook=f"{base}/season-outlook.json",
+        weeks=f"{schedule}/weeks.json",
+        week=f"{schedule}/weeks/{{week}}.json"
+        if metadata.ranking_family == "priorless"
+        else None,
+        season_outlook=f"{schedule}/season-outlook.json",
         teams=f"{base}/teams/{{team_id}}.json",
-        team_season=f"{base}/teams/{{team_id}}/season.json",
-        games=f"{base}/games/{{game_id}}.json",
+        team_season=f"{schedule}/teams/{{team_id}}/season.json",
+        games=f"{schedule}/games/{{game_id}}.json",
     )
 
 
 def _metadata(publication: LoadedPublication):
     return publication.metadata.model_copy(
-        update={"links": _publication_links(publication.metadata.snapshot_id)}
+        update={"links": _publication_links(publication.metadata)}
     )
 
 
@@ -102,14 +112,17 @@ def _write_rankings(
         ordering="display_rank_ascending_nr_last",
         rankings=list(publication.rankings),
     )
-    return _write_json(api_root / f"{_base_path(publication)}.json", _model_data(payload))
+    return _write_json(
+        api_root / f"{_base_path(publication)}.json", _model_data(payload)
+    )
 
 
 def _write_team_resources(
-    api_root: Path, publication: LoadedPublication, metadata: Any
+    api_root: Path, publication: LoadedPublication, metadata: PublicationMetadata
 ) -> int:
     total = 0
     base = _base_path(publication)
+    links = _publication_links(metadata)
     for row in publication.rankings:
         team_id = _segment(row.team_id, "team ID")
         distribution = publication.distributions.get(row.team_id)
@@ -123,12 +136,14 @@ def _write_team_resources(
             rank_distribution=distribution,
             links=TeamLinks(
                 rankings=f"{base}/teams/{team_id}.json",
-                season=f"{base}/teams/{team_id}/season.json",
+                season=links.team_season.replace("{team_id}", team_id),
             ),
         )
         total += _write_json(
             api_root / base / "teams" / f"{team_id}.json", _model_data(ranking)
         )
+        if metadata.ranking_family == "priorless":
+            continue
 
         try:
             games = publication.team_games[row.team_id]
@@ -179,8 +194,7 @@ def _write_week_resources(
             publication=metadata,
             week=summary,
             games=[
-                publication.games[str(item["game_id"])]
-                for item in raw_week["games"]
+                publication.games[str(item["game_id"])] for item in raw_week["games"]
             ],
             axes=publication.axes,
         )
@@ -257,9 +271,10 @@ def build_static_api(
         metadata = _metadata(publication)
         bytes_written += _write_rankings(api_root, publication, metadata)
         bytes_written += _write_team_resources(api_root, publication, metadata)
-        bytes_written += _write_week_resources(api_root, publication, metadata)
-        bytes_written += _write_game_resources(api_root, publication, metadata)
-        bytes_written += _write_season_outlook(api_root, publication, metadata)
+        if metadata.ranking_family != "priorless":
+            bytes_written += _write_week_resources(api_root, publication, metadata)
+            bytes_written += _write_game_resources(api_root, publication, metadata)
+            bytes_written += _write_season_outlook(api_root, publication, metadata)
 
     inventory = PublicationsResponse(
         count=len(store.publications),

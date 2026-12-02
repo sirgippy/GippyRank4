@@ -54,7 +54,13 @@ snapshot ID and resources remain valid. Select the desired variant from the
 inventory and use its exact snapshot ID in resource paths. Convenience selectors
 with `family=performance` and no variant retain Quality of Play semantics.
 
-For example, discover available Quality of Results publications with:
+Priorless entries use `ranking_family: priorless`, `ranking_variant` for the same
+three evidence modes, and `prior_policy: globally_uniform`. The
+`source_context_snapshot_id` identifies the frozen publication context and
+the source of game forecasts and season simulations. Priorless rankings are
+computed from current-season games starting with uniform team priors.
+
+To discover available Performance Quality of Results publications:
 
 ```bash
 curl -s https://sirgippy.github.io/GippyRank4/api/v1/publications.json | jq '.publications[] | select(.performance_variant == "quality_of_results") | {snapshot_id, model, model_version, margin_weight, links}'
@@ -83,10 +89,14 @@ older publication.
 | `rankings/<snapshot-id>/teams/<team-id>/season.json` | One team's schedule and outlook |
 | `rankings/<snapshot-id>/season-outlook.json` | Published regular-season outlooks |
 
-All subordinate resources repeat the resolved `publication` metadata. Team
-and game identifiers are stable IDs, not names. Every scheduled game appears
-once in the weekly resource for its week, including games with an unsupported
-or null prediction.
+Subordinate resources identify their source publication in `publication`.
+Priorless inventory entries and team rankings link to the paired Predictive
+Context week, game, team-season, and season-outlook resources. Follow those
+links for schedules and projections, and use the Priorless ranking or team
+ranking resource for Priorless ranks and uncertainty. Existing Predictive
+and Performance resource URLs are unchanged. Team and game identifiers are
+stable IDs. Each week includes every scheduled game, including games without
+a supported prediction.
 
 ## Agent workflow: one week's expected margins
 
@@ -127,3 +137,19 @@ reviewed publication artifacts
 The exporter performs no CFBD acquisition, model execution, live updates, or
 runtime request handling. The human-facing site and static API are two views
 over the same approved publication state.
+
+Pages serves all pre-Priorless snapshot IDs at their original API URLs as
+ordinary JSON. For new snapshot IDs, the inventory and ranking tables remain
+ordinary JSON, as does the week inventory. Links to larger resources can end
+in `.json.gz`. Download them as gzip files, decompress once, and parse the
+result as JSON. The payload schema is V1 in either encoding. Use
+`links.week` with the week inventory's `key` when that template is present.
+Entries without the template use `rankings/<snapshot-id>/weeks/<week>.json`.
+Read the other resource paths from `links`. A Priorless entry can link to
+ordinary JSON for its paired older Context schedule and gzip for its own team
+distributions.
+
+Both formats export identical ranking values and retain publication and source
+metadata. Local exports from `scripts/build_site_data.py` use ordinary JSON
+throughout. CI checks the deployment archive against the Pages limit,
+including capacity for another weekly publication sized like the latest.

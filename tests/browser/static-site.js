@@ -2,7 +2,9 @@ const { readFile, stat } = require("node:fs/promises");
 const path = require("node:path");
 
 const SITE_ORIGIN = "http://gippyrank.test";
-const SITE_ROOT = path.resolve(__dirname, "../../site");
+const SITE_ROOT = process.env.GIPPYRANK_TEST_SITE
+  ? path.resolve(process.env.GIPPYRANK_TEST_SITE)
+  : path.resolve(__dirname, "../../site");
 
 const CONTENT_TYPES = {
   ".css": "text/css; charset=utf-8",

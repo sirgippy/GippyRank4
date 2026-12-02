@@ -243,7 +243,7 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         "Publication status: `Interim`" in first.candidate_paths.report_md.read_text()
     )
     entries = config["snapshots"]
-    assert len(entries) == 5 and {entry["publication_slot"] for entry in entries} == {
+    assert len(entries) == 8 and {entry["publication_slot"] for entry in entries} == {
         slot
     }
     assert {entry["source"].rsplit("/", 1)[-1] for entry in entries} == {
@@ -252,6 +252,8 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         "performance",
         "quality_of_record",
         "quality_of_results_v2",
+        "quality_of_play",
+        "quality_of_results",
     }
     assert (
         first.quality_of_record.metadata["performance_variant"] == "quality_of_record"
@@ -290,6 +292,43 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         for entry in inventory["publications"]
         if entry.get("performance_variant") == "quality_of_results"
     )
+    priorless_entries = [
+        entry
+        for entry in inventory["publications"]
+        if entry["ranking_family"] == "priorless"
+    ]
+    assert {entry["ranking_variant"] for entry in priorless_entries} == {
+        "quality_of_play",
+        "quality_of_record",
+        "quality_of_results",
+    }
+    context_api = next(
+        entry
+        for entry in inventory["publications"]
+        if entry["snapshot_id"] == first.context.snapshot_id
+    )
+    api_root = root / "site/api/v1"
+    for entry in priorless_entries:
+        assert entry["prior_policy"] == "globally_uniform"
+        assert entry["anchor_family"] is None
+        assert entry["source_context_snapshot_id"] == first.context.snapshot_id
+        assert (
+            entry["included_game_count"]
+            == first.context.metadata["included_game_count"]
+        )
+        ranking = json.loads((api_root / entry["links"]["rankings"]).read_text())
+        assert ranking["publication"]["ranking_variant"] == entry["ranking_variant"]
+        for resource in ("weeks", "games", "team_season", "season_outlook"):
+            assert entry["links"][resource] == context_api["links"][resource]
+        team_path = entry["links"]["teams"].replace("{team_id}", "1")
+        team = json.loads((api_root / team_path).read_text())
+        assert team["publication"]["snapshot_id"] == entry["snapshot_id"]
+        season = json.loads((api_root / team["links"]["season"]).read_text())
+        assert season["publication"]["snapshot_id"] == first.context.snapshot_id
+        assert (
+            f"priorless {entry['ranking_variant'].replace('_', ' ')}"
+            in first.candidate_paths.report_md.read_text().casefold()
+        )
     assert api_entry["margin_weight"] == 0.25
     assert api_entry["model"] == "quality_of_results_v2"
     assert api_entry["model_version"] == "2.0"
@@ -412,7 +451,7 @@ def test_same_day_interim_publications_keep_distinct_slots_and_artifacts(
         first.publication_slot,
         second.publication_slot,
     }
-    assert len(config["snapshots"]) == 10
+    assert len(config["snapshots"]) == 16
 
     manifest = json.loads((root / "site/data/manifest.json").read_text())
     assert {entry["publication_slot"] for entry in manifest["snapshots"]} == {
@@ -480,7 +519,7 @@ def test_official_status_change_is_publishable_without_ranking_changes(
     assert official.published
     config = json.loads((root / "site/publish_config.json").read_text())
     assert config["publication_slots"] == [{"id": "2026-09-12", "status": "official"}]
-    assert len(config["snapshots"]) == 5
+    assert len(config["snapshots"]) == 8
     assert {entry["publication_slot"] for entry in config["snapshots"]} == {
         "2026-09-12"
     }
@@ -515,6 +554,38 @@ def test_new_official_slot_is_publishable_without_ranking_changes(
         for entry in manifest["snapshots"]
         if entry["publication_slot"] == "2026-09-13T15-00-00Z"
     } == {"official"}
+
+
+def test_same_cutoff_with_corrected_score_preserves_the_published_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless_snapshot import validate_priorless_against_context
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    acquisition = _acquisition(root, timestamp)
+    monkeypatch.setattr(weekly_update, "fetch_current_season", lambda **_: acquisition)
+    published = prepare_weekly_update(season=2026, root=root)
+    config_path = root / "site/publish_config.json"
+    config = config_path.read_bytes()
+    snapshots = root / "data/processed/snapshots"
+    digest = weekly_update._tree_hash(snapshots)
+
+    for schedule in acquisition.schedules.values():
+        for game in schedule:
+            if game["id"] == "100":
+                game["homePoints"] = 42
+
+    with pytest.raises(
+        ValueError, match="already exists with different frozen metadata"
+    ):
+        prepare_weekly_update(season=2026, root=root)
+    assert config_path.read_bytes() == config
+    assert weekly_update._tree_hash(snapshots) == digest
+    for snapshot in published.priorless:
+        validate_priorless_against_context(
+            published.context.directory, snapshot.directory, root=root
+        )
 
 
 def test_snapshot_failure_never_reaches_publication_configuration(
@@ -714,6 +785,7 @@ def test_update_workflow_commits_only_a_published_non_dry_run_candidate() -> Non
         ("performance_snapshot_path", "PERFORMANCE_SNAPSHOT_PATH"),
         ("quality_of_record_snapshot_path", "QUALITY_OF_RECORD_SNAPSHOT_PATH"),
         ("quality_of_results_snapshot_path", "QUALITY_OF_RESULTS_SNAPSHOT_PATH"),
+        ("priorless_snapshots_path", "PRIORLESS_SNAPSHOTS_PATH"),
         ("report_md_path", "REPORT_MD_PATH"),
         ("report_json_path", "REPORT_JSON_PATH"),
         ("publish_config_path", "PUBLISH_CONFIG_PATH"),
@@ -745,6 +817,7 @@ def _candidate_environment() -> dict[str, str]:
         "PERFORMANCE_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance",
         "QUALITY_OF_RECORD_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance/quality_of_record",
         "QUALITY_OF_RESULTS_SNAPSHOT_PATH": "data/processed/snapshots/2026/actual-performance/performance/quality_of_results_v2",
+        "PRIORLESS_SNAPSHOTS_PATH": "data/processed/snapshots/2026/actual-context/priorless",
         "REPORT_MD_PATH": "data/processed/weekly_updates/2026-09-12.md",
         "REPORT_JSON_PATH": "data/processed/weekly_updates/2026-09-12.json",
         "PUBLISH_CONFIG_PATH": "site/publish_config.json",
@@ -759,6 +832,16 @@ def _candidate_repo(tmp_path: Path) -> dict[str, str]:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     environment = _candidate_environment()
     for relative_path in environment.values():
+        if relative_path == environment["PRIORLESS_SNAPSHOTS_PATH"]:
+            for variant in (
+                "quality_of_play",
+                "quality_of_record",
+                "quality_of_results",
+            ):
+                _write_candidate_file(
+                    tmp_path, f"{relative_path}/{variant}/metadata.json"
+                )
+            continue
         if relative_path.endswith(
             (
                 "context",
@@ -809,6 +892,9 @@ def test_candidate_staging_force_adds_only_durable_ignored_publication_artifacts
         "data/processed/snapshots/2026/actual-performance/performance/artifact.json",
         "data/processed/snapshots/2026/actual-performance/performance/quality_of_record/artifact.json",
         "data/processed/snapshots/2026/actual-performance/performance/quality_of_results_v2/artifact.json",
+        "data/processed/snapshots/2026/actual-context/priorless/quality_of_play/metadata.json",
+        "data/processed/snapshots/2026/actual-context/priorless/quality_of_record/metadata.json",
+        "data/processed/snapshots/2026/actual-context/priorless/quality_of_results/metadata.json",
         "data/processed/weekly_updates/2026-09-12.md",
         "data/processed/weekly_updates/2026-09-12.json",
         "site/publish_config.json",
@@ -1121,3 +1207,915 @@ def test_results_change_triggers_publication(
         publication_slot=update.publication_slot,
         publication_status="temporary",
     )
+
+
+def test_priorless_nonconvergence_prevents_weekly_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    from gippyrank import priorless_snapshot
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    config_path = root / "site/publish_config.json"
+    original = config_path.read_bytes()
+    infer = priorless_snapshot.infer_priorless
+
+    def nonconvergent(teams, games, likelihood, variant, **configuration):
+        result = infer(teams, games, likelihood, variant, **configuration)
+        return (
+            replace(result, converged=False)
+            if variant == "quality_of_results"
+            else result
+        )
+
+    monkeypatch.setattr(priorless_snapshot, "infer_priorless", nonconvergent)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    with pytest.raises(ValueError, match="Inference did not converge"):
+        prepare_weekly_update(season=2026, root=root)
+
+    assert config_path.read_bytes() == original
+    assert not list((root / "data/processed/snapshots").rglob("priorless"))
+
+
+def test_same_cutoff_promotes_numerically_equivalent_priorless_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    import numpy as np
+
+    from gippyrank import priorless_snapshot
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    interim = prepare_weekly_update(season=2026, root=root)
+    before = weekly_update._tree_hash(root / "data/processed/snapshots")
+    infer = priorless_snapshot.infer_priorless
+
+    def rounded(*args, **kwargs):
+        result = infer(*args, **kwargs)
+        pmfs = {team: pmf.copy() for team, pmf in result.pmfs.items()}
+        pmfs["1"][0] = np.nextafter(pmfs["1"][0], 1.0)
+        return replace(result, pmfs=pmfs)
+
+    monkeypatch.setattr(priorless_snapshot, "infer_priorless", rounded)
+    official = prepare_weekly_update(season=2026, root=root, official=True)
+
+    assert official.published
+    assert official.report["publication_status"] == "official"
+    assert official.priorless == interim.priorless
+    assert weekly_update._tree_hash(root / "data/processed/snapshots") == before
+
+
+def test_priorless_inputs_and_replay_work_without_context_artifacts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless import infer_priorless
+    from gippyrank.priorless_inputs import INFERENCE_INPUTS_FILE, load_priorless_inputs
+    from gippyrank.priorless_snapshot import (
+        replay_priorless_snapshot,
+        validate_priorless_against_context,
+        validate_priorless_replay,
+    )
+
+    root = _root(tmp_path / "source")
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    references = tmp_path / "retained"
+    shutil.copytree(update.priorless[0].directory.parent, references)
+    inputs_only = tmp_path / "inputs-only"
+    inputs_only.mkdir()
+    for name in (INFERENCE_INPUTS_FILE, "included_games.csv"):
+        shutil.copyfile(update.priorless[0].directory / name, inputs_only / name)
+    # Remove the paired Context publication, informative priors and posteriors,
+    # historical likelihood source, and the entire processed game corpus.
+    shutil.rmtree(root)
+
+    inputs = load_priorless_inputs(inputs_only)
+    for snapshot in update.priorless:
+        variant = snapshot.metadata["ranking_variant"]
+        result = infer_priorless(
+            inputs.teams,
+            inputs.games,
+            inputs.likelihood,
+            variant,
+            **{
+                field: inputs.configuration[field]
+                for field in ("max_iterations", "tolerance", "damping")
+            },
+        )
+        assert result.converged
+        reference = references / variant
+        replay = replay_priorless_snapshot(reference, tmp_path / "replays" / variant)
+        assert (
+            validate_priorless_replay(reference, replay.directory)[
+                "full_network_max_absolute_pmf_difference"
+            ]
+            == 0
+        )
+    with pytest.raises(FileNotFoundError):
+        validate_priorless_against_context(
+            update.context.directory, references / "quality_of_play", root=root
+        )
+
+
+def test_priorless_publication_requires_converged_context(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.priorless_snapshot import replay_priorless_snapshot
+    from gippyrank.site_data import SiteDataValidationError, build_site_data
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    diagnostics_path = update.context.directory / "diagnostics.json"
+    diagnostics = json.loads(diagnostics_path.read_bytes())
+    diagnostics["converged"] = False
+    diagnostics_path.write_text(json.dumps(diagnostics))
+    reason = f"{update.context.snapshot_id}: Inference did not converge"
+
+    replay_priorless_snapshot(update.priorless[0], root / "standalone-replay")
+    config = json.loads((root / "site/publish_config.json").read_bytes())
+    sources = {
+        snapshot.directory.relative_to(root).as_posix()
+        for snapshot in (update.context, *update.priorless)
+    }
+    config["snapshots"] = [
+        entry for entry in config["snapshots"] if entry["source"] in sources
+    ]
+    paired_config = root / "site/paired-publication.json"
+    paired_config.write_text(json.dumps(config))
+    with pytest.raises(SiteDataValidationError, match=reason):
+        build_site_data(
+            root=root, config_path=paired_config, output_directory=root / "export"
+        )
+
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+
+    # Reconstruction must also check Context before generating missing outputs.
+    shutil.rmtree(update.priorless[0].directory.parent)
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+    assert not update.priorless[0].directory.parent.exists()
+
+
+@pytest.mark.parametrize("damage", ["missing", "population", "digest"])
+def test_priorless_publication_requires_valid_context_posterior(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.priorless_snapshot import (
+        replay_priorless_snapshot,
+        validate_priorless_against_context,
+    )
+    from gippyrank.snapshot_artifacts import read_pmfs, write_pmfs
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    path = update.context.directory / "posterior_pmfs.csv"
+    if damage == "missing":
+        path.unlink()
+        error, reason = FileNotFoundError, "posterior_pmfs.csv"
+    else:
+        pmfs = read_pmfs(path)
+        if damage == "population":
+            del pmfs["1"]
+            reason = "Paired Context posterior population mismatch"
+        else:
+            assert pmfs["1"][0] != pmfs["1"][1]
+            pmfs["1"] = pmfs["1"][::-1]
+            reason = "Context posterior hash mismatch"
+        error = ValueError
+        write_pmfs(path, pmfs)
+
+    snapshot = update.priorless[0]
+    replay_priorless_snapshot(snapshot, root / "standalone-replay")
+    with pytest.raises(error, match=reason):
+        validate_priorless_against_context(update.context, snapshot, root=root)
+    shutil.rmtree(snapshot.directory.parent)
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+    assert not snapshot.directory.parent.exists()
+
+
+@pytest.mark.parametrize(
+    "damage", ["metadata", "removed variant", "inputs", "updated metadata and artifact"]
+)
+def test_stale_priorless_replay_assurance_is_discarded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.posterior.snapshots import sha256
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.priorless_inputs import INFERENCE_INPUTS_FILE
+
+    validate = runpy.run_path(str(ROOT / "scripts/validate_priorless.py"))
+    retain = validate["retain_replay_assurances"]
+    root = _root(tmp_path / "source")
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    report = backfill_priorless(root=root)
+    publication = report["publications"][0]
+    previous = [
+        {
+            "publication_slot": publication["publication_slot"],
+            "variants": {
+                variant: {"retained_metadata_sha256": entry["metadata_sha256"]}
+                for variant, entry in publication["variants"].items()
+            },
+        }
+    ]
+    assert retain(root, [publication], previous) == (previous, [])
+    damaged = update.priorless[0].directory
+    metadata_path = damaged / "metadata.json"
+    if damage == "metadata":
+        metadata_path.write_bytes(metadata_path.read_bytes() + b"\n")
+    elif damage == "removed variant":
+        shutil.rmtree(damaged)
+    else:
+        path = damaged / INFERENCE_INPUTS_FILE
+        path.write_bytes(path.read_bytes() + b"\n")
+        if damage == "updated metadata and artifact":
+            metadata = json.loads(metadata_path.read_bytes())
+            metadata["artifact_sha256"][path.name] = sha256(path)
+            metadata_path.write_text(json.dumps(metadata))
+
+    kept, blockers = retain(root, [publication], previous)
+
+    assert set(kept[0]["variants"]) == {"quality_of_record", "quality_of_results"}
+    assert len(blockers) == 1 and "quality_of_play" in blockers[0]
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "ranking",
+        "history_missing_rankings_json",
+        "play_missing_rankings_json",
+        "record_missing_rankings_json",
+        "history_mismatched_rankings_json",
+        "history_team_seasons",
+        "history_diagnostics",
+        "history_display_ranks",
+        "record_converged",
+        "record_iterations",
+        "record_max_message_delta",
+        "record_inference",
+        "record_eligible_games",
+        "record_eligible_evidence_count",
+    ],
+)
+def test_failed_same_cutoff_promotion_preserves_published_exports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.api.store import PublicationDataError
+    from gippyrank.site_data import SiteDataValidationError
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    interim = prepare_weekly_update(season=2026, root=root)
+    paired_original = None
+    if damage == "ranking":
+        artifact = interim.performance.directory / "rankings.csv"
+        original = artifact.read_bytes()
+        with artifact.open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        rows[0]["expected_rank"] = "1.9876"
+        _write_csv(artifact, list(rows[0]), rows)
+        companion = artifact.with_suffix(".json")
+        paired_original = companion.read_bytes()
+        json_rows = json.loads(paired_original)
+        json_rows[0]["expected_rank"] = 1.9876
+        companion.write_text(json.dumps(json_rows))
+        error, reason = SiteDataValidationError, "PMF expected rank disagrees"
+    elif damage.endswith("_missing_rankings_json"):
+        snapshot = {
+            "history": interim.history,
+            "play": interim.performance,
+            "record": interim.quality_of_record,
+        }[damage.removesuffix("_missing_rankings_json")]
+        artifact = snapshot.directory / "rankings.json"
+        original = artifact.read_bytes()
+        artifact.unlink()
+        error, reason = FileNotFoundError, "rankings.json"
+    elif damage == "history_mismatched_rankings_json":
+        artifact = interim.history.directory / "rankings.json"
+        original = artifact.read_bytes()
+        rows = json.loads(original)
+        rows[0]["expected_rank"] = 1.9876
+        artifact.write_text(json.dumps(rows))
+        error, reason = ValueError, r"rankings\.csv differs from rankings\.json"
+    elif damage == "history_team_seasons":
+        artifact = interim.history.directory / "team_seasons.json"
+        original = artifact.read_bytes()
+        artifact.unlink()
+        error, reason = PublicationDataError, "team-season prediction source is invalid"
+    elif damage == "history_diagnostics":
+        artifact = interim.history.directory / "diagnostics.json"
+        original = artifact.read_bytes()
+        diagnostics = json.loads(original)
+        diagnostics["converged"] = False
+        artifact.write_text(json.dumps(diagnostics))
+        error, reason = (
+            ValueError,
+            f"{interim.history.snapshot_id}: Inference did not converge",
+        )
+    elif damage == "history_display_ranks":
+        artifact = interim.history.directory / "rankings.csv"
+        original = artifact.read_bytes()
+        with artifact.open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        first, second = (row for row in rows if row["subdivision"] == "fbs")
+        assert (
+            abs(float(first["expected_rank"]) - float(second["expected_rank"])) > 0.01
+        )
+        first["display_rank"], second["display_rank"] = (
+            second["display_rank"],
+            first["display_rank"],
+        )
+        _write_csv(artifact, list(rows[0]), rows)
+        error, reason = ValueError, "retained display ranks disagree with replay"
+    elif damage.startswith("record_eligible_"):
+        artifact = interim.quality_of_record.directory / "rankings.csv"
+        original = artifact.read_bytes()
+        with artifact.open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        field = damage.removeprefix("record_")
+        row = next(row for row in rows if row["team_id"] == "1")
+        assert row[field] == "1"
+        row[field] = "47"
+        _write_csv(artifact, list(rows[0]), rows)
+        error, reason = ValueError, f"retained {field} disagrees with replay"
+    else:
+        snapshot = interim.quality_of_record
+        artifact = snapshot.directory / "diagnostics.json"
+        original = artifact.read_bytes()
+        diagnostics = json.loads(original)
+        config = snapshot.metadata["posterior_inference_configuration"]
+        field = damage.removeprefix("record_")
+        diagnostics[field], reason = {
+            "converged": (False, "Inference did not converge"),
+            "iterations": (
+                config["max_iterations"] + 1,
+                "Invalid inference iteration count",
+            ),
+            "max_message_delta": (
+                config["tolerance"] * 2,
+                "Inference convergence tolerance mismatch",
+            ),
+            "inference": ("different_engine", "Inference implementation mismatch"),
+        }[field]
+        artifact.write_text(json.dumps(diagnostics))
+        error, reason = ValueError, f"{snapshot.snapshot_id}: {reason}"
+
+    config = root / "site/publish_config.json"
+    before = config.read_bytes()
+    site = weekly_update._tree_hash(root / "site/data")
+    api = weekly_update._tree_hash(root / "site/api/v1")
+    with pytest.raises(error, match=reason):
+        prepare_weekly_update(season=2026, root=root, official=True)
+    assert config.read_bytes() == before
+    assert weekly_update._tree_hash(root / "site/data") == site
+    assert weekly_update._tree_hash(root / "site/api/v1") == api
+
+    artifact.write_bytes(original)
+    if paired_original is not None:
+        companion.write_bytes(paired_original)
+    assert prepare_weekly_update(season=2026, root=root, official=True).published
+
+
+def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
+    import numpy as np
+
+    from gippyrank.snapshot_artifacts import summarize_rankings, write_csv
+
+    counts = {"a": 1, "b": 1, "c": 1}
+    teams = {team: {"team_name": team} for team in counts}
+    near_tie = np.array([0.5 + 1e-9, 0.5 - 1e-9, 0])
+    other = np.array([0.1, 0.2, 0.7])
+    retained_pmfs = {"a": near_tie, "b": near_tie[[1, 0, 2]], "c": other}
+    fresh_pmfs = {"a": retained_pmfs["b"], "b": near_tie, "c": other}
+    retained = Snapshot("snapshot", tmp_path / "retained", {"snapshot_id": "snapshot"})
+    fresh = Snapshot("snapshot", tmp_path / "fresh", {"snapshot_id": "snapshot"})
+    for snapshot, pmfs in ((retained, retained_pmfs), (fresh, fresh_pmfs)):
+        snapshot.directory.mkdir()
+        write_csv(
+            snapshot.directory / "rankings.csv", summarize_rankings(teams, counts, pmfs)
+        )
+    assert weekly_update._rows(retained)[0]["team_id"] == "a"
+    assert weekly_update._rows(fresh)[0]["team_id"] == "b"
+
+    weekly_update._validate_retained_rankings(
+        retained, fresh, retained_pmfs, fresh_pmfs
+    )
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "blocked slot",
+        "missing variant",
+        "missing slot",
+        "duplicate slot",
+        "unexpected slot",
+        "unregistered variant",
+        "different registered source",
+        "missing registered source",
+        "reissued Context",
+        "changed Context metadata",
+        "missing Context posterior",
+        "changed publication status",
+        "changed publication order",
+        "wrong Performance cutoff",
+        "wrong Performance Context",
+        "duplicate Performance counterpart",
+    ],
+)
+def test_validate_priorless_rejects_partial_reconstruction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    first = prepare_weekly_update(season=2026, root=root)
+    timestamp = datetime(2026, 9, 13, 15, tzinfo=UTC)
+    prepare_weekly_update(season=2026, root=root)
+    report = backfill_priorless(root=root)
+    damaged = report["publications"][0]
+    previous = [
+        {
+            "publication_slot": entry["publication_slot"],
+            "variants": {
+                variant: {"retained_metadata_sha256": detail["metadata_sha256"]}
+                for variant, detail in entry["variants"].items()
+            },
+        }
+        for entry in report["publications"]
+    ]
+    if damage == "blocked slot":
+        reason = "Context inputs failed validation"
+        damaged.update(validation_status="blocked", error=reason)
+        del damaged["variants"]
+        report["status"] = "blocked"
+        report["blockers"] = [f"{damaged['publication_slot']}: {reason}"]
+        expected = previous[1:]
+    elif damage == "missing variant":
+        reason = "reconstruction inventory must contain all three Priorless variants"
+        del damaged["variants"]["quality_of_play"]
+        expected = [
+            {
+                **previous[0],
+                "variants": {
+                    variant: previous[0]["variants"][variant]
+                    for variant in damaged["variants"]
+                },
+            },
+            previous[1],
+        ]
+    elif damage == "missing slot":
+        reason = "retained Context publication missing from reconstruction inventory"
+        report["publications"].pop(0)
+        expected = previous[1:]
+    elif damage == "duplicate slot":
+        reason = "duplicate publication in reconstruction inventory"
+        report["publications"].append(damaged)
+        expected = previous[1:]
+    elif damage == "unexpected slot":
+        reason = "reconstruction inventory has no eligible retained Context publication"
+        damaged["publication_slot"] = "2026-unconfigured"
+        previous[0]["publication_slot"] = damaged["publication_slot"]
+        expected = previous[1:]
+    elif damage in {
+        "reissued Context",
+        "changed Context metadata",
+        "missing Context posterior",
+    }:
+        context = first.context.directory
+        if damage == "reissued Context":
+            new_context = root / "reissued-context"
+            shutil.copytree(context, new_context)
+            path = new_context / "metadata.json"
+            metadata = json.loads(path.read_bytes())
+            metadata["snapshot_id"] += "-reissued"
+            path.write_text(json.dumps(metadata))
+            config_path = root / "site/publish_config.json"
+            config = json.loads(config_path.read_bytes())
+            item = next(
+                entry
+                for entry in config["snapshots"]
+                if entry["source"] == context.relative_to(root).as_posix()
+            )
+            item["source"] = new_context.relative_to(root).as_posix()
+            config_path.write_text(json.dumps(config))
+        elif damage == "changed Context metadata":
+            path = context / "metadata.json"
+            path.write_bytes(path.read_bytes() + b"\n")
+        else:
+            (context / "posterior_pmfs.csv").unlink()
+        reason = (
+            "posterior_pmfs.csv"
+            if damage == "missing Context posterior"
+            else "configured Context identity or metadata hash differs from reconstruction inventory"
+        )
+        expected = previous[1:]
+    elif damage.startswith("changed publication"):
+        config_path = root / "site/publish_config.json"
+        config = json.loads(config_path.read_bytes())
+        if damage == "changed publication status":
+            config["publication_slots"][0]["status"] = "official"
+            field = "publication_status"
+        else:
+            config["publication_slots"].reverse()
+            field = "publication_order"
+        config_path.write_text(json.dumps(config))
+        reason = f"configured {field} differs from reconstruction inventory"
+        expected = previous
+    elif damage.endswith(
+        ("Performance cutoff", "Performance Context", "Performance counterpart")
+    ):
+        performance = first.performance.directory
+        if damage == "duplicate Performance counterpart":
+            config_path = root / "site/publish_config.json"
+            config = json.loads(config_path.read_bytes())
+            snapshot = next(
+                entry
+                for entry in config["snapshots"]
+                if entry["source"] == performance.relative_to(root).as_posix()
+            )
+            config["snapshots"].append(snapshot)
+            config_path.write_text(json.dumps(config))
+            reason = "duplicate Performance counterpart"
+        else:
+            path = performance / "metadata.json"
+            metadata = json.loads(path.read_bytes())
+            if damage == "wrong Performance cutoff":
+                metadata["effective_cutoff"] = timestamp.isoformat()
+                reason = "Context/Performance evidence mismatch: effective_cutoff"
+            else:
+                metadata["source_context_snapshot_id"] += "-reissued"
+                reason = "Performance source Context snapshot ID mismatch"
+            path.write_text(json.dumps(metadata))
+        expected = previous
+    else:
+        variant = "quality_of_play"
+        source = damaged["variants"][variant]["source"]
+        config_path = root / "site/publish_config.json"
+        config = json.loads(config_path.read_bytes())
+        item = next(entry for entry in config["snapshots"] if entry["source"] == source)
+        if damage == "unregistered variant":
+            config["snapshots"].remove(item)
+        else:
+            if damage == "different registered source":
+                shutil.copytree(root / source, root / "different-source")
+            item["source"] = "different-source"
+        config_path.write_text(json.dumps(config))
+        reason = f"{damaged['publication_slot']}/{variant}: reconstruction source must match exactly one retained publish configuration entry"
+        expected = [
+            {
+                **previous[0],
+                "variants": {
+                    name: assurance
+                    for name, assurance in previous[0]["variants"].items()
+                    if name != variant
+                },
+            },
+            previous[1],
+        ]
+
+    audit = root / "data/processed/priorless_backfill"
+    (audit / "manifest.json").write_text(json.dumps(report))
+    validation_path = audit / "validation.json"
+    validation_path.write_text(json.dumps({"deterministic_replay": previous}))
+    script = root / "scripts/validate_priorless.py"
+    script.parent.mkdir()
+    shutil.copyfile(ROOT / "scripts/validate_priorless.py", script)
+    result = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, check=False
+    )
+
+    assert result.returncode != 0
+    assert reason in result.stderr
+    assert json.loads(validation_path.read_bytes())["deterministic_replay"] == expected
+
+
+def test_failed_fresh_replay_discards_previous_assurance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from contextlib import nullcontext
+
+    from gippyrank import priorless_snapshot
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root)
+    backfill_priorless(root=root)
+    path = root / "data/processed/priorless_backfill/validation.json"
+    validate = runpy.run_path(str(ROOT / "scripts/validate_priorless.py"))["main"]
+    scope = validate.__globals__
+    monkeypatch.setitem(scope, "ROOT", root)
+    monkeypatch.setitem(scope, "frozen_parity", dict)
+    monkeypatch.setitem(
+        scope,
+        "ProcessPoolExecutor",
+        lambda **_: nullcontext(SimpleNamespace(map=map)),
+    )
+    fresh = ["validate_priorless.py", "--replay-workers", "1"]
+    monkeypatch.setattr(sys, "argv", fresh)
+    validate()
+    recorded = json.loads(path.read_bytes())["deterministic_replay"][0]["variants"]
+    assert set(recorded) == {
+        "quality_of_play",
+        "quality_of_record",
+        "quality_of_results",
+    }
+
+    infer = priorless_snapshot.infer_priorless
+
+    def changed_inference(teams, games, likelihood, variant, **config):
+        if variant == "quality_of_play":
+            variant = "quality_of_record"
+        return infer(teams, games, likelihood, variant, **config)
+
+    with monkeypatch.context() as regression:
+        regression.setattr(priorless_snapshot, "infer_priorless", changed_inference)
+        with pytest.raises(
+            ValueError,
+            match=f"{update.publication_slot}/quality_of_play: .*replay PMFs",
+        ):
+            validate()
+
+    partial = {
+        variant: value
+        for variant, value in recorded.items()
+        if variant != "quality_of_play"
+    }
+    assert (
+        json.loads(path.read_bytes())["deterministic_replay"][0]["variants"] == partial
+    )
+    monkeypatch.setattr(sys, "argv", ["validate_priorless.py"])
+    validate()
+    assert (
+        json.loads(path.read_bytes())["deterministic_replay"][0]["variants"] == partial
+    )
+
+    monkeypatch.setattr(sys, "argv", fresh)
+    validate()
+    assert (
+        json.loads(path.read_bytes())["deterministic_replay"][0]["variants"] == recorded
+    )
+
+
+def test_same_cutoff_restores_missing_variants_in_retained_families(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    interim = prepare_weekly_update(season=2026, root=root)
+    play_hash = weekly_update._tree_hash(interim.priorless[0].directory)
+    interim.quality_of_results.directory.rename(root / "previous-results")
+    interim.priorless[1].directory.rename(root / "previous-priorless-record")
+
+    official = prepare_weekly_update(season=2026, root=root, official=True)
+
+    assert official.published
+    assert official.quality_of_results.directory.is_dir()
+    assert official.priorless[1].directory.is_dir()
+    assert weekly_update._tree_hash(official.priorless[0].directory) == play_hash
+
+
+def test_backfill_rejects_variant_stored_in_wrong_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    play, record, _ = update.priorless
+    record.directory.rename(root / "previous-record")
+    shutil.copytree(play.directory, record.directory)
+
+    report = backfill_priorless(root=root)
+
+    assert report["status"] == "blocked"
+    assert (
+        "quality_of_record: Priorless directory and variant disagree"
+        in report["blockers"][0]
+    )
+
+
+@pytest.mark.parametrize("damage", ["missing", "invalid JSON", "missing season"])
+def test_backfill_replaces_complete_inventory_when_source_metadata_is_unreadable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    inventory = root / "data/processed/priorless_backfill/manifest.json"
+    complete = backfill_priorless(root=root)
+    assert complete["status"] == "complete"
+    config = root / "site/publish_config.json"
+    original_config = config.read_bytes()
+    path = update.context.directory / "metadata.json"
+    original_metadata = path.read_bytes()
+    if damage == "missing":
+        path.unlink()
+    elif damage == "invalid JSON":
+        path.write_text("{")
+    else:
+        path.write_text("{}")
+
+    blocked = backfill_priorless(root=root)
+
+    assert blocked["status"] == "blocked"
+    assert json.loads(inventory.read_bytes()) == blocked
+    (publication,) = blocked["publications"]
+    assert publication["publication_slot"] == update.publication_slot
+    assert publication["validation_status"] == "blocked"
+    assert path.relative_to(root).as_posix() in publication["error"]
+    assert "cannot read source metadata" in blocked["blockers"][0]
+    assert config.read_bytes() == original_config
+    path.write_bytes(original_metadata)
+    assert backfill_priorless(root=root) == complete
+
+
+@pytest.mark.parametrize("variant", ["quality_of_play", "quality_of_record"])
+def test_priorless_publication_rejects_margin_weight_for_other_variants(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, variant: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.site_data import SiteDataValidationError, build_site_data
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    output = next(
+        item for item in update.priorless if item.metadata["ranking_variant"] == variant
+    )
+    path = output.directory / "metadata.json"
+    path.write_text(json.dumps({**output.metadata, "margin_weight": 0.25}))
+
+    reason = "Priorless margin_weight is only valid for Quality of Results"
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+    with pytest.raises(SiteDataValidationError, match=reason):
+        build_site_data(
+            root=root,
+            config_path=root / "site/publish_config.json",
+            output_directory=root / "export",
+        )
+
+
+@pytest.mark.parametrize("missing", ["all", "one"])
+def test_backfill_regenerates_missing_registered_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, missing: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    config = root / "site/publish_config.json"
+    original = config.read_bytes()
+    play, record, results = update.priorless
+    snapshot_tree = weekly_update._tree_hash(play.directory.parent)
+    if missing == "all":
+        play.directory.parent.rename(root / "previous-priorless")
+    else:
+        record.directory.rename(root / "previous-record")
+
+    report = backfill_priorless(root=root)
+
+    assert report["status"] == "complete"
+    assert config.read_bytes() == original
+    assert weekly_update._tree_hash(play.directory.parent) == snapshot_tree
+    assert set(report["publications"][0]["variants"]) == {
+        item.metadata["ranking_variant"] for item in (play, record, results)
+    }
+
+
+def test_packaged_publication_uses_discoverable_gzip_resources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import gzip
+
+    from gippyrank.api.models import PublicationsResponse
+    from gippyrank.api.store import PublicationStore
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    local_api = root / "site/api/v1"
+    local_inventory = PublicationsResponse.model_validate_json(
+        (local_api / "publications.json").read_bytes()
+    )
+    for entry in local_inventory.publications:
+        if entry.ranking_family != "priorless":
+            continue
+        assert entry.links is not None and entry.links.week is not None
+        assert (
+            entry.links.week
+            == f"rankings/{update.context.snapshot_id}/weeks/{{week}}.json"
+        )
+        week = json.loads((local_api / entry.links.weeks).read_bytes())["weeks"][0]
+        assert (local_api / entry.links.week.format(week=week["key"])).is_file()
+
+    staged = root / "pages"
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/package_pages.py"),
+            str(root / "site"),
+            str(staged),
+            "--reserve-next-publication",
+        ],
+        check=True,
+    )
+    data = staged / "data"
+    store = PublicationStore.load(data)
+    assert store.manifest["artifact_transport_version"] == "2.0"
+    view = store.get(update.priorless[1].snapshot_id)
+    assert view.metadata.source_context_snapshot_id == update.context.snapshot_id
+    assert any(
+        item.get("team_seasons_source_snapshot_id") == update.context.snapshot_id
+        for item in store.manifest["snapshots"]
+    )
+    api = staged / "api/v1"
+    inventory = PublicationsResponse.model_validate_json(
+        (api / "publications.json").read_bytes()
+    )
+    for entry in inventory.publications:
+        links = entry.links
+        assert links is not None
+        teams = json.loads(
+            gzip.decompress((api / links.teams.format(team_id="1")).read_bytes())
+        )
+        season_path = api / teams["links"]["season"]
+        assert (
+            json.loads(gzip.decompress(season_path.read_bytes()))["team"]["team_id"]
+            == "1"
+        )
+        week = json.loads((api / links.weeks).read_bytes())["weeks"][0]["key"]
+        assert links.week is not None
+        games = json.loads(
+            gzip.decompress((api / links.week.format(week=week)).read_bytes())
+        )["games"]
+        game_path = api / links.games.replace("{game_id}", games[0]["game_id"])
+        assert json.loads(gzip.decompress(game_path.read_bytes()))["game"] == games[0]
+        assert (api / links.season_outlook).is_file()
