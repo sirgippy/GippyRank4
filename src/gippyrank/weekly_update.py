@@ -54,6 +54,7 @@ from gippyrank.site_data import (
     resolve_previous_official,
 )
 from gippyrank.snapshot_artifacts import (
+    read_matching_rankings,
     retained_configuration,
     validate_snapshot_convergence,
 )
@@ -373,6 +374,7 @@ def _retained_snapshot(candidate: Snapshot, directory: Path) -> Snapshot:
             raise ValueError(f"Snapshot {candidate.snapshot_id} PMF replay differs")
         if key == "posterior_pmfs_sha256":
             _validate_retained_rankings(retained_snapshot, candidate, previous, current)
+    read_matching_rankings(directory)
     return retained_snapshot
 
 

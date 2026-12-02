@@ -337,6 +337,30 @@ def write_pmfs(path: Path, pmfs: dict[str, np.ndarray]) -> None:
     )
 
 
+def read_matching_rankings(directory: Path) -> list[dict[str, Any]]:
+    """Read the ranking JSON and verify its CSV representation."""
+    stored_rankings = json.loads(
+        (directory / "rankings.json").read_text(encoding="utf-8")
+    )
+    require(
+        isinstance(stored_rankings, list)
+        and bool(stored_rankings)
+        and all(isinstance(row, dict) for row in stored_rankings),
+        f"{directory}: rankings.json must contain ranking rows",
+    )
+    with (directory / "rankings.csv").open(newline="", encoding="utf-8") as handle:
+        csv_rows = list(csv.DictReader(handle))
+    expected_csv = [
+        {key: "" if value is None else str(value) for key, value in row.items()}
+        for row in stored_rankings
+    ]
+    require(
+        csv_rows == expected_csv,
+        f"{directory}: rankings.csv differs from rankings.json",
+    )
+    return stored_rankings
+
+
 def validate_ranking_artifacts(
     directory: Path,
     rankings: list[dict[str, Any]],
@@ -344,11 +368,9 @@ def validate_ranking_artifacts(
     use_published_expected_ranks: bool = False,
 ) -> None:
     """Check stored rankings against PMF summaries across numerical backends."""
-    stored_rankings = json.loads(
-        (directory / "rankings.json").read_text(encoding="utf-8")
-    )
+    stored_rankings = read_matching_rankings(directory)
     require(
-        isinstance(stored_rankings, list) and len(stored_rankings) == len(rankings),
+        len(stored_rankings) == len(rankings),
         "Ranking population mismatch",
     )
     if use_published_expected_ranks:
@@ -357,8 +379,7 @@ def validate_ranking_artifacts(
         # sort, then verify every mean against the PMF within tolerance.
         require(
             all(
-                isinstance(row, dict)
-                and isinstance(row.get("team_id"), str)
+                isinstance(row.get("team_id"), str)
                 and type(row.get("expected_rank")) is float
                 and math.isfinite(row["expected_rank"])
                 for row in stored_rankings
@@ -382,7 +403,7 @@ def validate_ranking_artifacts(
         ]
     for stored, expected in zip(stored_rankings, rankings, strict=True):
         require(
-            isinstance(stored, dict) and stored.keys() == expected.keys(),
+            stored.keys() == expected.keys(),
             "Ranking fields mismatch",
         )
         for key, value in expected.items():
@@ -394,13 +415,6 @@ def validate_ranking_artifacts(
                 else type(actual) is type(value) and actual == value
             )
             require(matches, "Ranking summaries, order or evidence counts mismatch")
-    with (directory / "rankings.csv").open(newline="", encoding="utf-8") as handle:
-        csv_rows = list(csv.DictReader(handle))
-    expected_csv = [
-        {key: "" if value is None else str(value) for key, value in row.items()}
-        for row in stored_rankings
-    ]
-    require(csv_rows == expected_csv, "Ranking CSV mismatch")
 
 
 def game_evidence_identity(rows: list[dict[str, str]]) -> dict[str, Any]:

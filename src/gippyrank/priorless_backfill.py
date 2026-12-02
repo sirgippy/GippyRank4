@@ -7,7 +7,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from gippyrank.performance_snapshot import _as_snapshot, _read_json
+from gippyrank.performance_snapshot import (
+    _as_snapshot,
+    _read_json,
+    validate_performance_against_context,
+)
 from gippyrank.posterior.snapshots import Snapshot, _read_included_game_rows, sha256
 from gippyrank.priorless import PRIORLESS_EVIDENCE_MODES, PRIORLESS_POLICY
 from gippyrank.priorless_snapshot import (
@@ -144,9 +148,12 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
             }
             for variant in PRIORLESS_EVIDENCE_MODES:
                 source = performance[variant]
+                try:
+                    validate_performance_against_context(context, _as_snapshot(source))
+                except ValueError as error:
+                    raise ValueError(f"{variant}: {error}") from error
                 if (
-                    metadata[source]["effective_cutoff"] != audit["effective_cutoff"]
-                    or _read_included_game_rows(source / "included_games.csv")
+                    _read_included_game_rows(source / "included_games.csv")
                     != context_rows
                 ):
                     raise ValueError(

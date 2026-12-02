@@ -1474,6 +1474,10 @@ def test_stale_priorless_replay_assurance_is_discarded(
     "damage",
     [
         "ranking",
+        "history_missing_rankings_json",
+        "play_missing_rankings_json",
+        "record_missing_rankings_json",
+        "history_mismatched_rankings_json",
         "history_team_seasons",
         "history_diagnostics",
         "history_display_ranks",
@@ -1497,6 +1501,7 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
         weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
     )
     interim = prepare_weekly_update(season=2026, root=root)
+    paired_original = None
     if damage == "ranking":
         artifact = interim.performance.directory / "rankings.csv"
         original = artifact.read_bytes()
@@ -1504,7 +1509,29 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
             rows = list(csv.DictReader(handle))
         rows[0]["expected_rank"] = "1.9876"
         _write_csv(artifact, list(rows[0]), rows)
+        companion = artifact.with_suffix(".json")
+        paired_original = companion.read_bytes()
+        json_rows = json.loads(paired_original)
+        json_rows[0]["expected_rank"] = 1.9876
+        companion.write_text(json.dumps(json_rows))
         error, reason = SiteDataValidationError, "PMF expected rank disagrees"
+    elif damage.endswith("_missing_rankings_json"):
+        snapshot = {
+            "history": interim.history,
+            "play": interim.performance,
+            "record": interim.quality_of_record,
+        }[damage.removesuffix("_missing_rankings_json")]
+        artifact = snapshot.directory / "rankings.json"
+        original = artifact.read_bytes()
+        artifact.unlink()
+        error, reason = FileNotFoundError, "rankings.json"
+    elif damage == "history_mismatched_rankings_json":
+        artifact = interim.history.directory / "rankings.json"
+        original = artifact.read_bytes()
+        rows = json.loads(original)
+        rows[0]["expected_rank"] = 1.9876
+        artifact.write_text(json.dumps(rows))
+        error, reason = ValueError, r"rankings\.csv differs from rankings\.json"
     elif damage == "history_team_seasons":
         artifact = interim.history.directory / "team_seasons.json"
         original = artifact.read_bytes()
@@ -1579,6 +1606,8 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
     assert weekly_update._tree_hash(root / "site/api/v1") == api
 
     artifact.write_bytes(original)
+    if paired_original is not None:
+        companion.write_bytes(paired_original)
     assert prepare_weekly_update(season=2026, root=root, official=True).published
 
 
@@ -1622,6 +1651,11 @@ def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
         "reissued Context",
         "changed Context metadata",
         "missing Context posterior",
+        "changed publication status",
+        "changed publication order",
+        "wrong Performance cutoff",
+        "wrong Performance Context",
+        "duplicate Performance counterpart",
     ],
 )
 def test_validate_priorless_rejects_partial_reconstruction(
@@ -1715,6 +1749,44 @@ def test_validate_priorless_rejects_partial_reconstruction(
             else "configured Context identity or metadata hash differs from reconstruction inventory"
         )
         expected = previous[1:]
+    elif damage.startswith("changed publication"):
+        config_path = root / "site/publish_config.json"
+        config = json.loads(config_path.read_bytes())
+        if damage == "changed publication status":
+            config["publication_slots"][0]["status"] = "official"
+            field = "publication_status"
+        else:
+            config["publication_slots"].reverse()
+            field = "publication_order"
+        config_path.write_text(json.dumps(config))
+        reason = f"configured {field} differs from reconstruction inventory"
+        expected = previous
+    elif damage.endswith(
+        ("Performance cutoff", "Performance Context", "Performance counterpart")
+    ):
+        performance = first.performance.directory
+        if damage == "duplicate Performance counterpart":
+            config_path = root / "site/publish_config.json"
+            config = json.loads(config_path.read_bytes())
+            snapshot = next(
+                entry
+                for entry in config["snapshots"]
+                if entry["source"] == performance.relative_to(root).as_posix()
+            )
+            config["snapshots"].append(snapshot)
+            config_path.write_text(json.dumps(config))
+            reason = "duplicate Performance counterpart"
+        else:
+            path = performance / "metadata.json"
+            metadata = json.loads(path.read_bytes())
+            if damage == "wrong Performance cutoff":
+                metadata["effective_cutoff"] = timestamp.isoformat()
+                reason = "Context/Performance evidence mismatch: effective_cutoff"
+            else:
+                metadata["source_context_snapshot_id"] += "-reissued"
+                reason = "Performance source Context snapshot ID mismatch"
+            path.write_text(json.dumps(metadata))
+        expected = previous
     else:
         variant = "quality_of_play"
         source = damaged["variants"][variant]["source"]

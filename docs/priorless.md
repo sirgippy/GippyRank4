@@ -51,8 +51,9 @@ metadata hash, records the replay hash, and checks full-network PMFs and FBS
 expected ranks and ordering within the #295 parity tolerances. Cached replay
 results are retained only after verifying the current metadata and artifact
 hashes against the inventory and matching each variant to the publish
-configuration. The audit also matches each configured Context snapshot ID and
-metadata hash to the inventory and verifies the publication pairing. A failed
+configuration. The audit also verifies each slot's status and publication
+order, matches each configured Context snapshot ID and metadata hash to the
+inventory, and checks each Performance counterpart against that Context. A failed
 fresh replay clears the assurance for that variant until a successful replay
 restores it. The parity tolerances accommodate rounding differences between
 BLAS backends.

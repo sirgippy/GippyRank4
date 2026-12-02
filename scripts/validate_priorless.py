@@ -9,9 +9,14 @@ from pathlib import Path
 
 import numpy as np
 
-from gippyrank.performance_snapshot import _as_snapshot, _pmfs, _read_json
+from gippyrank.performance_snapshot import (
+    _as_snapshot,
+    _pmfs,
+    _read_json,
+    validate_performance_against_context,
+)
 from gippyrank.posterior.parity import parity
-from gippyrank.posterior.snapshots import _read_included_game_rows, sha256
+from gippyrank.posterior.snapshots import Snapshot, _read_included_game_rows, sha256
 from gippyrank.priorless import PRIORLESS_EVIDENCE_MODES
 from gippyrank.priorless_backfill import PRIORLESS_BACKFILL_SEASON
 from gippyrank.priorless_snapshot import (
@@ -27,6 +32,7 @@ from gippyrank.research.issue_295_network import expected_rank
 from gippyrank.research.issue_295_neutral import OUTPUT, read_jsonl
 from gippyrank.research.issue_295_rankings import compare_rankings, pmf_population
 from gippyrank.site_data import (
+    PublishedSnapshot,
     _parse_publish_config,
     _retained_publications,
     build_fbs_conference_map,
@@ -102,11 +108,19 @@ def frozen_parity() -> dict:
     }
 
 
-def validate_performance_matches(publication: dict, performance: dict) -> None:
+def validate_performance_matches(
+    publication: dict, performance: dict[tuple[str, str], Path], context: Snapshot
+) -> None:
     slot = publication["publication_slot"]
     for variant, detail in publication["variants"].items():
         path = ROOT / detail["source"]
-        anchored = performance[slot, variant]
+        anchored = performance.get((slot, variant))
+        if anchored is None:
+            raise ValueError(f"{slot}/{variant}: missing Performance counterpart")
+        try:
+            validate_performance_against_context(context, _as_snapshot(anchored))
+        except ValueError as error:
+            raise ValueError(f"{slot}/{variant}: {error}") from error
         priorless_pmfs = _pmfs(path / "posterior_pmfs.csv")
         anchored_pmfs = _pmfs(anchored / "posterior_pmfs.csv")
         fbs = {
@@ -339,7 +353,7 @@ def main() -> None:
             metadata[source] = value
     selected = [item for item in selected if item.source in metadata]
     selected, _ = _retained_publications(selected, metadata)
-    contexts = defaultdict(list)
+    contexts: dict[str, list[PublishedSnapshot]] = defaultdict(list)
     registered = defaultdict(list)
     for item in selected:
         source = metadata[item.source]
@@ -349,7 +363,7 @@ def main() -> None:
             and source.get("prior_family") == "context"
             and source.get("snapshot_type") != "preseason"
         ):
-            contexts[item.publication_slot].append(item.source)
+            contexts[item.publication_slot].append(item)
         elif source.get("ranking_family") == "priorless":
             registered[item.publication_slot, ranking_variant(source)].append(
                 item.source
@@ -365,7 +379,13 @@ def main() -> None:
         try:
             if len(contexts[slot]) != 1:
                 raise ValueError("expected exactly one retained Predictive Context")
-            (context,) = contexts[slot]
+            (configured,) = contexts[slot]
+            for field in ("publication_status", "publication_order"):
+                if entry.get(field) != getattr(configured, field):
+                    reconstruction_blockers.append(
+                        f"{slot}: configured {field} differs from reconstruction inventory"
+                    )
+            context = configured.source
             if (
                 metadata[context]["snapshot_id"] != entry["source_context_snapshot_id"]
                 or sha256(context / "metadata.json")
@@ -373,6 +393,10 @@ def main() -> None:
             ):
                 raise ValueError(
                     "configured Context identity or metadata hash differs from reconstruction inventory"
+                )
+            if metadata[context]["effective_cutoff"] != entry["effective_cutoff"]:
+                raise ValueError(
+                    "configured Context effective cutoff differs from reconstruction inventory"
                 )
         except (OSError, ValueError, KeyError) as error:
             invalid_contexts.add(slot)
@@ -418,14 +442,25 @@ def main() -> None:
                 dict.fromkeys([*reconstruction_blockers, *blockers, *coverage_blockers])
             )
         )
-    matched = {
-        (item.publication_slot, variant): item.source
-        for item in selected
-        if (variant := performance_variant(metadata[item.source])) is not None
-    }
+    matched = {}
+    for item in selected:
+        if item.publication_slot not in contexts:
+            continue
+        variant = performance_variant(metadata[item.source])
+        if variant is not None:
+            key = (item.publication_slot, variant)
+            if key in matched:
+                raise ValueError(
+                    f"{key[0]}/{variant}: duplicate Performance counterpart"
+                )
+            matched[key] = item.source
+    valid.sort(key=lambda entry: entry["publication_order"])
     checkpoints = [valid[0], valid[len(valid) // 2], valid[-1]]
     for publication in valid:
-        validate_performance_matches(publication, matched)
+        (configured,) = contexts[publication["publication_slot"]]
+        validate_performance_matches(
+            publication, matched, _as_snapshot(configured.source)
+        )
     results = {
         "performance_evidence_and_fbs_support_parity_slots": [
             entry["publication_slot"] for entry in valid
