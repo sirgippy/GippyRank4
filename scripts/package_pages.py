@@ -160,7 +160,13 @@ def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
     def ignore(directory: str, names: list[str]) -> set[str]:
         folder = Path(directory)
         if folder == site:
-            return {"api"}
+            # Rebuilds can leave temporary trees beside api/ during a swap.
+            return {
+                name
+                for name in names
+                if name == "api"
+                or name.startswith((".publication-export-", ".weekly-export-"))
+            }
         if folder.parent == data:
             return {name for name in names if folder / name in sources}
         return set()

@@ -2064,6 +2064,9 @@ def test_packaged_publication_preserves_browser_data_and_stages_only_export(
     _write_candidate_file(
         local, f"predictions/{update.context.snapshot_id}/stale.json", "{}"
     )
+    site = root / "site"
+    for directory in (".publication-export-stale", ".weekly-export-stale"):
+        _write_candidate_file(site, f"{directory}/previous-api/v1/index.json", "{}")
 
     staged = root / "pages"
     subprocess.run(
@@ -2089,6 +2092,7 @@ def test_packaged_publication_preserves_browser_data_and_stages_only_export(
         for item in manifest["snapshots"]
     )
     staged_api = staged / "api"
+    assert not list(staged.glob(".*-export-*"))
     inventory = json.loads((staged_api / "publications.json").read_bytes())
     paths = {"publications.json"}
     for entry in inventory["publications"]:
