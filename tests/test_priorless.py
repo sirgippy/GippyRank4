@@ -53,6 +53,61 @@ def test_priorless_record_ignores_margin_while_play_and_results_use_it():
         assert same == (variant == "quality_of_record")
 
 
+@pytest.mark.parametrize(
+    ("damage", "reason"),
+    [
+        ("changed artifact", "PMF artifact hash differs from manifest"),
+        ("non-finite FCS PMF", "must be finite and nonempty"),
+        ("truncated FCS PMF", "rank support mismatch"),
+    ],
+)
+def test_frozen_parity_rejects_invalid_research_pmfs(
+    tmp_path, monkeypatch, damage, reason
+):
+    import gzip
+    import json
+    import runpy
+    from pathlib import Path
+
+    from gippyrank.posterior.snapshots import sha256
+    from gippyrank.research.issue_295_checkpoints import load_frozen_current
+    from gippyrank.research.issue_295_neutral import read_jsonl
+
+    root = Path(__file__).resolve().parents[1]
+    validate = runpy.run_path(str(root / "scripts/validate_priorless.py"))
+    original = root / validate["OUTPUT"] / "ranking_pmfs.jsonl.gz"
+    research_path = tmp_path / original.name
+    manifest = json.loads(original.with_name("manifest.json").read_bytes())
+    monkeypatch.setitem(validate["frozen_parity"].__globals__, "OUTPUT", tmp_path)
+
+    if damage == "changed artifact":
+        research_path.write_bytes(original.read_bytes() + b"\n")
+    else:
+        checkpoint, _ = load_frozen_current(root)
+        rows = [
+            row
+            for row in read_jsonl(original)
+            if all(row[key] == value for key, value in checkpoint.key.items())
+        ]
+        fcs_ids = {
+            team.team_id for team in checkpoint.teams if team.subdivision == "fcs"
+        }
+        fcs = next(row for row in rows if row["team_id"] in fcs_ids)
+        fcs["pmf"] = (
+            [float("nan")] * len(fcs["pmf"])
+            if damage == "non-finite FCS PMF"
+            else [1.0]
+        )
+        with gzip.open(research_path, "wt", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(json.dumps(row) + "\n")
+        manifest["outputs"][research_path.name]["sha256"] = sha256(research_path)
+    research_path.with_name("manifest.json").write_text(json.dumps(manifest))
+
+    with pytest.raises(ValueError, match=reason):
+        validate["frozen_parity"]()
+
+
 def test_snapshot_validation_allows_only_numerical_summary_roundoff(monkeypatch):
     from pathlib import Path
 

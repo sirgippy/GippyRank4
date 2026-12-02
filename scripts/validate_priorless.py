@@ -31,7 +31,7 @@ from gippyrank.site_data import (
     _retained_publications,
     build_fbs_conference_map,
 )
-from gippyrank.snapshot_artifacts import artifact_hashes, write_json
+from gippyrank.snapshot_artifacts import artifact_hashes, validate_pmfs, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,14 +47,18 @@ def frozen_parity() -> dict:
     validate_priorless_against_context(context, path, root=ROOT)
     output = _as_snapshot(path)
     research_path = ROOT / OUTPUT / "ranking_pmfs.jsonl.gz"
+    research_digest = sha256(research_path)
+    research_manifest = _read_json(research_path.with_name("manifest.json"))
+    if research_digest != research_manifest["outputs"][research_path.name]["sha256"]:
+        raise ValueError("#295 research PMF artifact hash differs from manifest")
     reference = {
         row["team_id"]: np.asarray(row["pmf"])
         for row in read_jsonl(research_path)
         if all(row[key] == value for key, value in checkpoint.key.items())
     }
     actual = _pmfs(path / "posterior_pmfs.csv")
-    if reference.keys() != actual.keys():
-        raise ValueError("#295 full-network population mismatch")
+    validate_pmfs(reference, checkpoint.teams, "#295 reference")
+    validate_pmfs(actual, checkpoint.teams, "#295 retained Priorless")
     max_error = max(
         float(np.max(np.abs(pmf - reference[team]))) for team, pmf in actual.items()
     )
@@ -88,7 +92,7 @@ def frozen_parity() -> dict:
         raise ValueError("#295 Priorless Quality of Play parity failed")
     return {
         "snapshot_id": output.snapshot_id,
-        "research_pmfs_sha256": sha256(research_path),
+        "research_pmfs_sha256": research_digest,
         "full_network_team_count": len(actual),
         "full_network_max_absolute_pmf_difference": max_error,
         "included_game_count": len(checkpoint.games),
@@ -324,66 +328,89 @@ def main() -> None:
     metadata = {}
     for source in dict.fromkeys(item.source for item in selected):
         try:
-            metadata[source] = _read_json(source / "metadata.json")
+            value = _read_json(source / "metadata.json")
+            if type(value.get("season")) is not int:
+                raise ValueError("season must be an integer")
         except (OSError, ValueError) as error:
             blockers.append(
                 f"{source}: cannot read configured snapshot metadata: {error}"
             )
+        else:
+            metadata[source] = value
     selected = [item for item in selected if item.source in metadata]
     selected, _ = _retained_publications(selected, metadata)
-    eligible_slots = {
-        item.publication_slot
-        for item in selected
-        if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON
-        and metadata[item.source]["ranking_family"] == "predictive"
-        and metadata[item.source].get("prior_family") == "context"
-        and metadata[item.source]["snapshot_type"] != "preseason"
-    }
-    missing_slots = eligible_slots - slot_counts.keys()
-    unexpected_slots = slot_counts.keys() - eligible_slots
+    contexts = defaultdict(list)
     registered = defaultdict(list)
     for item in selected:
+        source = metadata[item.source]
         if (
-            item.publication_slot in eligible_slots
-            and metadata[item.source]["ranking_family"] == "priorless"
+            source["season"] == PRIORLESS_BACKFILL_SEASON
+            and source.get("ranking_family") == "predictive"
+            and source.get("prior_family") == "context"
+            and source.get("snapshot_type") != "preseason"
         ):
-            registered[
-                item.publication_slot, ranking_variant(metadata[item.source])
-            ].append(item.source)
-    mismatches = {
-        (slot, variant)
-        for entry in valid
-        if (slot := entry["publication_slot"]) in eligible_slots
-        for variant, detail in entry["variants"].items()
-        if registered[slot, variant] != [ROOT / detail["source"]]
-    }
+            contexts[item.publication_slot].append(item.source)
+        elif source.get("ranking_family") == "priorless":
+            registered[item.publication_slot, ranking_variant(source)].append(
+                item.source
+            )
+    missing_slots = contexts.keys() - slot_counts.keys()
+    unexpected_slots = slot_counts.keys() - contexts.keys()
+    invalid_contexts = set()
+    invalid_pairings = set()
+    for entry in valid:
+        slot = entry["publication_slot"]
+        if slot not in contexts:
+            continue
+        try:
+            if len(contexts[slot]) != 1:
+                raise ValueError("expected exactly one retained Predictive Context")
+            (context,) = contexts[slot]
+            if (
+                metadata[context]["snapshot_id"] != entry["source_context_snapshot_id"]
+                or sha256(context / "metadata.json")
+                != entry["source_context_metadata_sha256"]
+            ):
+                raise ValueError(
+                    "configured Context identity or metadata hash differs from reconstruction inventory"
+                )
+        except (OSError, ValueError, KeyError) as error:
+            invalid_contexts.add(slot)
+            blockers.append(f"{slot}: {error}")
+            continue
+        for variant, detail in entry["variants"].items():
+            try:
+                output = ROOT / detail["source"]
+                if registered[slot, variant] != [output]:
+                    raise ValueError(
+                        "reconstruction source must match exactly one retained publish configuration entry"
+                    )
+                validate_priorless_against_context(context, output, root=ROOT)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                invalid_pairings.add((slot, variant))
+                blockers.append(f"{slot}/{variant}: {error}")
     eligible_replay = []
     for entry in kept:
         slot = entry["publication_slot"]
+        if slot not in contexts or slot in invalid_contexts:
+            continue
         variants = {
             variant: result
             for variant, result in entry["variants"].items()
-            if (slot, variant) not in mismatches
+            if (slot, variant) not in invalid_pairings
         }
-        if slot in eligible_slots and variants:
+        if variants:
             eligible_replay.append({"publication_slot": slot, "variants": variants})
     if eligible_replay != kept:
         saved["deterministic_replay"] = eligible_replay
         write_json(previous, saved, sort_keys=True)
-    coverage_blockers = (
-        [
-            f"{slot}: retained Context publication missing from reconstruction inventory"
-            for slot in sorted(missing_slots)
-        ]
-        + [
-            f"{slot}: reconstruction inventory has no eligible retained Context publication"
-            for slot in sorted(unexpected_slots)
-        ]
-        + [
-            f"{slot}/{variant}: reconstruction source must match exactly one retained publish configuration entry"
-            for slot, variant in sorted(mismatches)
-        ]
-    )
+    coverage_blockers = [
+        f"{slot}: retained Context publication missing from reconstruction inventory"
+        for slot in sorted(missing_slots)
+    ] + [
+        f"{slot}: reconstruction inventory has no eligible retained Context publication"
+        for slot in sorted(unexpected_slots)
+    ]
     if reconstruction_blockers or blockers or coverage_blockers:
         raise ValueError(
             "Replay inventory verification failed:\n"

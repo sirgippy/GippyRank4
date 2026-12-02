@@ -55,31 +55,63 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
             registered_outputs[item.publication_slot].add(path)
         else:
             sources.append(item)
-    metadata = {
-        item.source: _read_json(item.source / "metadata.json") for item in sources
-    }
-    retained, retired = _retained_publications(sources, metadata)
-    by_slot = defaultdict(list)
-    for item in sorted(retained, key=lambda entry: entry.publication_order):
-        if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON:
-            by_slot[item.publication_slot].append(item)
+    manifest_path = root / "data/processed/priorless_backfill/manifest.json"
     report: dict[str, Any] = {
         "schema_version": "1.0",
         "season": PRIORLESS_BACKFILL_SEASON,
         "prior_policy": PRIORLESS_POLICY,
-        "retired_interim_slots_excluded": len(
-            {
-                item.publication_slot
-                for item in retired
-                if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON
-            }
-        ),
+        "retired_interim_slots_excluded": None,
         "publications": [],
         "blockers": [],
     }
+    metadata = {}
+    blocked_slots = {}
+    for item in sources:
+        path = item.source / "metadata.json"
+        try:
+            value = _read_json(path)
+            if type(value.get("season")) is not int:
+                raise ValueError("season must be an integer")
+        except (OSError, ValueError) as error:
+            slot = item.publication_slot
+            reason = f"{path.relative_to(root)}: cannot read source metadata: {error}"
+            blocked_slots.setdefault(slot, (item, []))[1].append(reason)
+        else:
+            metadata[item.source] = value
+    if blocked_slots:
+        # Retention depends on the season of every configured Official.
+        for slot, (item, errors) in blocked_slots.items():
+            reason = "\n".join(errors)
+            report["blockers"].append(f"{slot}: {reason}")
+            report["publications"].append(
+                {
+                    "publication_slot": slot,
+                    "publication_status": item.publication_status,
+                    "publication_order": item.publication_order,
+                    "validation_status": "blocked",
+                    "error": reason,
+                }
+            )
+        report["status"] = "blocked"
+        _replace_json(manifest_path, report)
+        return report
+
+    retained, retired = _retained_publications(sources, metadata)
+    report["retired_interim_slots_excluded"] = len(
+        {
+            item.publication_slot
+            for item in retired
+            if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON
+        }
+    )
+    by_slot = defaultdict(list)
+    for item in sorted(retained, key=lambda entry: entry.publication_order):
+        if metadata[item.source]["season"] == PRIORLESS_BACKFILL_SEASON:
+            by_slot[item.publication_slot].append(item)
     for slot, entries in by_slot.items():
         if all(
-            metadata[item.source]["snapshot_type"] == "preseason" for item in entries
+            metadata[item.source].get("snapshot_type") == "preseason"
+            for item in entries
         ):
             continue
         audit: dict[str, Any] = {
@@ -196,5 +228,5 @@ def backfill_priorless(*, root: Path) -> dict[str, Any]:
         report["publications"].append(audit)
     report["status"] = "blocked" if report["blockers"] else "complete"
     _replace_json(config_path, config, original=original)
-    _replace_json(root / "data/processed/priorless_backfill/manifest.json", report)
+    _replace_json(manifest_path, report)
     return report

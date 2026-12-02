@@ -1619,6 +1619,9 @@ def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
         "unregistered variant",
         "different registered source",
         "missing registered source",
+        "reissued Context",
+        "changed Context metadata",
+        "missing Context posterior",
     ],
 )
 def test_validate_priorless_rejects_partial_reconstruction(
@@ -1631,7 +1634,7 @@ def test_validate_priorless_rejects_partial_reconstruction(
     monkeypatch.setattr(
         weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
     )
-    prepare_weekly_update(season=2026, root=root)
+    first = prepare_weekly_update(season=2026, root=root)
     timestamp = datetime(2026, 9, 13, 15, tzinfo=UTC)
     prepare_weekly_update(season=2026, root=root)
     report = backfill_priorless(root=root)
@@ -1678,6 +1681,39 @@ def test_validate_priorless_rejects_partial_reconstruction(
         reason = "reconstruction inventory has no eligible retained Context publication"
         damaged["publication_slot"] = "2026-unconfigured"
         previous[0]["publication_slot"] = damaged["publication_slot"]
+        expected = previous[1:]
+    elif damage in {
+        "reissued Context",
+        "changed Context metadata",
+        "missing Context posterior",
+    }:
+        context = first.context.directory
+        if damage == "reissued Context":
+            new_context = root / "reissued-context"
+            shutil.copytree(context, new_context)
+            path = new_context / "metadata.json"
+            metadata = json.loads(path.read_bytes())
+            metadata["snapshot_id"] += "-reissued"
+            path.write_text(json.dumps(metadata))
+            config_path = root / "site/publish_config.json"
+            config = json.loads(config_path.read_bytes())
+            item = next(
+                entry
+                for entry in config["snapshots"]
+                if entry["source"] == context.relative_to(root).as_posix()
+            )
+            item["source"] = new_context.relative_to(root).as_posix()
+            config_path.write_text(json.dumps(config))
+        elif damage == "changed Context metadata":
+            path = context / "metadata.json"
+            path.write_bytes(path.read_bytes() + b"\n")
+        else:
+            (context / "posterior_pmfs.csv").unlink()
+        reason = (
+            "posterior_pmfs.csv"
+            if damage == "missing Context posterior"
+            else "configured Context identity or metadata hash differs from reconstruction inventory"
+        )
         expected = previous[1:]
     else:
         variant = "quality_of_play"
@@ -1835,6 +1871,77 @@ def test_backfill_rejects_variant_stored_in_wrong_directory(
         "quality_of_record: Priorless directory and variant disagree"
         in report["blockers"][0]
     )
+
+
+@pytest.mark.parametrize("damage", ["missing", "invalid JSON", "missing season"])
+def test_backfill_replaces_complete_inventory_when_source_metadata_is_unreadable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    inventory = root / "data/processed/priorless_backfill/manifest.json"
+    complete = backfill_priorless(root=root)
+    assert complete["status"] == "complete"
+    config = root / "site/publish_config.json"
+    original_config = config.read_bytes()
+    path = update.context.directory / "metadata.json"
+    original_metadata = path.read_bytes()
+    if damage == "missing":
+        path.unlink()
+    elif damage == "invalid JSON":
+        path.write_text("{")
+    else:
+        path.write_text("{}")
+
+    blocked = backfill_priorless(root=root)
+
+    assert blocked["status"] == "blocked"
+    assert json.loads(inventory.read_bytes()) == blocked
+    (publication,) = blocked["publications"]
+    assert publication["publication_slot"] == update.publication_slot
+    assert publication["validation_status"] == "blocked"
+    assert path.relative_to(root).as_posix() in publication["error"]
+    assert "cannot read source metadata" in blocked["blockers"][0]
+    assert config.read_bytes() == original_config
+    path.write_bytes(original_metadata)
+    assert backfill_priorless(root=root) == complete
+
+
+@pytest.mark.parametrize("variant", ["quality_of_play", "quality_of_record"])
+def test_priorless_publication_rejects_margin_weight_for_other_variants(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, variant: str
+) -> None:
+    from gippyrank.priorless_backfill import backfill_priorless
+    from gippyrank.site_data import SiteDataValidationError, build_site_data
+
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    update = prepare_weekly_update(season=2026, root=root, official=True)
+    output = next(
+        item for item in update.priorless if item.metadata["ranking_variant"] == variant
+    )
+    path = output.directory / "metadata.json"
+    path.write_text(json.dumps({**output.metadata, "margin_weight": 0.25}))
+
+    reason = "Priorless margin_weight is only valid for Quality of Results"
+    report = backfill_priorless(root=root)
+    assert report["status"] == "blocked"
+    assert reason in report["blockers"][0]
+    with pytest.raises(SiteDataValidationError, match=reason):
+        build_site_data(
+            root=root,
+            config_path=root / "site/publish_config.json",
+            output_directory=root / "export",
+        )
 
 
 @pytest.mark.parametrize("missing", ["all", "one"])

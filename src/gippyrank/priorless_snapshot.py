@@ -171,6 +171,10 @@ def validate_priorless_snapshot(output: Snapshot | Path) -> PriorlessInputs:
     for key, value in expected.items():
         require(metadata.get(key) == value, f"Priorless {key} mismatch")
     require(
+        "margin_weight" in expected or "margin_weight" not in metadata,
+        "Priorless margin_weight is only valid for Quality of Results",
+    )
+    require(
         datetime.fromisoformat(metadata["generation_timestamp"]).tzinfo is not None,
         "Priorless generation timestamp must have a timezone",
     )

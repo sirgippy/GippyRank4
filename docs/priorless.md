@@ -51,14 +51,18 @@ metadata hash, records the replay hash, and checks full-network PMFs and FBS
 expected ranks and ordering within the #295 parity tolerances. Cached replay
 results are retained only after verifying the current metadata and artifact
 hashes against the inventory and matching each variant to the publish
-configuration. A failed fresh replay clears the assurance for that variant
-until a successful replay restores it. The parity tolerances accommodate
-rounding differences between BLAS backends.
+configuration. The audit also matches each configured Context snapshot ID and
+metadata hash to the inventory and verifies the publication pairing. A failed
+fresh replay clears the assurance for that variant until a successful replay
+restores it. The parity tolerances accommodate rounding differences between
+BLAS backends.
 [Reconstruction inventory](../data/processed/priorless_backfill/manifest.json)
 
 ## Validation results
 
 Production Quality of Play reproduced the frozen November 29 #295 result.
+The parity check verifies the research PMF file against the #295 manifest
+before comparing the distributions.
 All 266 FBS and FCS PMFs matched exactly across 1,550 eligible games. The
 138 FBS expected ranks and ordering also matched exactly, as did the eligible
 evidence and inference configuration. Isolation tests substitute different
