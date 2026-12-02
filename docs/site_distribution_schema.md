@@ -130,4 +130,4 @@ entry's `team_seasons_source_snapshot_id` gives the expected ID in that
 payload. Use the entry's own snapshot ID for its rankings and distributions.
 The former direct JSON artifact URLs are superseded by those manifest links.
 The Python publication store accepts local and deployed encodings. For public
-ranking and schedule consumers, see the [static API contract](api.md).
+ranking and schedule consumers, see the [publication export guide](api.md).

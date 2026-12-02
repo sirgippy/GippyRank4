@@ -1,155 +1,111 @@
-# GippyRank Static JSON API V1
+# Publication export
 
-GippyRank's public API is a static, read-only JSON interface hosted by the
-same GitHub Pages deployment as the human-facing site. It is generated during
-the reviewed site export from validated publication artifacts. Consumers do
-not need repository access, a Python process, a database, model execution, or
-a separately hosted service.
+The public Pages site serves three types of static JSON. Start at
+[publications.json](https://sirgippy.github.io/GippyRank4/api/publications.json).
+To regenerate the files locally, run `uv run python scripts/build_site_data.py`.
+The output is written to `site/api/`.
 
-The API base path is:
-
-```text
-https://sirgippy.github.io/GippyRank4/api/v1/
-```
-
-The generated files are also available locally under `site/api/v1/` after:
-
-```bash
-uv run python scripts/build_site_data.py
-```
-
-## Discovery
-
-Start with `index.json`, then read `publications.json`:
-
-```bash
-curl 'https://sirgippy.github.io/GippyRank4/api/v1/index.json'
-curl 'https://sirgippy.github.io/GippyRank4/api/v1/publications.json'
-```
-
-`publications.json` contains a `publications` array and one entry per approved
-snapshot. Each entry includes the season, exact snapshot ID, publication slot,
-official or temporary status, display label, ranking family, predictive prior
-when applicable, requested/effective cutoff, model metadata, and `links` to
-the ranking, week, and season-outlook resources plus stable team/game path
-templates. Links are relative to the API base path.
-
-There is no implicit latest or fallback snapshot. Select the exact snapshot
-and preserve the distinction between:
-
-- Predictive Context: current predictive ranking using the Context prior.
-- Predictive History: current predictive ranking using the History prior.
-- Performance / Quality of Play: observed scoring-margin evidence, with
-  `performance_variant: quality_of_play`.
-- Performance / Quality of Record: observed wins and losses, with
-  `performance_variant: quality_of_record` and `evidence_mode: win_loss`.
-- Performance / Quality of Results: full win/loss evidence with the conditional
-  scoring-margin likelihood raised to an exponent of `0.25`, with
-  `performance_variant: quality_of_results`, `evidence_mode: outcome_and_tempered_margin`,
-  `model: quality_of_results_v2`, `model_version: "2.0"`, and `margin_weight: 0.25`.
-
-All three Performance variants are Context-anchored with the focal prior stripped.
-An older Performance artifact without a variant means Quality of Play; its
-snapshot ID and resources remain valid. Select the desired variant from the
-inventory and use its exact snapshot ID in resource paths. Convenience selectors
-with `family=performance` and no variant retain Quality of Play semantics.
-
-Priorless entries use `ranking_family: priorless`, `ranking_variant` for the same
-three evidence modes, and `prior_policy: globally_uniform`. The
-`source_context_snapshot_id` identifies the frozen publication context and
-the source of game forecasts and season simulations. Priorless rankings are
-computed from current-season games starting with uniform team priors.
-
-To discover available Performance Quality of Results publications:
-
-```bash
-curl -s https://sirgippy.github.io/GippyRank4/api/v1/publications.json | jq '.publications[] | select(.performance_variant == "quality_of_results") | {snapshot_id, model, model_version, margin_weight, links}'
-```
-
-All retained in-season Quality of Results publications use V2. During the
-migration from V1, the publication slots kept their IDs and the reconstructed
-snapshots received new IDs ending in `-performance-quality-of-results-v2`.
-Use discovery to obtain the current snapshot ID for a slot.
-Official and temporary publications are both explicit in the inventory.
-Historical snapshots remain bounded by their effective cutoff; later scores,
-game states, performance results, and predictions are not substituted into an
-older publication.
-
-## Resources
-
-| Resource | Purpose |
+| Path relative to `/api/` | Contents |
 | --- | --- |
-| `index.json` | API version, schema, counts, and entry-point links |
-| `publications.json` | Small publication inventory and resource links |
-| `rankings/<snapshot-id>.json` | One published ranking table and metadata |
-| `rankings/<snapshot-id>/weeks.json` | Week inventory and counts |
-| `rankings/<snapshot-id>/weeks/<week>.json` | One canonical game-centric week |
-| `rankings/<snapshot-id>/games/<game-id>.json` | One canonical game |
-| `rankings/<snapshot-id>/teams/<team-id>.json` | One team ranking and rank PMF |
-| `rankings/<snapshot-id>/teams/<team-id>/season.json` | One team's schedule and outlook |
-| `rankings/<snapshot-id>/season-outlook.json` | Published regular-season outlooks |
+| `publications.json` | Retained publications, site defaults, and resource paths |
+| `rankings/<snapshot-id>.json` | One complete published FBS ranking table |
+| `predictions/<predictive-snapshot-id>/<week>.json` | One published schedule week with available predictions |
 
-Subordinate resources identify their source publication in `publication`.
-Priorless inventory entries and team rankings link to the paired Predictive
-Context week, game, team-season, and season-outlook resources. Follow those
-links for schedules and projections, and use the Priorless ranking or team
-ranking resource for Priorless ranks and uncertainty. Existing Predictive
-and Performance resource URLs are unchanged. Team and game identifiers are
-stable IDs. Each week includes every scheduled game, including games without
-a supported prediction.
+The comprehensive V1 API at `/api/v1/` has been retired. Team seasons,
+distributions, retrospective game evaluations, and season outlooks remain
+available through the website.
 
-## Agent workflow: one week's expected margins
+## Select a publication
 
-An automated consumer can retrieve one week's compact, canonical payload:
+Each inventory entry identifies the season, slot, display label,
+effective cutoff, publication status, and model metadata for one snapshot.
+The `ranking_family` and `ranking_variant` pair identifies the methodology.
+
+| Family | Variants |
+| --- | --- |
+| `predictive` | `context`, `history` |
+| `performance` | `quality_of_play`, `quality_of_record`, `quality_of_results` |
+| `priorless` | `quality_of_play`, `quality_of_record`, `quality_of_results` |
+
+For the website's current selection, start with `default_season` and
+`default_publication_slot`. The website opens Predictive Context by default.
+If the default slot is null or lacks the selected methodology, take the first
+matching entry in inventory order for that season. To select an Official checkpoint,
+filter for `publication_status == "official"`. The value `temporary` denotes
+an Interim, which is retained until superseded by a later Official publication
+unless pinned. Use `snapshot_id` for an exact historical selection.
+A preseason publication can have a null `effective_cutoff`.
+
+Ranking tables provide the published order, including unrated teams marked
+`NR`, as well as the modeled win-loss record and any ties. The record covers
+the games included by the publication. Expected and median rank and the
+50%, 80%, and 95% intervals summarize the published posterior over rank
+positions. Top-5, Top-10, and Top-25 probabilities are fractions in `[0, 1]`.
+Movement is relative to the compatible Official checkpoint identified by
+`comparison_snapshot_id` in the inventory. Positive `rank_change` means an
+improvement. When no numeric movement applies, use `rank_change_status`.
+
+## Read weekly predictions
+
+Each Predictive entry has a `prediction_weeks` map from published week keys
+to file paths. Performance and Priorless entries point to the corresponding
+Context entry through `predictive_snapshot_id`. A week contains all games
+published in that snapshot for that week. `date` gives the scheduled kickoff
+when `date_display_mode` is `local_time`, a UTC calendar date anchor when
+the mode is `utc_calendar`, or null when no date is available.
+
+The game state, score, and prediction come from the selected publication.
+A historical week preserves the information available at its original cutoff.
+`score` is null when a final score was unavailable and `prediction` is null
+when the publication has no supported forecast for that game. This also covers
+games already completed in the selected snapshot. To retrieve their earlier
+forecasts, select a publication from before the game.
+
+Margin is **home points minus away points**, including at neutral sites.
+The expected and median margin and the central 50%, 80%, and 95% intervals
+are in points. The home, away, and tie probabilities are fractions in
+`[0, 1]`. The continuous margin model assigns zero probability to an exact
+tie, so the two win probabilities sum to one.
+
+## Examples
+
+The examples use `curl` and `jq`. Inventory resource paths are relative to
+the export base, including for GitHub Pages project sites.
 
 ```bash
-curl 'https://sirgippy.github.io/GippyRank4/api/v1/publications.json'
-curl 'https://sirgippy.github.io/GippyRank4/api/v1/rankings/2026-weekly-2026-09-13T12-02-55.255941Z-context/weeks/3.json'
+base=https://sirgippy.github.io/GippyRank4/api
+inventory=$(curl -fsS "$base/publications.json")
+
+# Latest published Priorless Quality of Results for the default season.
+latest=$(jq -r --arg family priorless --arg variant quality_of_results '
+  .default_season as $season
+  | [.publications[] | select(.season == $season
+      and .ranking_family == $family and .ranking_variant == $variant)]
+  | max_by((.effective_cutoff // "") | sub("Z$"; ""))
+  | .rankings_path
+' <<< "$inventory")
+curl -fsS "$base/$latest"
+
+# Compare the same team across methodologies for the current slot.
+jq -r '
+  .default_publication_slot as $slot | .default_season as $season
+  | .publications[] | select(.publication_slot == $slot and .season == $season)
+  | [.ranking_family, .ranking_variant, .rankings_path] | @tsv
+' <<< "$inventory" | while IFS=$'\t' read -r family variant path; do
+  curl -fsS "$base/$path" | jq --arg family "$family" --arg variant "$variant" '
+    .rankings[] | select(.team_id == "333")
+    | {$family, $variant, team_name, display_rank, expected_rank}
+  '
+done
+
+# Predictive History rankings and Week 3 predictions as published for Week 2.
+historical=$(jq -c '
+  .publications[] | select(.season == 2026 and .publication_slot == "2026-09-08"
+    and .ranking_family == "predictive" and .ranking_variant == "history")
+' <<< "$inventory")
+curl -fsS "$base/$(jq -r '.rankings_path' <<< "$historical")"
+curl -fsS "$base/$(jq -r '.prediction_weeks["3"]' <<< "$historical")"
 ```
 
-For a future game, `prediction.expected_home_margin` and
-`prediction.median_home_margin` use the explicit, stable orientation **home
-minus away**, in points. The payload also includes home/away win probabilities,
-neutral-site state, kickoff, team IDs/names, intervals, and game state. A
-future game without a supported prediction remains in `games` with
-`prediction: null` and no invented margin.
-
-Completed games expose scores and, where published, performance evidence.
-That evidence describes the observed game and is not an intermediate team
-quality or Elo-style rating.
-
-## Snapshot and resource semantics
-
-The ranking resource contains only ranking rows and normal public metadata; it
-does not bundle rank PMFs, schedules, all games, or season simulations. Fetch a
-team or game resource when that detail is needed. JSON files are deterministic
-and are safe to cache as immutable publication artifacts.
-
-The site exporter is the only publication step:
-
-```text
-reviewed publication artifacts
-    -> scripts/build_site_data.py
-    -> site/data and site/api/v1
-    -> existing GitHub Pages deployment
-```
-
-The exporter performs no CFBD acquisition, model execution, live updates, or
-runtime request handling. The human-facing site and static API are two views
-over the same approved publication state.
-
-Pages serves all pre-Priorless snapshot IDs at their original API URLs as
-ordinary JSON. For new snapshot IDs, the inventory and ranking tables remain
-ordinary JSON, as does the week inventory. Links to larger resources can end
-in `.json.gz`. Download them as gzip files, decompress once, and parse the
-result as JSON. The payload schema is V1 in either encoding. Use
-`links.week` with the week inventory's `key` when that template is present.
-Entries without the template use `rankings/<snapshot-id>/weeks/<week>.json`.
-Read the other resource paths from `links`. A Priorless entry can link to
-ordinary JSON for its paired older Context schedule and gzip for its own team
-distributions.
-
-Both formats export identical ranking values and retain publication and source
-metadata. Local exports from `scripts/build_site_data.py` use ordinary JSON
-throughout. CI checks the deployment archive against the Pages limit,
-including capacity for another weekly publication sized like the latest.
+See the [deployment measurements](publication_export_measurement.md) for the
+retained inventory and archive sizes before and after the change.

@@ -536,28 +536,28 @@ def _export_weekly_publication(
         _upsert_publication(root=root, config_path=staged_config, **publication)
 
         site_data = root / "site/data"
-        site_api = root / "site/api/v1"
-        staged_data, staged_api = staging / "data", staging / "v1"
+        site_export = root / "site/api"
+        staged_data, staged_export = staging / "data", staging / "api"
         if site_data.exists():
             shutil.copytree(site_data, staged_data, symlinks=True)
         export = {
             "root": root,
             "config_path": staged_config,
             "output_directory": staged_data,
-            "static_api_directory": staged_api,
+            "publication_export_directory": staged_export,
         }
         build_site_data(**export)
-        first_export = (_tree_hash(staged_data), _tree_hash(staged_api))
+        first_export = (_tree_hash(staged_data), _tree_hash(staged_export))
         build_site_data(**export)
-        if (_tree_hash(staged_data), _tree_hash(staged_api)) != first_export:
-            raise ValueError("Static site and API exports are not deterministic")
+        if (_tree_hash(staged_data), _tree_hash(staged_export)) != first_export:
+            raise ValueError("Website and publication exports are not deterministic")
         if config_path.read_bytes() != original:
             raise ValueError("Publish configuration changed during export")
 
         with ExitStack() as rollback:
             for candidate, target in (
                 (staged_data, site_data),
-                (staged_api, site_api),
+                (staged_export, site_export),
                 (staged_config, config_path),
             ):
                 target.parent.mkdir(parents=True, exist_ok=True)

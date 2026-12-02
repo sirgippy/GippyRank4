@@ -1,9 +1,4 @@
-"""Public V1 static API response models.
-
-The publication artifacts are deliberately more detailed than this public
-contract.  These models make the compatibility surface explicit and keep
-implementation-only artifact fields out of generated JSON responses.
-"""
+"""Typed fields used to validate generated publication artifacts."""
 
 from __future__ import annotations
 
@@ -11,8 +6,6 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-
-API_VERSION = "v1"
 
 Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 Percentage = Annotated[float, Field(ge=0.0, le=100.0)]
@@ -24,30 +17,13 @@ GameState = Literal["completed", "future", "unresolved", "cancelled", "out_of_sc
 PredictionSource = Literal["predictive_context", "predictive_history"]
 
 
-class PublicModel(BaseModel):
-    """Base class for models returned by the API."""
+class ArtifactModel(BaseModel):
+    """Validate the known fields of a publication artifact."""
 
     model_config = ConfigDict(extra="forbid")
 
 
-class PublicationLinks(PublicModel):
-    """Static API resources associated with one publication.
-
-    Values are relative to the ``/api/v1/`` directory.  Templates use the
-    stable identifiers needed to address a subordinate resource without
-    exposing the repository's ``site/data`` layout.
-    """
-
-    rankings: str
-    weeks: str
-    week: str | None = Field(default=None, exclude_if=lambda value: value is None)
-    season_outlook: str
-    teams: str
-    team_season: str
-    games: str
-
-
-class ModelVersions(PublicModel):
+class ModelVersions(ArtifactModel):
     context_prior: str | None = None
     history_prior: str | None = None
     historical_likelihood: str | None = None
@@ -57,8 +33,7 @@ class ModelVersions(PublicModel):
     season_simulation: str | None = None
 
 
-class PublicationMetadata(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
+class PublicationMetadata(ArtifactModel):
     season: int
     snapshot_id: str
     snapshot_type: Literal["preseason", "weekly", "live"]
@@ -106,17 +81,16 @@ class PublicationMetadata(PublicModel):
     preseason_snapshot_id: str | None = None
     preseason_display_label: str | None = None
     preseason_distribution_path: str | None = None
-    links: PublicationLinks | None = None
 
 
-class TeamIdentity(PublicModel):
+class TeamIdentity(ArtifactModel):
     team_id: str
     team_name: str
     subdivision: str = Field(min_length=1)
     conference: str
 
 
-class IntervalWidths(PublicModel):
+class IntervalWidths(ArtifactModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     fifty: int = Field(alias="50", ge=0)
@@ -124,7 +98,7 @@ class IntervalWidths(PublicModel):
     ninety_five: int = Field(alias="95", ge=0)
 
 
-class RankRow(PublicModel):
+class RankRow(ArtifactModel):
     team_id: str
     team_name: str
     conference: str
@@ -153,7 +127,7 @@ class RankRow(PublicModel):
     rank_change_accessible: str
 
 
-class RankDistributionSummary(PublicModel):
+class RankDistributionSummary(ArtifactModel):
     expected_rank: float = Field(ge=1)
     median_rank: int = Field(ge=1)
     modal_rank: int = Field(ge=1)
@@ -167,20 +141,20 @@ class RankDistributionSummary(PublicModel):
     top25_probability: Probability
 
 
-class RankDistribution(PublicModel):
+class RankDistribution(ArtifactModel):
     rank_count: int = Field(ge=1)
     pmf: list[Probability]
     summary: RankDistributionSummary
 
 
-class DisplayEncoding(PublicModel):
+class DisplayEncoding(ArtifactModel):
     type: Literal["fixed_scale_integer"]
     scale: int = Field(gt=0)
     normalization: Literal["divide weights by scale"]
     total_weight: int = Field(gt=0)
 
 
-class PerformanceAxis(PublicModel):
+class PerformanceAxis(ArtifactModel):
     min_rank: int = Field(ge=1)
     max_rank: int = Field(ge=1)
     bins: int = Field(gt=0)
@@ -189,7 +163,7 @@ class PerformanceAxis(PublicModel):
     probability_encoding: DisplayEncoding
 
 
-class FutureMarginAxis(PublicModel):
+class FutureMarginAxis(ArtifactModel):
     min_margin: float
     max_margin: float
     bins: int = Field(gt=0)
@@ -199,12 +173,12 @@ class FutureMarginAxis(PublicModel):
     tail_handling: str
 
 
-class DisplayAxes(PublicModel):
+class DisplayAxes(ArtifactModel):
     performance: PerformanceAxis | None = None
     future_margin: FutureMarginAxis | None = None
 
 
-class PerformanceSummary(PublicModel):
+class PerformanceSummary(ArtifactModel):
     rank_count: int = Field(ge=1)
     expected_rank: float = Field(ge=1)
     median_rank: int = Field(ge=1)
@@ -222,13 +196,13 @@ class PerformanceSummary(PublicModel):
     performance_grade: Literal["A", "B", "C", "D", "F"] | None = None
 
 
-class PredictionDisplayDistribution(PublicModel):
+class PredictionDisplayDistribution(ArtifactModel):
     masses: list[EncodedWeight] = Field(min_length=40, max_length=40)
     lower_tail_probability: EncodedWeight
     upper_tail_probability: EncodedWeight
 
 
-class FuturePrediction(PublicModel):
+class FuturePrediction(ArtifactModel):
     game_id: str
     prediction_source: PredictionSource
     source_snapshot_id: str
@@ -250,20 +224,21 @@ class FuturePrediction(PublicModel):
     display_distribution: PredictionDisplayDistribution | None = None
 
 
-class GameScore(PublicModel):
+class GameScore(ArtifactModel):
     home: int = Field(ge=0)
     away: int = Field(ge=0)
 
 
-class TeamGameScore(PublicModel):
+class TeamGameScore(ArtifactModel):
     team: int = Field(ge=0)
     opponent: int = Field(ge=0)
 
 
-class CanonicalGame(PublicModel):
+class CanonicalGame(ArtifactModel):
     game_id: str
     week: WeekValue
     date: datetime | None
+    date_display_mode: Literal["local_time", "utc_calendar"] | None = None
     season_type: str
     conference_game: bool
     neutral_site: bool
@@ -280,7 +255,7 @@ class CanonicalGame(PublicModel):
     prediction: FuturePrediction | None = None
 
 
-class TeamSeasonGame(PublicModel):
+class TeamSeasonGame(ArtifactModel):
     game_id: str
     week: WeekValue
     date: datetime | None
@@ -297,7 +272,7 @@ class TeamSeasonGame(PublicModel):
     prediction: FuturePrediction | None = None
 
 
-class WeekSummary(PublicModel):
+class WeekSummary(ArtifactModel):
     week: WeekValue
     key: str
     label: str
@@ -308,13 +283,13 @@ class WeekSummary(PublicModel):
     cancelled_game_count: int = Field(ge=0)
 
 
-class UnsupportedSeasonGame(PublicModel):
+class UnsupportedSeasonGame(ArtifactModel):
     game_id: str
     reason: str
     detail: str | None = None
 
 
-class ExpectedWinsSummary(PublicModel):
+class ExpectedWinsSummary(ArtifactModel):
     expected_final_wins: float
     expected_remaining_wins: float
     interval_50: RankInterval
@@ -327,7 +302,7 @@ class ExpectedWinsSummary(PublicModel):
     remaining_median: float
 
 
-class VarianceDecomposition(PublicModel):
+class VarianceDecomposition(ArtifactModel):
     game_randomness: float = Field(ge=0)
     game_randomness_fraction: Probability
     game_randomness_variance: float = Field(ge=0)
@@ -337,7 +312,7 @@ class VarianceDecomposition(PublicModel):
     total: float = Field(ge=0)
 
 
-class SeasonOutlook(PublicModel):
+class SeasonOutlook(ArtifactModel):
     team_id: str
     team_name: str
     subdivision: Subdivision
@@ -368,7 +343,7 @@ class SeasonOutlook(PublicModel):
     unsupported_games: list[UnsupportedSeasonGame] = Field(default_factory=list)
 
 
-class SeasonScope(PublicModel):
+class SeasonScope(ArtifactModel):
     season_type: Literal["regular"]
     future_game_count: int = Field(ge=0)
     unresolved_game_count: int = Field(ge=0)
@@ -383,7 +358,7 @@ class SeasonScope(PublicModel):
     forecast_status: Literal["available", "partial"]
 
 
-class SimulationConfiguration(PublicModel):
+class SimulationConfiguration(ArtifactModel):
     simulation_version: str
     likelihood_version: str
     latent_sampling_method: str
@@ -393,101 +368,8 @@ class SimulationConfiguration(PublicModel):
     seed: int = Field(ge=0)
 
 
-class SeasonSimulationInfo(PublicModel):
+class SeasonSimulationInfo(ArtifactModel):
     simulation_version: str
     prediction_source: PredictionSource
     configuration: SimulationConfiguration
     season_scope: SeasonScope
-
-
-class TeamLinks(PublicModel):
-    rankings: str
-    season: str
-
-
-class StaticRootResources(PublicModel):
-    """Resources available from the static API index document."""
-
-    publications: str
-    rankings: str
-
-
-class APIDataInfo(PublicModel):
-    schema_version: str
-    publication_count: int = Field(ge=0)
-    season_count: int = Field(ge=0)
-
-
-class StaticAPIIndex(PublicModel):
-    """Small, self-describing entry point for the GitHub Pages API tree."""
-
-    api_version: Literal["v1"] = API_VERSION
-    schema_version: str
-    name: str
-    description: str
-    read_only: Literal[True]
-    data: APIDataInfo
-    resources: StaticRootResources
-
-
-class PublicationsResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    count: int = Field(ge=0)
-    publications: list[PublicationMetadata]
-
-
-class RankingsResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    publication: PublicationMetadata
-    ordering: Literal["display_rank_ascending_nr_last"]
-    rankings: list[RankRow]
-
-
-class TeamRankingResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    publication: PublicationMetadata
-    team: RankRow
-    rank_distribution: RankDistribution
-    links: TeamLinks
-
-
-class TeamSeasonResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    publication: PublicationMetadata
-    team: TeamIdentity
-    ranking: RankRow
-    games: list[TeamSeasonGame]
-    season_outlook: SeasonOutlook | None = None
-    season_simulation: SeasonSimulationInfo | None = None
-    axes: DisplayAxes
-
-
-class WeeksResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    publication: PublicationMetadata
-    default_week: str | None
-    week_count: int = Field(ge=0)
-    weeks: list[WeekSummary]
-    axes: DisplayAxes
-
-
-class WeekResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    publication: PublicationMetadata
-    week: WeekSummary
-    games: list[CanonicalGame]
-    axes: DisplayAxes
-
-
-class GameResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    publication: PublicationMetadata
-    game: CanonicalGame
-    axes: DisplayAxes
-
-
-class SeasonOutlookResponse(PublicModel):
-    api_version: Literal["v1"] = API_VERSION
-    publication: PublicationMetadata
-    season_simulation: SeasonSimulationInfo | None = None
-    outlooks: list[SeasonOutlook]

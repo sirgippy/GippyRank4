@@ -38,6 +38,10 @@ case "$REPORT_JSON_PATH" in data/processed/weekly_updates/*.json) ;; *) exit 1 ;
 case "$PUBLISH_CONFIG_PATH" in site/publish_config.json) ;; *) exit 1 ;; esac
 case "$SITE_DATA_PATH" in site/data) ;; *) exit 1 ;; esac
 
+# Pages regenerates the ignored machine-readable export from these artifacts.
+test -s "$SITE_DATA_PATH/manifest.json"
+test -s site/api/publications.json
+
 # All paths under data/raw and data/processed are ignored by design.  Force
 # only this narrow candidate set; normal site outputs retain normal git rules.
 git add -f -- \
