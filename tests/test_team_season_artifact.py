@@ -4,6 +4,8 @@ import csv
 import hashlib
 import json
 import shutil
+import subprocess
+import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -458,6 +460,57 @@ def test_team_artifact_hides_future_results_and_site_exports_lazy_path(
         (root / "site" / item["data_path"]).stat().st_size
         for item in manifest["snapshots"]
     )
+
+
+def test_publication_stages_snapshot_id_with_positive_utc_offset(
+    tmp_path: Path,
+) -> None:
+    root = _root(tmp_path)
+    cutoff = datetime.fromisoformat("2026-09-01T02:00:00+02:00")
+    snapshot = build_snapshot(
+        season=2026,
+        cutoff=cutoff,
+        prior_family="context",
+        snapshot_type="weekly",
+        root=root,
+    )
+    snapshot_id = "2026-weekly-2026-09-01T02-00-00+02-00-context-v1.4"
+    assert snapshot.snapshot_id == snapshot_id
+    site = root / "site"
+    site.mkdir()
+    config = site / "publish_config.json"
+    config.write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0",
+                "publication_slots": [{"id": "week-1", "status": "official"}],
+                "snapshots": [
+                    {
+                        "source": snapshot.directory.relative_to(root).as_posix(),
+                        "display_label": "Week 1",
+                        "publication_slot": "week-1",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    build_site_data(root=root, config_path=config, output_directory=site / "data")
+    staged = root / "pages"
+    packager = Path(__file__).resolve().parents[1] / "scripts/package_pages.py"
+    subprocess.run([sys.executable, str(packager), str(site), str(staged)], check=True)
+
+    api = staged / "api"
+    inventory = json.loads((api / "publications.json").read_bytes())
+    (entry,) = inventory["publications"]
+    assert entry["snapshot_id"] == snapshot_id
+    assert datetime.fromisoformat(entry["effective_cutoff"]) == cutoff
+    rankings = json.loads((api / entry["rankings_path"]).read_bytes())
+    assert rankings["snapshot_id"] == snapshot_id
+    assert len(rankings["rankings"]) == 2
+    week = json.loads((api / entry["prediction_weeks"]["2"]).read_bytes())
+    assert week["snapshot_id"] == snapshot_id
+    assert week["games"][0]["prediction"] is not None
 
 
 def test_future_predictions_use_posterior_after_completed_evidence(

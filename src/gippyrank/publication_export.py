@@ -76,7 +76,7 @@ _PREDICTION_FIELDS = {
 
 
 def _segment(value: str) -> str:
-    if not re.fullmatch(r"[a-zA-Z0-9._-]+", value) or value in {".", ".."}:
+    if not re.fullmatch(r"[a-zA-Z0-9._+-]+", value) or value in {".", ".."}:
         raise ValueError(f"Unsafe publication export path segment: {value!r}")
     return value
 
@@ -102,6 +102,7 @@ def _write_json(output: Path, relative: str, value: dict[str, Any]) -> None:
         )
         + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -184,6 +185,10 @@ def build_publication_export(
     output = output_directory.resolve()
     if output.is_relative_to(source) or source.is_relative_to(output):
         raise ValueError("Publication export must be separate from its input data")
+    if output.exists() and not output.is_dir():
+        raise ValueError(
+            f"Publication export destination must be a directory: {output}"
+        )
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".publication-export-", dir=output.parent) as temp:
         new = Path(temp) / "new"
@@ -197,7 +202,7 @@ def build_publication_export(
             "resource_count": len(files),
             "resource_bytes": sum(path.stat().st_size for path in files),
         }
-        if output.exists():
+        if output.is_dir():
             output.rename(old)
         try:
             new.rename(output)

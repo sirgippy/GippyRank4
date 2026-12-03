@@ -224,6 +224,18 @@ def _read(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def test_export_rejects_a_file_at_the_destination(tmp_path: Path) -> None:
+    data_dir, _ = _copy_selected_publication(tmp_path, _weekly_publication_entry())
+    destination = tmp_path / "existing.json"
+    original = b'{"preserve":true}\r\n'
+    destination.write_bytes(original)
+
+    with pytest.raises(ValueError, match="export destination must be a directory"):
+        build_publication_export(data_dir=data_dir, output_directory=destination)
+
+    assert destination.read_bytes() == original
+
+
 def test_regeneration_is_deterministic_and_removes_v1(tmp_path: Path) -> None:
     data_dir, entry = _copy_selected_publication(tmp_path, _weekly_publication_entry())
     output = tmp_path / "api"
@@ -231,6 +243,9 @@ def test_regeneration_is_deterministic_and_removes_v1(tmp_path: Path) -> None:
     (output / "v1/index.json").write_text("{}")
     first = build_publication_export(data_dir=data_dir, output_directory=output)
     assert not (output / "v1").exists()
+    resources = [path.read_bytes() for path in output.rglob("*.json")]
+    assert all(data.endswith(b"\n") and b"\r\n" not in data for data in resources)
+    assert first["resource_bytes"] == sum(map(len, resources))
     original = _tree_hash(output)
     assert build_publication_export(data_dir=data_dir, output_directory=output) == first
     assert _tree_hash(output) == original
