@@ -33,6 +33,7 @@ from gippyrank.priorless_snapshot import (
     validate_priorless_against_context,
     validate_priorless_replay,
 )
+from gippyrank.publication_export import validate_publication_export_destination
 from gippyrank.quality_of_record_snapshot import (
     build_quality_of_record_snapshot,
     validate_quality_of_record_against_context,
@@ -526,6 +527,9 @@ def _export_weekly_publication(
     root: Path, config_path: Path, **publication: Any
 ) -> None:
     """Validate both exports before replacing the current publication files."""
+    site_data = root / "site/data"
+    site_export = root / "site/api"
+    validate_publication_export_destination(site_export)
     with tempfile.TemporaryDirectory(
         prefix=".weekly-export-", dir=config_path.parent
     ) as temp:
@@ -535,8 +539,6 @@ def _export_weekly_publication(
         staged_config.write_bytes(original)
         _upsert_publication(root=root, config_path=staged_config, **publication)
 
-        site_data = root / "site/data"
-        site_export = root / "site/api"
         staged_data, staged_export = staging / "data", staging / "api"
         if site_data.exists():
             shutil.copytree(site_data, staged_data, symlinks=True)
@@ -554,6 +556,7 @@ def _export_weekly_publication(
         if config_path.read_bytes() != original:
             raise ValueError("Publish configuration changed during export")
 
+        validate_publication_export_destination(site_export)
         with ExitStack() as rollback:
             for candidate, target in (
                 (staged_data, site_data),

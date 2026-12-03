@@ -76,7 +76,7 @@ _PREDICTION_FIELDS = {
 
 
 def _segment(value: str) -> str:
-    if not re.fullmatch(r"[a-zA-Z0-9._+-]+", value) or value in {".", ".."}:
+    if not re.fullmatch(r"[a-zA-Z0-9._~+-]+", value) or value in {".", ".."}:
         raise ValueError(f"Unsafe publication export path segment: {value!r}")
     return value
 
@@ -175,20 +175,25 @@ def _write_publications(output: Path, data_dir: Path) -> dict[str, Any]:
     }
 
 
+def validate_publication_export_destination(output_directory: Path) -> None:
+    """Require a directory or an unused path for the generated export."""
+    if output_directory.is_symlink():
+        raise ValueError("Publication export directory must not be a symlink")
+    if output_directory.exists() and not output_directory.is_dir():
+        raise ValueError(
+            f"Publication export destination must be a directory: {output_directory}"
+        )
+
+
 def build_publication_export(
     *, data_dir: Path, output_directory: Path
 ) -> dict[str, Any]:
     """Replace the generated export only after validating and writing every resource."""
-    if output_directory.is_symlink():
-        raise ValueError("Publication export directory must not be a symlink")
+    validate_publication_export_destination(output_directory)
     source = data_dir.resolve()
     output = output_directory.resolve()
     if output.is_relative_to(source) or source.is_relative_to(output):
         raise ValueError("Publication export must be separate from its input data")
-    if output.exists() and not output.is_dir():
-        raise ValueError(
-            f"Publication export destination must be a directory: {output}"
-        )
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".publication-export-", dir=output.parent) as temp:
         new = Path(temp) / "new"
@@ -202,6 +207,7 @@ def build_publication_export(
             "resource_count": len(files),
             "resource_bytes": sum(path.stat().st_size for path in files),
         }
+        validate_publication_export_destination(output)
         if output.is_dir():
             output.rename(old)
         try:

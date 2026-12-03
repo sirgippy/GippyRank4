@@ -69,20 +69,32 @@ tie, so the two win probabilities sum to one.
 
 ## Examples
 
-The examples use `curl` and `jq`. Inventory resource paths are relative to
-the export base, including for GitHub Pages project sites.
+The examples use `curl`, Python via `uv`, and `jq`. Inventory resource paths
+are relative to the export base, including for GitHub Pages project sites.
 
 ```bash
 base=https://sirgippy.github.io/GippyRank4/api
 inventory=$(curl -fsS "$base/publications.json")
 
 # Latest published Priorless Quality of Results for the default season.
-latest=$(jq -r --arg family priorless --arg variant quality_of_results '
-  .default_season as $season
-  | [.publications[] | select(.season == $season
-      and .ranking_family == $family and .ranking_variant == $variant)]
-  | max_by((.effective_cutoff // "") | sub("Z$"; ""))
-  | .rankings_path
+latest=$(uv run python -c '
+import json
+import sys
+from datetime import UTC, datetime
+
+inventory = json.load(sys.stdin)
+matches = (
+    entry for entry in inventory["publications"]
+    if entry["season"] == inventory["default_season"]
+    and entry["ranking_family"] == "priorless"
+    and entry["ranking_variant"] == "quality_of_results"
+)
+
+def cutoff(entry):
+    value = entry["effective_cutoff"]
+    return datetime.fromisoformat(value) if value else datetime.min.replace(tzinfo=UTC)
+
+print(max(matches, key=cutoff)["rankings_path"])
 ' <<< "$inventory")
 curl -fsS "$base/$latest"
 

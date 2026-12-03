@@ -462,8 +462,10 @@ def test_team_artifact_hides_future_results_and_site_exports_lazy_path(
     )
 
 
+@pytest.mark.parametrize("lineage_suffix", [None, "replay~2"])
 def test_publication_stages_snapshot_id_with_positive_utc_offset(
     tmp_path: Path,
+    lineage_suffix: str | None,
 ) -> None:
     root = _root(tmp_path)
     cutoff = datetime.fromisoformat("2026-09-01T02:00:00+02:00")
@@ -473,8 +475,11 @@ def test_publication_stages_snapshot_id_with_positive_utc_offset(
         prior_family="context",
         snapshot_type="weekly",
         root=root,
+        lineage_suffix=lineage_suffix,
     )
     snapshot_id = "2026-weekly-2026-09-01T02-00-00+02-00-context-v1.4"
+    if lineage_suffix is not None:
+        snapshot_id = f"{snapshot_id}-{lineage_suffix}"
     assert snapshot.snapshot_id == snapshot_id
     site = root / "site"
     site.mkdir()
@@ -505,6 +510,8 @@ def test_publication_stages_snapshot_id_with_positive_utc_offset(
     (entry,) = inventory["publications"]
     assert entry["snapshot_id"] == snapshot_id
     assert datetime.fromisoformat(entry["effective_cutoff"]) == cutoff
+    assert entry["rankings_path"] == f"rankings/{snapshot_id}.json"
+    assert entry["prediction_weeks"]["2"] == f"predictions/{snapshot_id}/2.json"
     rankings = json.loads((api / entry["rankings_path"]).read_bytes())
     assert rankings["snapshot_id"] == snapshot_id
     assert len(rankings["rankings"]) == 2

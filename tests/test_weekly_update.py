@@ -335,9 +335,7 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         and entry["ranking_variant"] in {"quality_of_play", "quality_of_record"}
     ):
         assert "margin_weight" not in legacy and "model" not in legacy
-    ranking_api = json.loads(
-        (api_root / api_entry["rankings_path"]).read_text()
-    )
+    ranking_api = json.loads((api_root / api_entry["rankings_path"]).read_text())
     assert ranking_api["snapshot_id"] == results.snapshot_id
     exported = json.loads(
         (root / "site/data/snapshots" / f"{results.snapshot_id}.json").read_text()
@@ -1609,6 +1607,41 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
     if paired_original is not None:
         companion.write_bytes(paired_original)
     assert prepare_weekly_update(season=2026, root=root, official=True).published
+
+
+@pytest.mark.parametrize("destination_kind", ["file", "symlink"])
+def test_weekly_update_preserves_an_invalid_export_destination(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, destination_kind: str
+) -> None:
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    config = root / "site/publish_config.json"
+    original_config = config.read_bytes()
+    site_data = root / "site/data"
+    site_data.mkdir()
+    (site_data / "original.txt").write_bytes(b"original site data\n")
+    original_site = weekly_update._tree_hash(site_data)
+    destination = root / "site/api"
+    original_export = b"original file\r\n"
+    if destination_kind == "file":
+        destination.write_bytes(original_export)
+        error = "export destination must be a directory"
+    else:
+        destination.symlink_to(root / "missing-export", target_is_directory=True)
+        error = "export directory must not be a symlink"
+
+    with pytest.raises(ValueError, match=error):
+        prepare_weekly_update(season=2026, root=root)
+
+    assert config.read_bytes() == original_config
+    assert weekly_update._tree_hash(site_data) == original_site
+    if destination_kind == "file":
+        assert destination.read_bytes() == original_export
+    else:
+        assert destination.readlink() == root / "missing-export"
 
 
 def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
