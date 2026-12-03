@@ -100,8 +100,13 @@ curl -fsS "$base/$latest"
 
 # Compare the same team across methodologies for the current slot.
 jq -r '
-  .default_publication_slot as $slot | .default_season as $season
-  | .publications[] | select(.publication_slot == $slot and .season == $season)
+  .default_publication_slot as $configured | .default_season as $season
+  | [.publications[] | select(.season == $season)] as $season_entries
+  | [$season_entries[] | select(.ranking_family == "predictive"
+      and .ranking_variant == "context")] as $context
+  | (([$context[] | select(.publication_slot == $configured)][0] // $context[0])
+      | .publication_slot) as $slot
+  | $season_entries[] | select(.publication_slot == $slot)
   | [.ranking_family, .ranking_variant, .rankings_path] | @tsv
 ' <<< "$inventory" | while IFS=$'\t' read -r family variant path; do
   curl -fsS "$base/$path" | jq --arg family "$family" --arg variant "$variant" '

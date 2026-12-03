@@ -2136,3 +2136,55 @@ def test_packaged_publication_preserves_browser_data_and_stages_only_export(
     } == paths
     for path in paths:
         assert (staged_api / path).read_bytes() == (local / path).read_bytes()
+
+
+def test_pages_reserve_uses_latest_complete_official_slot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.site_data import build_site_data
+
+    stage_pages = runpy.run_path(str(ROOT / "scripts/package_pages.py"))["stage_pages"]
+    root = _root(tmp_path)
+    site = root / "site"
+    timestamps = iter(
+        (datetime(2026, 9, 12, 15, tzinfo=UTC), datetime(2026, 9, 13, 15, tzinfo=UTC))
+    )
+    monkeypatch.setattr(
+        weekly_update,
+        "fetch_current_season",
+        lambda **_: _acquisition(root, next(timestamps)),
+    )
+
+    complete = prepare_weekly_update(season=2026, root=root, official=True)
+    complete_reserve = stage_pages(site, root / "pages-complete", reserve_next=True)
+    assert complete_reserve > 0
+    later = prepare_weekly_update(season=2026, root=root, official=True)
+
+    config_path = site / "publish_config.json"
+    config = json.loads(config_path.read_bytes())
+    later_context = later.context.directory.relative_to(root).as_posix()
+    config["snapshots"] = [
+        entry
+        for entry in config["snapshots"]
+        if entry["publication_slot"] == complete.publication_slot
+        or entry["source"] == later_context
+    ]
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    build_site_data(root=root, config_path=config_path, output_directory=site / "data")
+
+    assert (
+        stage_pages(site, root / "pages-mixed", reserve_next=True) == complete_reserve
+    )
+
+    config["snapshots"] = [
+        entry for entry in config["snapshots"] if entry["source"] == later_context
+    ]
+    config["publication_slots"] = [
+        entry
+        for entry in config["publication_slots"]
+        if entry["id"] == later.publication_slot
+    ]
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    build_site_data(root=root, config_path=config_path, output_directory=site / "data")
+
+    assert stage_pages(site, root / "pages-partial", reserve_next=True) == 0

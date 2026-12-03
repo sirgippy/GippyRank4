@@ -6,9 +6,13 @@ import json
 import os
 import shutil
 import subprocess
+from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 
+from gippyrank.publication_artifacts import _parse_datetime
 from gippyrank.publication_export import INVENTORY_FILE, prediction_path, ranking_path
+from gippyrank.ranking_variants import PERFORMANCE_VARIANTS, ranking_variant
 
 PAGES_MAX_BYTES = 1_000_000_000
 BROWSER_DATA_DIRECTORIES = (
@@ -18,6 +22,14 @@ BROWSER_DATA_DIRECTORIES = (
     "team-trajectories",
     "week-games",
 )
+PUBLICATION_METHODOLOGIES = {
+    ("predictive", "context"),
+    ("predictive", "history"),
+} | {
+    (family, variant)
+    for family in ("performance", "priorless")
+    for variant in PERFORMANCE_VARIANTS
+}
 
 
 def _encode(value: dict) -> bytes:
@@ -135,6 +147,37 @@ def _shared_team_seasons(site: Path, snapshots: list[dict]) -> dict[str, str]:
     return shared
 
 
+def _latest_complete_official_slot(snapshots: list[dict]) -> list[dict]:
+    """Choose the retained Official weekly slot used to estimate archive growth."""
+    slots = defaultdict(list)
+    for entry in snapshots:
+        if (
+            entry["snapshot_type"] == "weekly"
+            and entry["publication_status"] == "official"
+        ):
+            slots[entry["season"], entry["publication_slot"]].append(entry)
+
+    complete_slots = (
+        entries
+        for entries in slots.values()
+        if PUBLICATION_METHODOLOGIES.issubset(
+            (
+                entry["ranking_family"],
+                entry.get("prior_family") or ranking_variant(entry),
+            )
+            for entry in entries
+        )
+    )
+    earliest = datetime.min.replace(tzinfo=UTC)
+    return max(
+        complete_slots,
+        key=lambda entries: max(
+            _parse_datetime(entry["effective_cutoff"]) or earliest for entry in entries
+        ),
+        default=[],
+    )
+
+
 def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
     site = site.resolve()
     output = output.resolve()
@@ -181,24 +224,7 @@ def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
                 artifact[key] = compressed_paths[value]
 
     shutil.copytree(site, output, ignore=ignore)
-    latest = max(
-        (
-            entry
-            for entry in snapshots
-            if entry.get("snapshot_type") == "weekly"
-            and entry["publication_status"] == "official"
-        ),
-        key=lambda entry: entry["effective_cutoff"],
-        default=None,
-    )
-    sample = [
-        entry
-        for entry in snapshots
-        if reserve_next
-        and latest
-        and entry["season"] == latest["season"]
-        and entry["publication_slot"] == latest["publication_slot"]
-    ]
+    sample = _latest_complete_official_slot(snapshots) if reserve_next else []
     sample_paths = {
         entry[key]
         for entry in sample
@@ -239,7 +265,7 @@ def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
         manifest,
         {entry["snapshot_id"] for entry in sample},
     )
-    if reserve_next and sample:
+    if sample:
         # Inventory growth, tar end padding, and differences in future path lengths.
         reserve += 100_000
     return reserve
@@ -287,7 +313,7 @@ if __name__ == "__main__":
     print(f"GitHub Pages archive size is {size:,} bytes.")
     if reserve:
         print(
-            f"Another Official weekly publication comparable to the latest would add {reserve:,} bytes."
+            f"Estimated growth for another complete Official weekly publication is {reserve:,} bytes."
         )
         if size + reserve > PAGES_MAX_BYTES:
             raise ValueError(

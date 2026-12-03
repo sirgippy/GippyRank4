@@ -40,8 +40,9 @@ upstream browser-data build and Pages staging.
 Archive size and growth use each revision's production
 `scripts/package_pages.py` staging and size check. The archive size comes
 from GNU tar and includes headers, long filenames, and padding. The growth
-estimate uses the latest complete Official slot, November 29, 2026, as a
-proxy. The staging script sums the staged resource contributions for that
-slot using the next-publication rules and adds its 100,000-byte allowance
-for inventory growth, padding, and filename variation. The estimate excludes
-transfer compression and will vary with each slot's schedule and season state.
+estimate uses the latest Official weekly slot with all eight methodologies,
+November 29, 2026, as a proxy. The staging script sums the staged resource
+contributions for that slot and adds 100,000 bytes for inventory growth,
+padding, and filename variation. The estimate excludes transfer compression
+and will vary with each slot's schedule and season state. The archive size
+limit applies even when the inventory has no complete Official weekly slot.
