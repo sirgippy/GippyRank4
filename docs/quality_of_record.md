@@ -41,11 +41,11 @@ their magnitudes do not enter binary inference.
 Performance now has two variants: `quality_of_play` (the original scoring-margin
 result) and `quality_of_record` (binary win/loss evidence). Older Performance
 metadata without a variant is interpreted as `quality_of_play`. Its snapshot ID,
-PMFs, ranking values, publication status, and chronology are retained. Legacy
-`family=performance` links and API selectors default to Quality of Play. New
-links add `variant=quality_of_record`; static API publication metadata includes
-`performance_variant` and `evidence_mode`. Official movement baselines stay
-within a variant.
+PMFs, ranking values, publication status, and chronology are retained.
+Legacy website links with `family=performance` default to Quality of Play.
+Select Quality of Record with `variant=quality_of_record`. The export uses
+`ranking_family: performance` and `ranking_variant: quality_of_record`.
+Official movement baselines stay within a variant. [Publication export](api.md)
 
 Normal weekly publication builds Predictive Context, Predictive History,
 Quality of Play, and Quality of Record for the current candidate. All four

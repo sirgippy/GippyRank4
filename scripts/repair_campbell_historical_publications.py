@@ -450,7 +450,7 @@ def _write_markdown(path: Path, report: dict[str, Any]) -> None:
             ),
             "- Context, History, Quality of Play, and Quality of Record use the same",
             "  corrected game rows within each publication slot.",
-            "- The active site and static API exports contain no temporary Quality",
+            "- The active site and publication exports contain no temporary Quality",
             "  of Record exception declaration.",
             "",
             "Machine-readable details and artifact hashes are in",
@@ -756,12 +756,11 @@ def repair_historical_publications(
         backfill = backfill_performance_variants(root=root)
         if backfill["status"] != "complete" or backfill["blockers"]:
             raise ValueError(f"Historical Performance backfill is blocked: {backfill}")
-        print("Rebuilding and validating site and static API exports...", flush=True)
+        print("Rebuilding and validating site and publication exports...", flush=True)
         build_site_data(
             root=root,
             config_path=root / CONFIG_PATH,
             output_directory=root / "site/data",
-            static_api_directory=root / "site/api/v1",
         )
         report["performance_backfill"] = {
             "status": backfill["status"],
@@ -918,14 +917,14 @@ def _validate_site_exports(root: Path) -> dict[str, Any]:
         raise ValueError(
             f"Expected 12 repaired publication variants, found {len(publications)}"
         )
-    api_publications = _read_json(root / "site/api/v1/publications.json")
+    api_publications = _read_json(root / "site/api/publications.json")
     if any(
         "quality_of_record_evidence" in entry
         for entry in api_publications.get("publications", [])
     ):
-        raise ValueError("Static API still contains the retired QoR exception")
+        raise ValueError("Publication export still contains the retired QoR exception")
     removed_unreferenced_exports = []
-    for path in (root / "site/data", root / "site/api/v1"):
+    for path in (root / "site/data", root / "site/api"):
         for artifact in path.rglob("*.json"):
             value = artifact.read_text(encoding="utf-8")
             if "quality_of_record_evidence" in value or "inference_games.csv" in value:
@@ -949,7 +948,7 @@ def _validate_site_exports(root: Path) -> dict[str, Any]:
                 raise ValueError(f"Retired QoR exception remains in {artifact}")
     return {
         "published_variant_count": len(publications),
-        "static_api_publication_count": len(api_publications.get("publications", [])),
+        "publication_export_count": len(api_publications.get("publications", [])),
         "retired_exception_fields": 0,
         "removed_unreferenced_retired_exports": removed_unreferenced_exports,
     }

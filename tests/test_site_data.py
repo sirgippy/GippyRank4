@@ -51,7 +51,7 @@ def production_site_data(
         root=ROOT,
         config_path=CONFIG,
         output_directory=output,
-        static_api_directory=output.parent / "api" / "v1",
+        publication_export_directory=output.with_name(f"{output.name}-api"),
     )
     return output, manifest
 
@@ -606,21 +606,21 @@ def test_production_trajectory_artifacts_end_at_their_selected_snapshot(
             )
 
 
-def test_site_export_includes_static_api_when_requested(tmp_path: Path) -> None:
+def test_site_export_includes_publication_export_when_requested(tmp_path: Path) -> None:
     source = _copied_snapshot(tmp_path)
     output = tmp_path / "site-data"
-    api_output = tmp_path / "site" / "api" / "v1"
+    api_output = tmp_path / "site" / "api"
     manifest = build_site_data(
         root=tmp_path,
         config_path=_config_for(source, tmp_path),
         output_directory=output,
-        static_api_directory=api_output,
+        publication_export_directory=api_output,
     )
 
-    assert manifest["static_api"]["base_path"] == "api/v1/"
-    assert (api_output / "index.json").is_file()
-    assert (api_output / "publications.json").is_file()
-    assert manifest["static_api"]["publication_count"] == 1
+    assert manifest["publication_export"]["publications_path"] == "api/publications.json"
+    inventory = json.loads((api_output / "publications.json").read_bytes())
+    assert inventory["default_publication_slot"] is None
+    assert manifest["publication_export"]["publication_count"] == 1
 
 
 def test_ballot_mapping_identity_mismatch_is_refused(tmp_path: Path) -> None:
@@ -1187,7 +1187,7 @@ def test_week_5_kickoff_certainty_survives_replacing_mutable_cfbd_cache(
         output_directory=later_output,
     )
     assert len(later_manifest["snapshots"]) == 2
-    assert not (root / "site/api/v1").exists()
+    assert not (root / "site/api").exists()
     later_team_views, later_weekly_views = _week_5_schedule_views(
         later_output, later_manifest
     )
@@ -1907,7 +1907,7 @@ def test_interim_retention_is_per_season_and_honors_pins() -> None:
     assert [publication.publication_slot for publication in retired] == ["old-interim"]
 
 
-def test_retained_inventory_has_no_site_or_api_orphans(
+def test_retained_inventory_has_no_browser_data_orphans(
     production_site_data: tuple[Path, dict[str, object]],
 ) -> None:
     output, manifest = production_site_data
@@ -1918,13 +1918,6 @@ def test_retained_inventory_has_no_site_or_api_orphans(
         for path in (output / directory).glob("*.json")
     }
     assert actual_artifacts == expected_artifacts
-
-    api_inventory = json.loads(
-        (output.parent / "api" / "v1" / "publications.json").read_text()
-    )
-    assert {entry["snapshot_id"] for entry in api_inventory["publications"]} == {
-        entry["snapshot_id"] for entry in manifest["snapshots"]
-    }
 
 
 def test_retention_dry_run_reports_cleanup_without_writing(tmp_path: Path) -> None:
@@ -3350,3 +3343,157 @@ def test_historical_backfill_artifact_must_match_audit(
 
     with pytest.raises(AssertionError, match="historical .*quality_of_record artifact"):
         _assert_performance_backfill_coverage(manifest, audit)
+
+
+def test_publication_export_matches_all_retained_artifacts(
+    production_site_data: tuple[Path, dict[str, object]],
+) -> None:
+    data, manifest = production_site_data
+    export = data.with_name(f"{data.name}-api")
+    inventory = json.loads((export / "publications.json").read_bytes())
+    entries = inventory["publications"]
+    assert inventory["default_season"] == manifest["seasons"][0]
+    assert inventory["default_publication_slot"] == manifest["default_publication_slot"]
+    assert {
+        (entry["ranking_family"], entry["ranking_variant"]) for entry in entries
+    } == {
+        ("predictive", "context"),
+        ("predictive", "history"),
+        *(
+            (family, variant)
+            for family in ("performance", "priorless")
+            for variant in (
+                "quality_of_play",
+                "quality_of_record",
+                "quality_of_results",
+            )
+        ),
+    }
+    assert [entry["snapshot_id"] for entry in entries] == [
+        item["snapshot_id"] for item in manifest["snapshots"]
+    ]
+
+    expected_files = {"publications.json"}
+    by_id = {entry["snapshot_id"]: entry for entry in entries}
+    saw_missing_prediction = False
+    saw_prediction = False
+    saw_final = False
+    for entry, source in zip(entries, manifest["snapshots"], strict=True):
+        for field in (
+            "season",
+            "ranking_family",
+            "publication_slot",
+            "publication_status",
+            "display_label",
+            "comparison_snapshot_id",
+            "comparison_display_label",
+        ):
+            assert entry.get(field) == source.get(field)
+        cutoff = source["effective_cutoff"]
+        if cutoff is None:
+            assert entry["effective_cutoff"] is None
+        else:
+            assert datetime.fromisoformat(
+                entry["effective_cutoff"]
+            ) == datetime.fromisoformat(cutoff)
+
+        path = entry["rankings_path"]
+        expected_files.add(path)
+        rankings = json.loads((export / path).read_bytes())
+        published = json.loads(
+            (data / source["data_path"].removeprefix("data/")).read_bytes()
+        )
+        assert rankings["snapshot_id"] == source["snapshot_id"]
+        assert len(rankings["rankings"]) == source["rank_count"]
+        for row, raw in zip(rankings["rankings"], published["rankings"], strict=True):
+            for field in (
+                "team_id",
+                "team_name",
+                "conference",
+                "record",
+                "display_rank",
+                "rated",
+                "expected_rank",
+                "median_rank",
+                "interval_50",
+                "interval_80",
+                "interval_95",
+                "top5_probability",
+                "top10_probability",
+                "top25_probability",
+                "previous_official_rank",
+                "rank_change",
+                "rank_change_status",
+            ):
+                assert row[field] == raw.get(field)
+            assert "pmf" not in row
+
+        if entry["ranking_family"] != "predictive":
+            partner = by_id[entry["predictive_snapshot_id"]]
+            assert (partner["ranking_family"], partner["ranking_variant"]) == (
+                "predictive",
+                "context",
+            )
+            assert partner["publication_slot"] == entry["publication_slot"]
+            assert "prediction_weeks" not in entry
+            continue
+
+        assert entry["predictive_snapshot_id"] == entry["snapshot_id"]
+        weekly = json.loads(
+            (data / source["week_games_path"].removeprefix("data/")).read_bytes()
+        )
+        assert set(entry["prediction_weeks"]) == {
+            week["key"] for week in weekly["weeks"]
+        }
+        for week in weekly["weeks"]:
+            path = entry["prediction_weeks"][week["key"]]
+            expected_files.add(path)
+            table = json.loads((export / path).read_bytes())
+            assert table["week"] == week["key"]
+            assert table["snapshot_id"] == entry["snapshot_id"]
+            for game, raw in zip(table["games"], week["games"], strict=True):
+                for field in (
+                    "game_id",
+                    "week",
+                    "date_display_mode",
+                    "neutral_site",
+                    "state",
+                    "score",
+                ):
+                    assert game[field] == raw[field]
+                for side in ("home_team", "away_team"):
+                    assert game[side] == {
+                        k: raw[side][k] for k in ("team_id", "team_name")
+                    }
+                if raw["date"] is None:
+                    assert game["date"] is None
+                else:
+                    assert datetime.fromisoformat(
+                        game["date"]
+                    ) == datetime.fromisoformat(raw["date"])
+                raw_prediction = weekly["future_predictions"].get(
+                    raw["future_prediction_id"]
+                )
+                if raw_prediction is None:
+                    assert game["prediction"] is None
+                    saw_missing_prediction |= game["state"] == "future"
+                else:
+                    saw_prediction = True
+                    for field in (
+                        "expected_home_margin",
+                        "median_home_margin",
+                        "home_win_probability",
+                        "away_win_probability",
+                        "tie_probability",
+                        "margin_interval_50",
+                        "margin_interval_80",
+                        "margin_interval_95",
+                    ):
+                        assert game["prediction"][field] == raw_prediction[field]
+                    assert "display_distribution" not in game["prediction"]
+                saw_final |= game["score"] is not None
+    assert saw_prediction and saw_missing_prediction and saw_final
+    assert {
+        path.relative_to(export).as_posix() for path in export.rglob("*.json")
+    } == expected_files
+    assert manifest["publication_export"]["resource_count"] == len(expected_files)

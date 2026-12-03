@@ -6,11 +6,14 @@ import json
 import os
 import shutil
 import subprocess
+from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 
-LEGACY_API_SNAPSHOTS = (
-    Path(__file__).resolve().parents[1] / "config/pages_legacy_api_snapshots.json"
-)
+from gippyrank.publication_artifacts import _parse_datetime
+from gippyrank.publication_export import INVENTORY_FILE, prediction_path, ranking_path
+from gippyrank.ranking_variants import PERFORMANCE_VARIANTS, ranking_variant
+
 PAGES_MAX_BYTES = 1_000_000_000
 BROWSER_DATA_DIRECTORIES = (
     "distributions",
@@ -19,6 +22,14 @@ BROWSER_DATA_DIRECTORIES = (
     "team-trajectories",
     "week-games",
 )
+PUBLICATION_METHODOLOGIES = {
+    ("predictive", "context"),
+    ("predictive", "history"),
+} | {
+    (family, variant)
+    for family in ("performance", "priorless")
+    for variant in PERFORMANCE_VARIANTS
+}
 
 
 def _encode(value: dict) -> bytes:
@@ -37,77 +48,75 @@ def _tar_entry_bytes(relative: str, size: int = 0) -> int:
     return size_with_header
 
 
-def _bulk_api_path(relative: str, compressed: set[str]) -> bool:
-    parts = relative.split("/")
-    return (
-        len(parts) >= 3
-        and parts[0] == "rankings"
-        and parts[1] in compressed
-        and parts[2] != "weeks.json"
-    )
-
-
-def _api_payload(value: dict, compressed: set[str]) -> bytes:
-    def update_links(links: dict) -> None:
-        weeks = links.get("weeks")
-        if weeks and "week" not in links:
-            week = weeks.removesuffix("weeks.json") + "weeks/{week}.json"
-            if _bulk_api_path(week, compressed):
-                links["week"] = week
-        for key, path in links.items():
-            if _bulk_api_path(path, compressed):
-                links[key] = f"{path}.gz"
-
-    if "links" in value:
-        update_links(value["links"])
-    if "publication" in value:
-        update_links(value["publication"]["links"])
-    for publication in value.get("publications", []):
-        update_links(publication["links"])
-    return _encode(value)
-
-
-def _stage_api(
+def _stage_publication_export(
     source: Path,
     output: Path,
-    publications: set[str],
-    sample: set[str],
+    manifest: dict,
+    sample_ids: set[str],
 ) -> int:
-    if not (source / "publications.json").is_file():
-        if source.exists():
-            shutil.copytree(source, output)
-        return 0
-    legacy = set(json.loads(LEGACY_API_SNAPSHOTS.read_text(encoding="utf-8")))
-    compressed = publications - legacy
-    reserve = 0
-    for path in source.rglob("*"):
-        relative = path.relative_to(source).as_posix()
-        target = output / relative
-        parts = path.relative_to(source).parts
-        snapshot = parts[1].removesuffix(".json") if len(parts) > 1 else None
-        if path.is_dir():
-            target.mkdir(parents=True, exist_ok=True)
-            if snapshot in sample:
-                reserve += _tar_entry_bytes(f"api/v1/{relative}/")
+    """Stage exactly the ranking and weekly files in the export inventory."""
+    inventory = json.loads((source / INVENTORY_FILE).read_bytes())
+    entries = inventory["publications"]
+    snapshots = manifest["snapshots"]
+    if (
+        [entry["snapshot_id"] for entry in entries]
+        != [entry["snapshot_id"] for entry in snapshots]
+        or inventory["default_publication_slot"] != manifest["default_publication_slot"]
+        or inventory["default_season"] != max(entry["season"] for entry in snapshots)
+    ):
+        raise ValueError(
+            "Publication export inventory does not match the site manifest"
+        )
+
+    resources = {INVENTORY_FILE: None}
+    for entry, snapshot in zip(entries, snapshots, strict=True):
+        snapshot_id = snapshot["snapshot_id"]
+        rankings = ranking_path(snapshot_id)
+        if entry["rankings_path"] != rankings:
+            raise ValueError(f"{snapshot_id}: invalid export ranking path")
+        resources[rankings] = snapshot_id
+        if snapshot["ranking_family"] != "predictive":
+            if "prediction_weeks" in entry:
+                raise ValueError(f"{snapshot_id}: unexpected weekly export")
             continue
+        weeks = entry["prediction_weeks"]
+        if len(weeks) != snapshot["week_count"]:
+            raise ValueError(f"{snapshot_id}: weekly export count does not match")
+        for week, path in weeks.items():
+            if path != prediction_path(snapshot_id, week):
+                raise ValueError(f"{snapshot_id}: invalid weekly export path")
+            resources[path] = snapshot_id
+
+    source_root = source.resolve()
+    reserve = 0
+    sample_directories = set()
+    resource_bytes = 0
+    for relative, snapshot_id in resources.items():
+        original = source / relative
+        if original.is_symlink() or not original.resolve().is_relative_to(source_root):
+            raise ValueError(f"Unsafe publication export path: {original}")
+        target = output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        bulk = _bulk_api_path(relative, compressed)
-        if bulk or relative == "publications.json" or snapshot in compressed:
-            value = json.loads(path.read_bytes())
-            payload = _api_payload(value, compressed)
-            if bulk:
-                target = target.with_name(target.name + ".gz")
-                payload = gzip.compress(payload, compresslevel=6, mtime=0)
-            target.write_bytes(payload)
-        else:
-            shutil.copyfile(path, target)
-        if snapshot in sample:
-            payload = _api_payload(json.loads(path.read_bytes()), compressed | sample)
-            if _bulk_api_path(relative, sample):
-                payload = gzip.compress(payload, compresslevel=6, mtime=0)
-                relative += ".gz"
-            reserve += _tar_entry_bytes(f"api/v1/{relative}", len(payload))
-    return reserve
+        shutil.copyfile(original, target)
+        size = target.stat().st_size
+        resource_bytes += size
+        if snapshot_id in sample_ids:
+            reserve += _tar_entry_bytes(f"api/{relative}", size)
+            if target.parent != output / "rankings":
+                sample_directories.add(target.parent.relative_to(output).as_posix())
+    summary = manifest["publication_export"]
+    if (
+        summary["publications_path"] != f"api/{INVENTORY_FILE}"
+        or summary["publication_count"] != len(entries)
+        or summary["resource_count"] != len(resources)
+        or summary["resource_bytes"] != resource_bytes
+    ):
+        raise ValueError(
+            "Publication export resource totals do not match the site manifest"
+        )
+    return reserve + sum(
+        _tar_entry_bytes(f"api/{path}/") for path in sample_directories
+    )
 
 
 def _shared_team_seasons(site: Path, snapshots: list[dict]) -> dict[str, str]:
@@ -138,6 +147,37 @@ def _shared_team_seasons(site: Path, snapshots: list[dict]) -> dict[str, str]:
     return shared
 
 
+def _latest_complete_official_slot(snapshots: list[dict]) -> list[dict]:
+    """Choose the retained Official weekly slot used to estimate archive growth."""
+    slots = defaultdict(list)
+    for entry in snapshots:
+        if (
+            entry["snapshot_type"] == "weekly"
+            and entry["publication_status"] == "official"
+        ):
+            slots[entry["season"], entry["publication_slot"]].append(entry)
+
+    complete_slots = (
+        entries
+        for entries in slots.values()
+        if PUBLICATION_METHODOLOGIES.issubset(
+            (
+                entry["ranking_family"],
+                entry.get("prior_family") or ranking_variant(entry),
+            )
+            for entry in entries
+        )
+    )
+    earliest = datetime.min.replace(tzinfo=UTC)
+    return max(
+        complete_slots,
+        key=lambda entries: max(
+            _parse_datetime(entry["effective_cutoff"]) or earliest for entry in entries
+        ),
+        default=[],
+    )
+
+
 def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
     site = site.resolve()
     output = output.resolve()
@@ -145,15 +185,10 @@ def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
         raise ValueError("Stage the Pages archive outside the source site")
     data = site / "data"
     manifest = json.loads((data / "manifest.json").read_text(encoding="utf-8"))
-    # Preserve browser paths exposed in existing public API metadata.
-    public_paths = {
-        entry.get("preseason_distribution_path") for entry in manifest["snapshots"]
-    }
     sources = {
-        source: relative
+        source: source.relative_to(site).as_posix()
         for folder in BROWSER_DATA_DIRECTORIES
         for source in (data / folder).glob("*.json")
-        if (relative := source.relative_to(site).as_posix()) not in public_paths
     }
     snapshots = manifest["snapshots"]
     shared_paths = _shared_team_seasons(site, snapshots)
@@ -168,7 +203,13 @@ def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
     def ignore(directory: str, names: list[str]) -> set[str]:
         folder = Path(directory)
         if folder == site:
-            return {"api"}
+            # Rebuilds can leave temporary trees beside api/ during a swap.
+            return {
+                name
+                for name in names
+                if name == "api"
+                or name.startswith((".publication-export-", ".weekly-export-"))
+            }
         if folder.parent == data:
             return {name for name in names if folder / name in sources}
         return set()
@@ -183,18 +224,7 @@ def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
                 artifact[key] = compressed_paths[value]
 
     shutil.copytree(site, output, ignore=ignore)
-    latest = max(
-        (entry for entry in snapshots if entry.get("snapshot_type") == "weekly"),
-        key=lambda entry: entry["effective_cutoff"],
-        default=None,
-    )
-    sample = [
-        entry
-        for entry in snapshots
-        if reserve_next
-        and latest
-        and entry["publication_slot"] == latest["publication_slot"]
-    ]
+    sample = _latest_complete_official_slot(snapshots) if reserve_next else []
     sample_paths = {
         entry[key]
         for entry in sample
@@ -229,13 +259,13 @@ def stage_pages(site: Path, output: Path, *, reserve_next: bool = False) -> int:
         update_paths(entry)
     manifest["artifact_transport_version"] = "2.0"
     (output / "data/manifest.json").write_bytes(_encode(manifest))
-    reserve += _stage_api(
-        site / "api/v1",
-        output / "api/v1",
-        {entry["snapshot_id"] for entry in snapshots},
+    reserve += _stage_publication_export(
+        site / "api",
+        output / "api",
+        manifest,
         {entry["snapshot_id"] for entry in sample},
     )
-    if reserve_next and sample:
+    if sample:
         # Inventory growth, tar end padding, and differences in future path lengths.
         reserve += 100_000
     return reserve
@@ -283,7 +313,7 @@ if __name__ == "__main__":
     print(f"GitHub Pages archive size is {size:,} bytes.")
     if reserve:
         print(
-            f"Another weekly publication comparable to the latest would add {reserve:,} bytes."
+            f"Estimated growth for another complete Official weekly publication is {reserve:,} bytes."
         )
         if size + reserve > PAGES_MAX_BYTES:
             raise ValueError(

@@ -12,7 +12,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from gippyrank.api.store import PublicationStore
 from gippyrank.context_comparison import (
     build_context_backfill,
     validate_context_backfill,
@@ -29,6 +28,7 @@ from gippyrank.posterior.snapshots import (
     historical_schedule_rows_from_site_artifact,
     snapshot_id,
 )
+from gippyrank.publication_artifacts import load_publication_artifacts
 from gippyrank.quality_of_record_snapshot import build_quality_of_record_snapshot
 from gippyrank.site_data import (
     SiteDataValidationError,
@@ -1008,8 +1008,8 @@ def test_frozen_scored_unmodeled_result_survives_snapshot_publication_and_api(
         game for game in published["teams"]["1"]["games"] if game["game_id"] == "lower"
     )
     assert published_lower["score"] == {"team": 20, "opponent": 10}
-    store = PublicationStore.load(root / "site-data")
-    assert store.publications
+    _, publications = load_publication_artifacts(root / "site-data")
+    assert publications
 
     team_seasons["schedule_source"] = {
         **team_seasons["schedule_source"],

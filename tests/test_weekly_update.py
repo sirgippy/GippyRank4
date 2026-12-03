@@ -286,11 +286,12 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
     )
     assert result_entry["margin_weight"] == 0.25
     assert result_entry["model_version"] == "2.0"
-    inventory = json.loads((root / "site/api/v1/publications.json").read_text())
+    inventory = json.loads((root / "site/api/publications.json").read_text())
     api_entry = next(
         entry
         for entry in inventory["publications"]
-        if entry.get("performance_variant") == "quality_of_results"
+        if entry["ranking_family"] == "performance"
+        and entry["ranking_variant"] == "quality_of_results"
     )
     priorless_entries = [
         entry
@@ -307,24 +308,19 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
         for entry in inventory["publications"]
         if entry["snapshot_id"] == first.context.snapshot_id
     )
-    api_root = root / "site/api/v1"
+    api_root = root / "site/api"
     for entry in priorless_entries:
         assert entry["prior_policy"] == "globally_uniform"
-        assert entry["anchor_family"] is None
-        assert entry["source_context_snapshot_id"] == first.context.snapshot_id
+        assert entry["predictive_snapshot_id"] == first.context.snapshot_id
         assert (
             entry["included_game_count"]
             == first.context.metadata["included_game_count"]
         )
-        ranking = json.loads((api_root / entry["links"]["rankings"]).read_text())
-        assert ranking["publication"]["ranking_variant"] == entry["ranking_variant"]
-        for resource in ("weeks", "games", "team_season", "season_outlook"):
-            assert entry["links"][resource] == context_api["links"][resource]
-        team_path = entry["links"]["teams"].replace("{team_id}", "1")
-        team = json.loads((api_root / team_path).read_text())
-        assert team["publication"]["snapshot_id"] == entry["snapshot_id"]
-        season = json.loads((api_root / team["links"]["season"]).read_text())
-        assert season["publication"]["snapshot_id"] == first.context.snapshot_id
+        ranking = json.loads((api_root / entry["rankings_path"]).read_text())
+        assert ranking["snapshot_id"] == entry["snapshot_id"]
+        assert "prediction_weeks" not in entry
+        assert not (api_root / "predictions" / entry["snapshot_id"]).exists()
+        assert context_api["prediction_weeks"]
         assert (
             f"priorless {entry['ranking_variant'].replace('_', ' ')}"
             in first.candidate_paths.report_md.read_text().casefold()
@@ -335,13 +331,12 @@ def test_weekly_update_pairs_h_c_preserves_preseason_and_is_idempotent(
     for legacy in (
         entry
         for entry in inventory["publications"]
-        if entry.get("performance_variant") in {"quality_of_play", "quality_of_record"}
+        if entry["ranking_family"] == "performance"
+        and entry["ranking_variant"] in {"quality_of_play", "quality_of_record"}
     ):
         assert "margin_weight" not in legacy and "model" not in legacy
-    ranking_api = json.loads(
-        (root / "site/api/v1" / api_entry["links"]["rankings"]).read_text()
-    )
-    assert ranking_api["publication"]["performance_variant"] == "quality_of_results"
+    ranking_api = json.loads((api_root / api_entry["rankings_path"]).read_text())
+    assert ranking_api["snapshot_id"] == results.snapshot_id
     exported = json.loads(
         (root / "site/data/snapshots" / f"{results.snapshot_id}.json").read_text()
     )
@@ -855,6 +850,8 @@ def _candidate_repo(tmp_path: Path) -> dict[str, str]:
             _write_candidate_file(tmp_path, f"{relative_path}/artifact.json")
         else:
             _write_candidate_file(tmp_path, relative_path)
+    _write_candidate_file(tmp_path, "site/data/manifest.json")
+    _write_candidate_file(tmp_path, "site/api/publications.json")
     _write_candidate_file(tmp_path, "data/processed/research/should-stay-ignored.txt")
     _write_candidate_file(tmp_path, "data/raw/private/cache.json")
     _write_candidate_file(tmp_path, ".venv/should-stay-ignored.txt")
@@ -899,6 +896,7 @@ def test_candidate_staging_force_adds_only_durable_ignored_publication_artifacts
         "data/processed/weekly_updates/2026-09-12.json",
         "site/publish_config.json",
         "site/data/artifact.json",
+        "site/data/manifest.json",
     }
 
 
@@ -1492,7 +1490,7 @@ def test_stale_priorless_replay_assurance_is_discarded(
 def test_failed_same_cutoff_promotion_preserves_published_exports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
 ) -> None:
-    from gippyrank.api.store import PublicationDataError
+    from gippyrank.publication_artifacts import PublicationDataError
     from gippyrank.site_data import SiteDataValidationError
 
     root = _root(tmp_path)
@@ -1598,17 +1596,52 @@ def test_failed_same_cutoff_promotion_preserves_published_exports(
     config = root / "site/publish_config.json"
     before = config.read_bytes()
     site = weekly_update._tree_hash(root / "site/data")
-    api = weekly_update._tree_hash(root / "site/api/v1")
+    api = weekly_update._tree_hash(root / "site/api")
     with pytest.raises(error, match=reason):
         prepare_weekly_update(season=2026, root=root, official=True)
     assert config.read_bytes() == before
     assert weekly_update._tree_hash(root / "site/data") == site
-    assert weekly_update._tree_hash(root / "site/api/v1") == api
+    assert weekly_update._tree_hash(root / "site/api") == api
 
     artifact.write_bytes(original)
     if paired_original is not None:
         companion.write_bytes(paired_original)
     assert prepare_weekly_update(season=2026, root=root, official=True).published
+
+
+@pytest.mark.parametrize("destination_kind", ["file", "symlink"])
+def test_weekly_update_preserves_an_invalid_export_destination(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, destination_kind: str
+) -> None:
+    root = _root(tmp_path)
+    timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
+    monkeypatch.setattr(
+        weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
+    )
+    config = root / "site/publish_config.json"
+    original_config = config.read_bytes()
+    site_data = root / "site/data"
+    site_data.mkdir()
+    (site_data / "original.txt").write_bytes(b"original site data\n")
+    original_site = weekly_update._tree_hash(site_data)
+    destination = root / "site/api"
+    original_export = b"original file\r\n"
+    if destination_kind == "file":
+        destination.write_bytes(original_export)
+        error = "export destination must be a directory"
+    else:
+        destination.symlink_to(root / "missing-export", target_is_directory=True)
+        error = "export directory must not be a symlink"
+
+    with pytest.raises(ValueError, match=error):
+        prepare_weekly_update(season=2026, root=root)
+
+    assert config.read_bytes() == original_config
+    assert weekly_update._tree_hash(site_data) == original_site
+    if destination_kind == "file":
+        assert destination.read_bytes() == original_export
+    else:
+        assert destination.readlink() == root / "missing-export"
 
 
 def test_retained_display_order_accepts_numerical_ties(tmp_path: Path) -> None:
@@ -2047,13 +2080,10 @@ def test_backfill_regenerates_missing_registered_outputs(
     }
 
 
-def test_packaged_publication_uses_discoverable_gzip_resources(
+def test_packaged_publication_preserves_browser_data_and_stages_only_export(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import gzip
-
-    from gippyrank.api.models import PublicationsResponse
-    from gippyrank.api.store import PublicationStore
+    from gippyrank.publication_artifacts import load_publication_artifacts
 
     root = _root(tmp_path)
     timestamp = datetime(2026, 9, 12, 15, tzinfo=UTC)
@@ -2061,20 +2091,15 @@ def test_packaged_publication_uses_discoverable_gzip_resources(
         weekly_update, "fetch_current_season", lambda **_: _acquisition(root, timestamp)
     )
     update = prepare_weekly_update(season=2026, root=root, official=True)
-    local_api = root / "site/api/v1"
-    local_inventory = PublicationsResponse.model_validate_json(
-        (local_api / "publications.json").read_bytes()
+    local = root / "site/api"
+    _write_candidate_file(local, "v1/index.json", "{}")
+    _write_candidate_file(local, "rankings/stale.json", "{}")
+    _write_candidate_file(
+        local, f"predictions/{update.context.snapshot_id}/stale.json", "{}"
     )
-    for entry in local_inventory.publications:
-        if entry.ranking_family != "priorless":
-            continue
-        assert entry.links is not None and entry.links.week is not None
-        assert (
-            entry.links.week
-            == f"rankings/{update.context.snapshot_id}/weeks/{{week}}.json"
-        )
-        week = json.loads((local_api / entry.links.weeks).read_bytes())["weeks"][0]
-        assert (local_api / entry.links.week.format(week=week["key"])).is_file()
+    site = root / "site"
+    for directory in (".publication-export-stale", ".weekly-export-stale"):
+        _write_candidate_file(site, f"{directory}/previous-api/v1/index.json", "{}")
 
     staged = root / "pages"
     subprocess.run(
@@ -2087,35 +2112,79 @@ def test_packaged_publication_uses_discoverable_gzip_resources(
         ],
         check=True,
     )
-    data = staged / "data"
-    store = PublicationStore.load(data)
-    assert store.manifest["artifact_transport_version"] == "2.0"
-    view = store.get(update.priorless[1].snapshot_id)
+    manifest, publications = load_publication_artifacts(staged / "data")
+    assert manifest["artifact_transport_version"] == "2.0"
+    view = next(
+        p
+        for p in publications
+        if p.metadata.snapshot_id == update.priorless[1].snapshot_id
+    )
     assert view.metadata.source_context_snapshot_id == update.context.snapshot_id
     assert any(
         item.get("team_seasons_source_snapshot_id") == update.context.snapshot_id
-        for item in store.manifest["snapshots"]
+        for item in manifest["snapshots"]
     )
-    api = staged / "api/v1"
-    inventory = PublicationsResponse.model_validate_json(
-        (api / "publications.json").read_bytes()
+    staged_api = staged / "api"
+    assert not list(staged.glob(".*-export-*"))
+    inventory = json.loads((staged_api / "publications.json").read_bytes())
+    paths = {"publications.json"}
+    for entry in inventory["publications"]:
+        paths.add(entry["rankings_path"])
+        paths.update(entry.get("prediction_weeks", {}).values())
+    assert {
+        p.relative_to(staged_api).as_posix() for p in staged_api.rglob("*.json")
+    } == paths
+    for path in paths:
+        assert (staged_api / path).read_bytes() == (local / path).read_bytes()
+
+
+def test_pages_reserve_uses_latest_complete_official_slot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gippyrank.site_data import build_site_data
+
+    stage_pages = runpy.run_path(str(ROOT / "scripts/package_pages.py"))["stage_pages"]
+    root = _root(tmp_path)
+    site = root / "site"
+    timestamps = iter(
+        (datetime(2026, 9, 12, 15, tzinfo=UTC), datetime(2026, 9, 13, 15, tzinfo=UTC))
     )
-    for entry in inventory.publications:
-        links = entry.links
-        assert links is not None
-        teams = json.loads(
-            gzip.decompress((api / links.teams.format(team_id="1")).read_bytes())
-        )
-        season_path = api / teams["links"]["season"]
-        assert (
-            json.loads(gzip.decompress(season_path.read_bytes()))["team"]["team_id"]
-            == "1"
-        )
-        week = json.loads((api / links.weeks).read_bytes())["weeks"][0]["key"]
-        assert links.week is not None
-        games = json.loads(
-            gzip.decompress((api / links.week.format(week=week)).read_bytes())
-        )["games"]
-        game_path = api / links.games.replace("{game_id}", games[0]["game_id"])
-        assert json.loads(gzip.decompress(game_path.read_bytes()))["game"] == games[0]
-        assert (api / links.season_outlook).is_file()
+    monkeypatch.setattr(
+        weekly_update,
+        "fetch_current_season",
+        lambda **_: _acquisition(root, next(timestamps)),
+    )
+
+    complete = prepare_weekly_update(season=2026, root=root, official=True)
+    complete_reserve = stage_pages(site, root / "pages-complete", reserve_next=True)
+    assert complete_reserve > 0
+    later = prepare_weekly_update(season=2026, root=root, official=True)
+
+    config_path = site / "publish_config.json"
+    config = json.loads(config_path.read_bytes())
+    later_context = later.context.directory.relative_to(root).as_posix()
+    config["snapshots"] = [
+        entry
+        for entry in config["snapshots"]
+        if entry["publication_slot"] == complete.publication_slot
+        or entry["source"] == later_context
+    ]
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    build_site_data(root=root, config_path=config_path, output_directory=site / "data")
+
+    assert (
+        stage_pages(site, root / "pages-mixed", reserve_next=True) == complete_reserve
+    )
+
+    config["snapshots"] = [
+        entry for entry in config["snapshots"] if entry["source"] == later_context
+    ]
+    config["publication_slots"] = [
+        entry
+        for entry in config["publication_slots"]
+        if entry["id"] == later.publication_slot
+    ]
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    build_site_data(root=root, config_path=config_path, output_directory=site / "data")
+
+    assert stage_pages(site, root / "pages-partial", reserve_next=True) == 0

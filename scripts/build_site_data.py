@@ -29,14 +29,16 @@ if __name__ == "__main__":
             json.dumps(
                 plan_publication_retention(
                     **arguments,
-                    static_api_directory=ROOT / "site/api/v1",
+                    publication_export_directory=ROOT / "site/api",
                 ),
                 indent=2,
                 sort_keys=True,
             )
         )
     else:
-        build_site_data(
-            **arguments,
-            static_api_directory=ROOT / "site/api/v1",
+        manifest = build_site_data(**arguments)
+        export = manifest["publication_export"]
+        print(
+            f"Exported {export['publication_count']} publications in "
+            f"{export['resource_count']} resources ({export['resource_bytes']:,} bytes)."
         )

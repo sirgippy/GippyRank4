@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from gippyrank.api.store import _known_unmodeled_score
+from gippyrank.publication_artifacts import _known_unmodeled_score
 from gippyrank.result_provenance import known_unmodeled_result
 
 

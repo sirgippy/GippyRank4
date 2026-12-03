@@ -1,7 +1,7 @@
 # GippyRank4
 
 GippyRank is an experimental probabilistic college-football ranking project.
-The public site presents predictive and performance ranking snapshots; its
+The public site presents Predictive, Performance, and Priorless rankings. Its
 [methodology page](site/methodology.html) explains the model, uncertainty, and
 validation boundaries. It does not use AP, Coaches, or CFP poll inputs.
 The canonical public game-browsing page is [Schedule](site/schedule.html);
@@ -15,7 +15,7 @@ JSON. It knows nothing about posterior inference, historical model fitting, or
 CFBD. The publication boundary is:
 
 ```text
-existing validated snapshot bundles -> scripts/build_site_data.py -> site/data -> GitHub Pages
+existing validated snapshot bundles -> scripts/build_site_data.py -> site/data and site/api -> GitHub Pages
 ```
 
 The exporter also writes `site/data/methodology.json`, which keeps the public
@@ -25,10 +25,10 @@ truth as the serializers and publication checks.
 `site/publish_config.json` is the explicit list of snapshot directories approved
 for publication. Its ordered `publication_slots` list is the publication
 chronology, and each slot must be explicitly marked `official` or `temporary`
-(Interim). Predictive Context, Predictive History, Quality of Play, Quality of
-Record, and Quality of Results snapshots in a slot inherit that status. The
-publisher refuses missing or incompatible metadata, copies display-level summaries only,
-and derives records solely from each snapshot's `included_games.csv`. Raw
+(Interim). Predictive Context, Predictive History, and each Performance and
+Priorless variant in a slot inherit that status. The publisher validates
+metadata and copies display summaries. Records come from each snapshot's
+`included_games.csv`. Raw
 posterior PMFs remain research artifacts and are not sent to the browser.
 
 Team names link to a deep-linkable `site/team.html` view. It lazy-loads a
@@ -42,28 +42,17 @@ engine described in [Season Simulation V1](docs/season_simulation.md).
 
 ## Public API
 
-GippyRank publishes a versioned, read-only static JSON API under the same
-GitHub Pages site as the human-facing pages. The build reshapes the validated
-`site/data` publication artifacts into focused inventory, ranking, team,
-weekly-game, individual-game, and season-outlook resources. It never fetches
-CFBD data, runs inference, or handles requests at runtime. See the [static API
-contract](docs/api.md).
-
-The API base path is
-`https://sirgippy.github.io/GippyRank4/api/v1/`. After regenerating the site
-data, the same files are available locally under `site/api/v1/`:
+GippyRank publishes a small JSON export of retained publication metadata, full
+FBS ranking tables, and weekly Predictive Context and History game predictions.
+Begin at `https://sirgippy.github.io/GippyRank4/api/publications.json`.
+See the [publication export guide](docs/api.md) for the fields and examples.
 
 ```bash
 uv run python scripts/build_site_data.py
-python -m http.server --directory site 8000
-curl 'http://localhost:8000/api/v1/publications.json'
+uv run python -m http.server --directory site 8000
+# In another terminal
+curl 'http://localhost:8000/api/publications.json'
 ```
-
-An agent can discover an exact snapshot from `publications.json`, then fetch
-one focused week such as
-`rankings/<snapshot-id>/weeks/3.json`. Future expected margins explicitly use
-home minus away orientation; unsupported predictions remain `null` rather
-than receiving an invented value.
 
 The rankings page can also download the selected published Top 25 as an
 importable r/CFB computer ballot.  This is a browser-only JSON export with
@@ -80,14 +69,14 @@ ranking model, not a conventional all-games standings record.
 Official snapshots are retained as historical comparison checkpoints. The
 static export resolves each snapshot's movement baseline as the latest strictly
 earlier Official slot with the same season and ranking family, and the same
-predictive prior or Performance variant. Interim snapshots remain public until a
-later Official is published for their season; that Official retires older Interims from the manifest,
-selectors, site data, and static API. Pin an Interim by setting
+Predictive prior, Performance variant, or Priorless variant. A later Official
+publication retires older Interims for that season from the manifest, selectors,
+site data, and publication export. Pin an Interim by setting
 `"pinned": true` on its temporary entry in `publication_slots`. Retention only
 changes public generated artifacts; it leaves snapshot source bundles and
 Official comparison baselines intact. Required replay inputs are listed under
-`build_dependencies` in the manifest, outside the selectable snapshot and API
-inventories. If the configured default has expired, the exporter uses the
+`build_dependencies` in the manifest. The publication export lists public
+snapshots. If the configured default has expired, the exporter uses the
 newest retained publication slot.
 
 To promote a candidate, change its slot status to `official` in
@@ -113,9 +102,9 @@ After manually building and reviewing a new snapshot, add it to
 uv run python scripts/build_site_data.py
 ```
 
-Commit the resulting `site/data/` and `site/api/v1/` changes with the
-configuration change. This command never creates a snapshot, calls CFBD, or
-runs Posterior V1.
+Commit the resulting `site/data/` changes with the configuration change.
+`site/api/` is generated locally and rebuilt during Pages deployment. This
+command uses the existing snapshot bundles.
 
 ### Preview locally
 

@@ -573,7 +573,7 @@ def plan_publication_retention(
     root: Path,
     config_path: Path,
     output_directory: Path,
-    static_api_directory: Path | None = None,
+    publication_export_directory: Path | None = None,
 ) -> dict[str, Any]:
     """Preview retained publications and safely removable prior artifacts."""
     selected, default_slot = load_publish_config(config_path, root)
@@ -644,23 +644,23 @@ def plan_publication_retention(
         ),
         "artifacts_to_remove": removals,
     }
-    if static_api_directory is not None:
-        api_root = static_api_directory.resolve()
-        existing_api_files = (
+    if publication_export_directory is not None:
+        export_root = publication_export_directory.resolve()
+        existing_export_files = (
             sum(
-                path.is_file() and not path.is_symlink() for path in api_root.rglob("*")
+                path.is_file() and not path.is_symlink() for path in export_root.rglob("*")
             )
-            if api_root.exists()
+            if export_root.exists()
             else 0
         )
         try:
-            api_display_path = api_root.relative_to(root.resolve()).as_posix()
+            export_display_path = export_root.relative_to(root.resolve()).as_posix()
         except ValueError:
-            api_display_path = str(api_root)
-        plan["static_api_rebuild"] = {
-            "directory": api_display_path,
-            "existing_file_count": existing_api_files,
-            "operation": "replace the complete generated API tree from the retained manifest",
+            export_display_path = str(export_root)
+        plan["publication_export_rebuild"] = {
+            "directory": export_display_path,
+            "existing_file_count": existing_export_files,
+            "operation": "replace the complete generated publication export from the retained manifest",
         }
     return plan
 
@@ -5031,20 +5031,20 @@ def build_site_data(
     root: Path,
     config_path: Path,
     output_directory: Path,
-    static_api_directory: Path | None = None,
+    publication_export_directory: Path | None = None,
 ) -> dict[str, Any]:
     """Validate configured artifacts and write deterministic consumer JSON.
 
     Production callers can request the machine-facing export with
-    ``static_api_directory``. When writing the repository's conventional
-    ``site/data`` directory, the sibling ``site/api/v1`` tree is selected by
-    default so the Pages build cannot accidentally omit the static API.
+    ``publication_export_directory``. When writing the repository's conventional
+    ``site/data`` directory, the sibling ``site/api`` tree is selected by
+    default so the Pages build includes the publication export.
     """
     if (
-        static_api_directory is None
+        publication_export_directory is None
         and output_directory.resolve() == (root / "site/data").resolve()
     ):
-        static_api_directory = root / "site/api/v1"
+        publication_export_directory = root / "site/api"
     selected, configured_default_slot = load_publish_config(config_path, root)
     previous_manifest = _read_previous_manifest(output_directory)
     all_metadata_by_source = {
@@ -5743,15 +5743,12 @@ def build_site_data(
     )
     _write_json(output_directory / "methodology.json", methodology)
     _write_json(output_directory / "manifest.json", manifest)
-    if static_api_directory is not None:
-        # Import lazily so the browser-oriented site serializer remains
-        # independent from the publication API's typed validation layer when
-        # callers only need site/data.
-        from gippyrank.api.static import build_static_api
+    if publication_export_directory is not None:
+        from gippyrank.publication_export import build_publication_export
 
-        manifest["static_api"] = build_static_api(
+        manifest["publication_export"] = build_publication_export(
             data_dir=output_directory,
-            output_directory=static_api_directory,
+            output_directory=publication_export_directory,
         )
         _write_json(output_directory / "manifest.json", manifest)
     _remove_retired_artifacts(

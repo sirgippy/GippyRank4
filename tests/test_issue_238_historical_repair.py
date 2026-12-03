@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from gippyrank.api.static import build_static_api
+from gippyrank.publication_export import build_publication_export
 from gippyrank.ranking_variants import performance_variant
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -175,15 +175,15 @@ def test_repaired_publications_preserve_cutoffs_and_share_corrected_evidence() -
         assert (ROOT / item["repaired"]["path"]).is_dir()
 
 
-def test_site_and_static_api_no_longer_publish_the_temporary_exception(
+def test_site_and_publication_export_no_longer_publish_the_temporary_exception(
     tmp_path: Path,
 ) -> None:
     manifest = json.loads((ROOT / "site/data/manifest.json").read_text())
     assert all(
         "quality_of_record_evidence" not in item for item in manifest["snapshots"]
     )
-    api_root = tmp_path / "api" / "v1"
-    build_static_api(data_dir=ROOT / "site/data", output_directory=api_root)
+    api_root = tmp_path / "api"
+    build_publication_export(data_dir=ROOT / "site/data", output_directory=api_root)
     api = json.loads((api_root / "publications.json").read_text())
     assert all("quality_of_record_evidence" not in item for item in api["publications"])
     for directory in (ROOT / "site/data", api_root):

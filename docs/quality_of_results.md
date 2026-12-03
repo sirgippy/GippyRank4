@@ -132,7 +132,7 @@ eligible slots, Official Weeks 2 through 14 of the 2026 season. The inventory
 excluded 16 retired Interim slots and had zero blockers. The
 [reconstruction manifest](../data/processed/quality_of_results_backfill/manifest.json)
 records source identities, evidence hashes and validation results. To validate
-the current inventory and regenerate the website and static API, run this command.
+the current inventory and regenerate the website and publication export, run this command.
 
 ```bash
 uv run python scripts/backfill_quality_of_results.py
