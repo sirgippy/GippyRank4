@@ -293,6 +293,24 @@ def test_modified_design_is_rejected(tmp_path, artifact):
         design.check_design(ROOT, tmp_path / "design")
 
 
+def test_design_recording_pre_championship_game_evidence_is_verified(tmp_path):
+    output = tmp_path / "design"
+    shutil.copytree(FROZEN, output)
+    protocol_path = output / "protocol.json"
+    protocol = json.loads(protocol_path.read_text())
+    # Source digest recorded by the design generator on main before PR #301.
+    protocol["input_sha256"]["src/gippyrank/data/game_evidence.py"] = (
+        "abb8cae4121d90bc80b53043b2662403090bcf9f5eee2d43c9a334ca893ff292"
+    )
+    protocol_path.write_text(json.dumps(protocol, indent=2, sort_keys=True) + "\n")
+    manifest_path = output / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["artifact_sha256"]["protocol.json"] = sha256(protocol_path)
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+
+    assert design.check_design(ROOT, output) == protocol
+
+
 def test_new_publication_does_not_change_or_block_frozen_population(
     tmp_path, specification
 ):
