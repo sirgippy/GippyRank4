@@ -13,9 +13,9 @@ _FALSE_VALUES = {"false", "0", "no", ""}
 _REPLACEMENT_WINDOW = timedelta(days=7)
 _AMBIGUOUS_COMPLETED_WINDOW = timedelta(days=30)
 
-# Pac-12 Flex Week, verified against conference and school schedules. See
-# docs/weekly_game_schema.md for sources. Each pair is chronological, with
-# canonical team IDs and CFBD kickoff dates in UTC.
+# Pac-12 Flex Week and conference title rematches, verified against conference
+# and school schedules. See docs/weekly_game_schema.md for sources. Each pair
+# is chronological, with canonical team IDs and CFBD kickoff dates in UTC.
 _VERIFIED_2026_REGULAR_REMATCHES = {
     ("401860911", "401860926"): (("36", "68"), date(2026, 11, 7), date(2026, 11, 28)),
     ("401860909", "401860929"): (("21", "265"), date(2026, 10, 31), date(2026, 11, 28)),
@@ -25,6 +25,22 @@ _VERIFIED_2026_REGULAR_REMATCHES = {
         date(2026, 11, 29),
     ),
     ("401860924", "401860927"): (("204", "278"), date(2026, 11, 1), date(2026, 11, 29)),
+    ("401860925", "401869542"): (("21", "68"), date(2026, 11, 22), date(2026, 12, 5)),
+    ("401862827", "401869532"): (
+        ("249", "2636"),
+        date(2026, 11, 15),
+        date(2026, 12, 6),
+    ),
+    ("401868302", "401872642"): (
+        ("2010", "2504"),
+        date(2026, 11, 7),
+        date(2026, 12, 5),
+    ),
+    ("401869954", "401869546"): (
+        ("2348", "290"),
+        date(2026, 11, 28),
+        date(2026, 12, 5),
+    ),
 }
 
 
