@@ -10,10 +10,10 @@ _COMPATIBLE_SOURCE_HASHES: dict[str, tuple[str, str]] = {
         "290ecea0bcae13b3da1f6323256a1fc8fd7eaf4c7acef0ca4f9398755ca2ab6e",
         "39b280fd27f260a99f9ee5951cbd0ec4bbe70a29745a980f7832432b48375d64",
     ),
-    # Issue #290 changes game pairs outside the frozen research cutoffs.
+    # The 2026 Flex Week and title rematches fall after the frozen research cutoffs.
     "src/gippyrank/data/game_evidence.py": (
         "ca6bde8a2759e833cf7f5af898ba5f00a758254fbb39219c3ab056c1e0a945a3",
-        "abb8cae4121d90bc80b53043b2662403090bcf9f5eee2d43c9a334ca893ff292",
+        "20bbd52dbbfe610e608c4453620a1397696547e2dbfd4d62a6b450eafbbd575d",
     ),
     "src/gippyrank/research/issue_263_real_season_design.py": (
         "74937040fe55009ed9eff204dadf8b2fbbebe14c21a9c5498b994454131796db",
