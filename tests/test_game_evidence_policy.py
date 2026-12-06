@@ -146,6 +146,73 @@ def test_legitimate_home_and_away_rematch_within_30_days_is_preserved() -> None:
 
 
 @pytest.mark.parametrize(
+    ("home_id", "away_id", "games"),
+    [
+        pytest.param(
+            "68",
+            "21",
+            (
+                ("401860925", "12", "2026-11-22T02:30:00Z", "20", "22"),
+                ("401869542", "14", "2026-12-05T01:00:00Z", "28", "17"),
+            ),
+            id="pac-12",
+        ),
+        pytest.param(
+            "2636",
+            "249",
+            (
+                ("401862827", "11", "2026-11-15T02:00:00Z", "35", "16"),
+                ("401869532", "14", "2026-12-06T01:00:00Z", "39", "38"),
+            ),
+            id="american",
+        ),
+        pytest.param(
+            "2504",
+            "2010",
+            (
+                ("401868302", "10", "2026-11-07T20:00:00Z", "31", "10"),
+                ("401872642", "14", "2026-12-05T19:00:00Z", "59", "57"),
+            ),
+            id="swac",
+        ),
+        pytest.param(
+            "290",
+            "2348",
+            (
+                ("401869954", "13", "2026-11-28T17:00:00Z", "41", "3"),
+                ("401869546", "14", "2026-12-05T00:00:00Z", "41", "17"),
+            ),
+            id="sun-belt",
+        ),
+    ],
+)
+def test_verified_championship_rematches_are_preserved(
+    home_id: str, away_id: str, games: tuple[tuple[str, str, str, str, str], ...]
+) -> None:
+    rows = [
+        {
+            "id": game_id,
+            "season": "2026",
+            "seasonType": "regular",
+            "week": week,
+            "startDate": start,
+            "completed": "True",
+            "neutralSite": "False",
+            "homeId": home_id,
+            "awayId": away_id,
+            "homePoints": home_score,
+            "awayPoints": away_score,
+        }
+        for game_id, week, start, home_score, away_score in games
+    ]
+
+    eligible, exclusions = reconcile_game_evidence_rows(rows)
+
+    assert eligible == rows
+    assert exclusions == []
+
+
+@pytest.mark.parametrize(
     ("second_start", "second_home_score", "second_away_score"),
     [
         ("2026-09-06T15:00:00+00:00", 28, 19),

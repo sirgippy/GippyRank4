@@ -94,6 +94,16 @@ fixture. [Pac-12 Flex Week announcement](https://pac-12.com/news/2026/11/22/matc
 | Utah State and Texas State | `401860906` (Oct. 24) | `401860928` (home and away reversed) | [Utah State game notes](https://utahstateaggies.com/news/2026/11/23/utah-state-football-concludes-regular-season-at-home-against-texas-state.aspx) |
 | Oregon State at Fresno State | `401860924` (Oct. 31) | `401860927` (same host) | [Fresno State game notes](https://gobulldogs.com/news/2026/11/23/football-senior-night-set-for-saturday-dogs-host-oregon-state-for-second-time) |
 
+CFBD also lists these conference championship rematches under its regular
+season schedule. Each championship game had the same host as the first meeting.
+
+| Championship | Matchup | First game (local date) | Championship game (local date) | Independent verification |
+| --- | --- | --- | --- | --- |
+| Pac-12 | San Diego State at Boise State | `401860925` (Nov. 21) | `401869542` (Dec. 4) | [Pac-12 season results](https://pac-12.com/stats.aspx?path=football&year=2026) |
+| American | North Texas at UTSA | `401862827` (Nov. 14) | `401869532` (Dec. 5) | [UTSA championship preview](https://goutsa.com/news/2026/12/04/utsa-to-face-north-texas-in-llh-healthcare-american-football-championship) |
+| SWAC | Alabama A&M at Prairie View A&M | `401868302` (Nov. 7) | `401872642` (Dec. 5) | [SWAC championship preview](https://swac.org/sports/2026/11/23/FB_1123263832.aspx) |
+| Sun Belt | Louisiana Tech at Georgia Southern | `401869954` (Nov. 28) | `401869546` (Dec. 4) | [Sun Belt championship recap](https://sunbeltsports.org/news/2026/12/5/georgia-southern-topples-louisiana-tech-in-2026-sun-belt-football-championship-game.aspx) |
+
 The verified-pair rule is scoped to the 2026 regular season, the two CFBD game
 IDs, the unordered team IDs, and the UTC kickoff dates for both contests. Each
 row must still pass the normal cutoff, completion, status, and score checks.
