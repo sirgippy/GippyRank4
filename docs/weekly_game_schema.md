@@ -21,13 +21,15 @@ prediction.  The artifact records this contract in `marquee_rule`.
 
 ## Snapshot and week semantics
 
-`week` is copied from the processed CFBD schedule.  It is never inferred from
-the browser date.  Numeric weeks, including Week 0, sort before named or
-missing weeks.  Games sort by week, UTC kickoff timestamp, stable game ID, and
-team IDs, so a rebuild is deterministic.  Within a selected week the browser
-groups cards by browser-local calendar date and preserves that order.  Kickoff
-date/time labels and grouping use the same browser-local timezone; snapshot
-cutoff timestamps remain explicitly UTC.
+`week` is copied from the processed CFBD schedule. CFBD restarts numbering in
+the postseason, so regular-season Week 1 keeps the key `1` and Postseason Week 1
+uses `postseason-1` in the schedule URL and publication export. Postseason weeks
+follow all regular-season weeks. Within each part of the season, numeric weeks
+including Week 0 sort before named or missing weeks. Games in a week sort by
+UTC kickoff timestamp, stable game ID, and team IDs. The browser preserves
+that order when grouping cards by local calendar date. Kickoff labels and
+grouping use the same browser-local timezone. Snapshot cutoff timestamps
+remain explicitly UTC.
 
 Kickoff certainty comes from CFBD's `startTimeTBD` flag. A confirmed kickoff
 (`false`) is displayed and grouped using the browser-local timestamp, while a

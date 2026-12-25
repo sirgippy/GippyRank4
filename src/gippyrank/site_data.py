@@ -3387,6 +3387,11 @@ def _browser_team_season_artifact(artifact: dict[str, Any]) -> dict[str, Any]:
     return exported
 
 
+def _is_postseason(game: dict[str, Any]) -> bool:
+    # CFBD restarts week numbering for bowls and playoff games.
+    return str(game.get("season_type", "")).casefold() == "postseason"
+
+
 def _weekly_week_sort_key(value: object) -> tuple[int, int | str, str]:
     """Sort numeric weeks before named or missing schedule weeks."""
     if isinstance(value, bool):
@@ -3700,6 +3705,7 @@ def build_weekly_game_artifact(
                     )
                 if (
                     record["week"] != entry.get("week")
+                    or record["season_type"] != entry.get("season_type", "")
                     or record["date"] != entry.get("date")
                     or record["date_display_mode"] != entry.get("date_display_mode")
                 ):
@@ -3766,6 +3772,7 @@ def build_weekly_game_artifact(
     games = sorted(
         games_by_id.values(),
         key=lambda game: (
+            _is_postseason(game),
             _weekly_week_sort_key(game.get("week")),
             str(game.get("date") or ""),
             str(game.get("game_id")),
@@ -3774,24 +3781,23 @@ def build_weekly_game_artifact(
         ),
     )
     weeks_by_key: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    week_values: dict[str, object] = {}
     for game in games:
         week = game.get("week")
         key = "unknown" if week is None or str(week).strip() == "" else str(week)
+        if _is_postseason(game):
+            key = f"postseason-{key}"
         weeks_by_key[key].append(game)
-        week_values[key] = week
     weeks: list[dict[str, Any]] = []
-    for key in sorted(
-        weeks_by_key, key=lambda value: _weekly_week_sort_key(week_values[value])
-    ):
-        grouped = weeks_by_key[key]
+    for key, grouped in weeks_by_key.items():
         counts = defaultdict(int)
         for game in grouped:
             counts[game["state"]] += 1
-        week = week_values[key]
+        week = grouped[0].get("week")
         label = (
             f"Week {week}" if week is not None and str(week).strip() else "Unscheduled"
         )
+        if _is_postseason(grouped[0]):
+            label = f"Postseason {label}"
         weeks.append(
             {
                 "week": week,
@@ -4232,7 +4238,7 @@ def _validate_team_season_artifact(
                 f"{snapshot_id}: games for {team_id} must be a list"
             )
         seen_game_ids: set[str] = set()
-        previous_week: int | None = None
+        previous_week: tuple[bool, int] | None = None
         for game in games:
             if not isinstance(game, dict) or not game.get("game_id"):
                 raise SiteDataValidationError(
@@ -4271,15 +4277,16 @@ def _validate_team_season_artifact(
                 )
             week = game.get("week")
             if week is not None:
+                current_week = (_is_postseason(game), week)
                 if (
                     type(week) is not int
                     or week < 0
-                    or (previous_week is not None and week < previous_week)
+                    or (previous_week is not None and current_week < previous_week)
                 ):
                     raise SiteDataValidationError(
                         f"{snapshot_id}: schedule week order is invalid for {team_id}"
                     )
-                previous_week = week
+                previous_week = current_week
             if game.get("site") not in {"home", "away", "neutral"}:
                 raise SiteDataValidationError(
                     f"{snapshot_id}: invalid site for game {game_id}"
