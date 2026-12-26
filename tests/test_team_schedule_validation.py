@@ -271,6 +271,54 @@ def test_browser_artifact_excludes_fcs_only_retrospectives() -> None:
     assert len(browser_games) < len(source_games)
 
 
+def test_postseason_week_one_follows_regular_season_in_its_own_group() -> None:
+    artifact, metadata = _source("context-v1.3")
+    teams = artifact["teams"]
+    for team_id, opponent_id, site in (("2226", "41", "home"), ("41", "2226", "away")):
+        teams[team_id]["games"].append(
+            {
+                "game_id": "401874405",
+                "date": "2026-12-18T16:00:00Z",
+                "kickoff_time_known": True,
+                "season_type": "postseason",
+                "week": 1,
+                "site": site,
+                "conference_game": False,
+                "opponent_id": opponent_id,
+                "opponent_name": teams[opponent_id]["team_name"],
+                "opponent_conference": teams[opponent_id]["conference"],
+                "opponent_classification": "fbs",
+                "game_state": "out_of_scope",
+                "modeled": False,
+            }
+        )
+    rankings = _rankings(metadata)
+    adapted = _validate_team_season_artifact(
+        artifact, metadata, rankings, root=NO_RAW_CFBD_ROOT
+    )
+    weekly = build_weekly_game_artifact(adapted, rankings=rankings)
+    weeks = weekly["weeks"]
+    assert weeks[0]["key"] == "1"
+    assert all(game["season_type"] == "regular" for game in weeks[0]["games"])
+    assert weeks[-1]["key"] == "postseason-1"
+    assert weeks[-1]["label"] == "Postseason Week 1"
+    assert [game["game_id"] for game in weeks[-1]["games"]] == ["401874405"]
+    assert (
+        site_data.default_week_key(weekly, {"effective_cutoff": "2026-12-24T21:52:06Z"})
+        == "postseason-1"
+    )
+
+
+@pytest.mark.parametrize("season_type", ["regular", "postseason"])
+def test_week_cannot_go_backwards_within_a_season_type(season_type: str) -> None:
+    artifact, metadata = _source("context-v1.3")
+    games = artifact["teams"]["2226"]["games"]
+    games[-2]["season_type"] = games[-1]["season_type"] = season_type
+    games[-1]["week"] = 1
+    with pytest.raises(SiteDataValidationError, match="schedule week order"):
+        _validate(artifact, metadata)
+
+
 def test_team_schedule_must_follow_date_order() -> None:
     artifact, metadata = _source("context-v1.3")
     games = artifact["teams"]["61"]["games"]
