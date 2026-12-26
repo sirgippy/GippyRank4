@@ -36,7 +36,10 @@ from gippyrank.methodology import (
     TEAM_SEASON_SCHEMA_VERSION,
 )
 from gippyrank.posterior.engine import Game, LikelihoodV1, Team, infer_posterior
-from gippyrank.posterior.game_evidence import build_team_season_artifact
+from gippyrank.posterior.game_evidence import (
+    build_team_season_artifact,
+    schedule_season_type,
+)
 from gippyrank.posterior.season_simulation import (
     SEASON_SIMULATION_SCHEMA_VERSION,
     SeasonSimulationConfig,
@@ -822,14 +825,15 @@ def _scheduled_future_fcs_rows(
         for row in csv.DictReader(handle):
             if int(row.get("season", -1)) != season:
                 continue
-            if str(row.get("seasonType", "regular") or "regular").casefold() not in {
-                "",
-                "regular",
-            }:
-                continue
-            if not any(
-                str(row.get(f"{side}Classification", "")).casefold() == "fcs"
+            subdivisions = {
+                row.get(f"{side}Classification", "").casefold()
                 for side in ("home", "away")
+            }
+            if "fcs" not in subdivisions:
+                continue
+            season_type = schedule_season_type(row)
+            if season_type != "regular" and not (
+                season_type == "postseason" and "fbs" in subdivisions
             ):
                 continue
             status = str(
