@@ -1084,7 +1084,9 @@ function gameCard(game, cutoff, artifact, team) {
   const item = node("div", "game-card");
   item.dataset.gameId = game.game_id;
   const header = node("div", "game-card-header");
-  header.append(node("p", "game-date", game.week === null ? formatGameDate(game) : `W${game.week} · ${formatGameDate(game)}`));
+  const week = game.week === null ? "" : `W${game.week} · `;
+  const phase = game.season_type?.toLowerCase() === "postseason" ? "Postseason " : "";
+  header.append(node("p", "game-date", `${phase}${week}${formatGameDate(game)}`));
   const opponent = node("h3", "game-opponent", game.opponent_name || game.opponent_id || "Unknown opponent");
   const opponentHeading = node("div", "game-opponent-row");
   const logo = teamLogo(game.opponent_id);
