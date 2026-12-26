@@ -5,6 +5,13 @@ from collections.abc import Mapping
 # Each entry pins a path, a recorded digest, and its reviewed current digest.
 # New executions still hash their actual code.
 _COMPATIBLE_SOURCE_HASHES: set[tuple[str, str, str]] = {
+    # Frozen studies load retained teams and evidence. They never call the
+    # current schedule's future FCS opponent lookup extended for postseason.
+    (
+        "src/gippyrank/posterior/snapshots.py",
+        "796ab3d2fecefe2672a6edf5e1ad61aa86284c362b0427e9224fe9abe40d94f8",
+        "bb419b292a150f53cc5e9f0cb17c6d7b471ae96e79c32f456424f367bfe83796",
+    ),
     # Issue #293 extends only the public methodology metadata projection.
     (
         "src/gippyrank/methodology.py",
