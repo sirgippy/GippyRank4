@@ -620,7 +620,7 @@ id,season,week,seasonType,startDate,startTimeTBD,completed,status,gameStatus,neu
 401862841,2026,13,regular,2026-11-28T19:00:00.000Z,False,True,,,False,True,242,Rice,fbs,American Athletic,17,349,Army,fbs,American Athletic,35
 401862842,2026,13,regular,2026-11-28T17:00:00.000Z,False,True,,,False,True,2429,Charlotte,fbs,American Athletic,26,2426,Navy,fbs,American Athletic,28
 401862843,2026,13,regular,2026-11-28T21:00:00.000Z,False,True,,,False,True,249,North Texas,fbs,American Athletic,23,5,UAB,fbs,American Athletic,8
-401862844,2026,15,regular,2026-12-12T20:00:00.000Z,False,False,,,True,True,349,Army,fbs,American Athletic,,2426,Navy,fbs,American Athletic,
+401862844,2026,15,regular,2026-12-12T20:00:00.000Z,False,True,,,True,True,349,Army,fbs,American Athletic,27,2426,Navy,fbs,American Athletic,24
 401864424,2026,1,regular,2026-09-03T23:00:00.000Z,False,True,,,False,False,48,Delaware,fbs,Conference USA,42,2771,Merrimack,fcs,FCS Independents,7
 401864425,2026,1,regular,2026-09-03T23:00:00.000Z,False,True,,,False,False,338,Kennesaw State,fbs,Conference USA,47,2698,West Georgia,fcs,UAC,0
 401864432,2026,1,regular,2026-09-06T02:30:00.000Z,False,True,,,False,False,2440,Nevada,fbs,Mountain West,49,98,Western Kentucky,fbs,Conference USA,14
@@ -1614,15 +1614,59 @@ id,season,week,seasonType,startDate,startTimeTBD,completed,status,gameStatus,neu
 401874037,2026,7,regular,2026-10-17T18:00:00.000Z,False,True,,,False,False,110242,West Florida,fcs,UAC,37,2695,West Alabama,ii,Gulf South,3
 401874042,2026,1,regular,2026-08-29T23:00:00.000Z,False,True,,,False,False,2382,Mercer,fcs,Southern,23,2837,East Texas A&M,fcs,Southland,15
 401874049,2026,14,regular,2026-12-05T02:00:00.000Z,False,True,,,False,False,167,New Mexico,fbs,Mountain West,30,2449,North Dakota State,fbs,Mountain West,27
-401874421,2026,1,postseason,2026-12-12T17:00:00.000Z,False,False,,,True,False,2569,South Carolina State,fcs,MEAC,,2504,Prairie View A&M,fcs,SWAC,
+401874295,2026,1,postseason,2026-12-19T01:00:00.000Z,False,True,,,False,False,252,BYU,fbs,Big 12,31,84,Indiana,fbs,Big Ten,21
+401874296,2026,1,postseason,2026-12-19T17:00:00.000Z,False,True,,,False,False,2633,Tennessee,fbs,SEC,24,2294,Iowa,fbs,Big Ten,25
+401874297,2026,1,postseason,2026-12-19T20:30:00.000Z,False,True,,,False,False,251,Texas,fbs,SEC,44,68,Boise State,fbs,Pac-12,18
+401874298,2026,1,postseason,2026-12-20T00:30:00.000Z,False,True,,,False,False,2390,Miami,fbs,ACC,35,2641,Texas Tech,fbs,Big 12,33
+401874299,2026,1,postseason,2026-12-31T00:30:00.000Z,False,False,,,True,False,254,Utah,fbs,Big 12,,2390,Miami,fbs,ACC,
+401874320,2026,1,postseason,2027-01-01T17:00:00.000Z,False,False,,,True,False,87,Notre Dame,fbs,FBS Independents,,2294,Iowa,fbs,Big Ten,
+401874321,2026,1,postseason,2027-01-02T01:00:00.000Z,False,False,,,True,False,154,Wake Forest,fbs,ACC,,251,Texas,fbs,SEC,
+401874342,2026,1,postseason,2027-01-01T21:00:00.000Z,False,False,,,True,False,61,Georgia,fbs,SEC,,252,BYU,fbs,Big 12,
+401874395,2026,1,postseason,2027-01-03T00:30:00.000Z,False,False,,,True,False,99,LSU,fbs,SEC,,66,Iowa State,fbs,Big 12,
+401874396,2026,1,postseason,2026-12-31T19:00:00.000Z,False,False,,,True,False,26,UCLA,fbs,Big Ten,,2567,SMU,fbs,ACC,
+401874403,2026,1,postseason,2026-12-15T22:30:00.000Z,False,True,,,True,False,202,Tulsa,fbs,American Athletic,29,338,Kennesaw State,fbs,Conference USA,23
+401874404,2026,1,postseason,2026-12-16T02:00:00.000Z,False,True,,,True,False,249,North Texas,fbs,American Athletic,44,2084,Buffalo,fbs,Mid-American,35
+401874405,2026,1,postseason,2026-12-18T16:00:00.000Z,False,True,,,False,False,2226,Florida Atlantic,fbs,American Athletic,17,41,UConn,fbs,FBS Independents,42
+401874406,2026,1,postseason,2026-12-18T19:30:00.000Z,False,True,,,True,False,333,Alabama,fbs,SEC,37,2132,Cincinnati,fbs,Big 12,27
+401874407,2026,1,postseason,2026-12-21T16:00:00.000Z,False,True,,,True,False,2393,Middle Tennessee,fbs,Conference USA,10,2026,App State,fbs,Sun Belt,45
+401874408,2026,1,postseason,2026-12-21T19:30:00.000Z,False,True,,,True,False,326,Texas State,fbs,Pac-12,65,2711,Western Michigan,fbs,Mid-American,17
+401874409,2026,1,postseason,2026-12-22T18:30:00.000Z,False,True,,,True,False,193,Miami (OH),fbs,Mid-American,28,48,Delaware,fbs,Conference USA,9
+401874410,2026,1,postseason,2026-12-22T22:00:00.000Z,False,True,,,True,False,290,Georgia Southern,fbs,Sun Belt,21,2649,Toledo,fbs,Mid-American,13
+401874411,2026,1,postseason,2026-12-23T01:30:00.000Z,False,True,,,True,False,264,Washington,fbs,Big Ten,41,9,Arizona State,fbs,Big 12,23
+401874412,2026,1,postseason,2026-12-23T19:00:00.000Z,False,True,,,True,False,55,Jacksonville State,fbs,Conference USA,25,309,Louisiana,fbs,Sun Belt,31
+401874413,2026,1,postseason,2026-12-23T22:30:00.000Z,False,True,,,True,False,2005,Air Force,fbs,Mountain West,31,2636,UTSA,fbs,American Athletic,7
+401874414,2026,1,postseason,2026-12-24T02:00:00.000Z,False,True,,,True,False,167,New Mexico,fbs,Mountain West,34,2335,Liberty,fbs,Conference USA,20
+401874415,2026,1,postseason,2026-12-24T19:30:00.000Z,False,True,,,True,False,2655,Tulane,fbs,American Athletic,26,2751,Wyoming,fbs,Mountain West,34
+401874416,2026,1,postseason,2026-12-25T00:00:00.000Z,False,True,,,True,False,2439,UNLV,fbs,Mountain West,47,21,San Diego State,fbs,Pac-12,25
+401874417,2026,1,postseason,2026-12-26T17:00:00.000Z,False,False,,,True,False,77,Northwestern,fbs,Big Ten,,258,Virginia,fbs,ACC,
+401874418,2026,1,postseason,2026-12-26T19:00:00.000Z,False,False,,,True,False,221,Pittsburgh,fbs,ACC,,256,James Madison,fbs,Sun Belt,
+401874419,2026,1,postseason,2026-12-26T20:30:00.000Z,False,False,,,True,False,153,North Carolina,fbs,ACC,,356,Illinois,fbs,Big Ten,
+401874420,2026,1,postseason,2026-12-26T22:30:00.000Z,False,False,,,True,False,2117,Central Michigan,fbs,Mid-American,,276,Marshall,fbs,Sun Belt,
+401874421,2026,1,postseason,2026-12-12T17:00:00.000Z,False,True,,,True,False,2569,South Carolina State,fcs,MEAC,34,2504,Prairie View A&M,fcs,SWAC,51
+401874422,2026,1,postseason,2026-12-27T00:30:00.000Z,False,False,,,True,False,2116,UCF,fbs,Big 12,,135,Minnesota,fbs,Big Ten,
+401874423,2026,1,postseason,2026-12-28T19:00:00.000Z,False,False,,,True,False,259,Virginia Tech,fbs,ACC,,349,Army,fbs,American Athletic,
+401874424,2026,1,postseason,2026-12-29T19:00:00.000Z,False,False,,,True,False,2579,South Carolina,fbs,SEC,,151,East Carolina,fbs,American Athletic,
+401874425,2026,1,postseason,2026-12-29T22:30:00.000Z,False,False,,,True,False,228,Clemson,fbs,ACC,,197,Oklahoma State,fbs,Big 12,
+401874426,2026,1,postseason,2026-12-30T02:00:00.000Z,False,False,,,True,False,2483,Oregon,fbs,Big Ten,,248,Houston,fbs,Big 12,
+401874427,2026,1,postseason,2026-12-30T16:30:00.000Z,False,False,,,True,False,2,Auburn,fbs,SEC,,97,Louisville,fbs,ACC,
+401874428,2026,1,postseason,2026-12-30T20:00:00.000Z,False,False,,,True,False,96,Kentucky,fbs,SEC,,213,Penn State,fbs,Big Ten,
+401874429,2026,1,postseason,2026-12-31T17:00:00.000Z,False,False,,,True,False,158,Nebraska,fbs,Big Ten,,57,Florida,fbs,SEC,
+401874430,2026,1,postseason,2026-12-31T20:45:00.000Z,False,False,,,True,False,145,Ole Miss,fbs,SEC,,30,USC,fbs,Big Ten,
+401874431,2026,1,postseason,2027-01-01T00:30:00.000Z,False,False,,,True,False,142,Missouri,fbs,SEC,,239,Baylor,fbs,Big 12,
+401874432,2026,1,postseason,2027-01-02T17:00:00.000Z,False,False,,,True,False,275,Wisconsin,fbs,Big Ten,,201,Oklahoma,fbs,SEC,
+401874433,2026,1,postseason,2027-01-02T20:30:00.000Z,False,False,,,True,False,2348,Louisiana Tech,fbs,Sun Belt,,235,Memphis,fbs,American Athletic,
 401891330,2026,12,regular,2026-11-21T19:00:00.000Z,False,True,,,False,False,253,Southern Utah,fcs,Big Sky,65,2130,Chicago State,fcs,FCS Independents,3
 401891332,2026,1,regular,2026-08-29T23:00:00.000Z,False,True,,,False,False,2287,Illinois State,fcs,MVFC,76,2595,St. Francis (IL),,,0
 401896383,2026,1,regular,2026-08-27T22:00:00.000Z,False,True,,,False,False,2413,Morehead State,fcs,Pioneer,40,2477,Ohio Dominican,ii,Great Midwest Athletic,42
 401896384,2026,1,regular,2026-08-27T23:00:00.000Z,False,True,,,False,False,2166,Davidson,fcs,Pioneer,35,2148,Concord,ii,Mountain East,41
 401896385,2026,1,regular,2026-08-29T23:00:00.000Z,False,True,,,False,False,2016,Alcorn State,fcs,SWAC,56,2396,Miles,ii,SIAC,7
 401913104,2026,1,regular,2026-08-29T23:00:00.000Z,False,True,,,False,False,2916,Incarnate Word,fcs,Southland,76,2824,Oklahoma Panhandle,,,14
+401915245,2026,1,postseason,2026-12-24T00:30:00.000Z,False,True,,,True,False,204,Oregon State,fbs,Pac-12,35,24,Stanford,fbs,ACC,50
+401915453,2026,1,postseason,2026-12-28T22:00:00.000Z,False,False,,,True,False,12,Arizona,fbs,Big 12,,150,Duke,fbs,ACC,
 401915931,2026,11,regular,2026-11-14T18:00:00.000Z,False,True,,,False,False,2130,Chicago State,fcs,FCS Independents,45,2355,Virginia Lynchburg,,,0
 401917058,2026,1,regular,2026-09-06T15:00:00.000Z,False,True,,,False,False,2097,Campbell,fcs,Coastal Athletic,28,2717,Western Carolina,fcs,Southern,19
+401923399,2026,1,postseason,2027-01-02T21:30:00.000Z,False,False,,,True,False,2449,North Dakota State,fbs,Mountain West,,195,Ohio,fbs,Mid-American,
+401932016,2026,1,postseason,2026-12-17T00:30:00.000Z,False,True,,,True,False,278,Fresno State,fbs,Pac-12,38,6,South Alabama,fbs,Sun Belt,7
 401934095,2026,13,regular,2026-11-28T17:00:00.000Z,False,True,,,False,False,2405,Monmouth,fcs,Coastal Athletic,34,108,Harvard,fcs,Ivy,41
 401934096,2026,13,regular,2026-11-28T18:00:00.000Z,False,True,,,False,False,155,North Dakota,fcs,MVFC,41,304,Idaho State,fcs,Big Sky,38
 401934097,2026,13,regular,2026-11-28T17:00:00.000Z,False,True,,,False,False,2329,Lehigh,fcs,Patriot,17,399,UAlbany,fcs,Coastal Athletic,14
@@ -1639,7 +1683,10 @@ id,season,week,seasonType,startDate,startTimeTBD,completed,status,gameStatus,neu
 401934108,2026,14,regular,2026-12-05T19:00:00.000Z,False,True,,,False,False,2320,Lamar,fcs,Southland,37,2046,Austin Peay,fcs,UAC,43
 401934109,2026,14,regular,2026-12-05T19:00:00.000Z,False,True,,,False,False,2617,Stephen F. Austin,fcs,Southland,52,2329,Lehigh,fcs,Patriot,7
 401934110,2026,14,regular,2026-12-05T17:00:00.000Z,False,True,,,False,False,2754,Youngstown State,fcs,MVFC,38,2635,Tennessee Tech,fcs,Southern,35
-401934111,2026,15,regular,2026-12-12T02:00:00.000Z,False,False,,,False,False,147,Montana State,fcs,Big Sky,,2382,Mercer,fcs,Southern,
-401934112,2026,15,regular,2026-12-12T17:00:00.000Z,False,False,,,False,False,2571,South Dakota State,fcs,MVFC,,2754,Youngstown State,fcs,MVFC,
-401934113,2026,15,regular,2026-12-13T00:45:00.000Z,False,False,,,False,False,2627,Tarleton State,fcs,UAC,,233,South Dakota,fcs,MVFC,
-401934114,2026,15,regular,2026-12-12T20:00:00.000Z,False,False,,,False,False,2617,Stephen F. Austin,fcs,Southland,,2046,Austin Peay,fcs,UAC,
+401934111,2026,15,regular,2026-12-12T02:00:00.000Z,False,True,,,False,False,147,Montana State,fcs,Big Sky,45,2382,Mercer,fcs,Southern,3
+401934112,2026,15,regular,2026-12-12T17:00:00.000Z,False,True,,,False,False,2571,South Dakota State,fcs,MVFC,33,2754,Youngstown State,fcs,MVFC,23
+401934113,2026,15,regular,2026-12-13T00:45:00.000Z,False,True,,,False,False,2627,Tarleton State,fcs,UAC,31,233,South Dakota,fcs,MVFC,38
+401934114,2026,15,regular,2026-12-12T20:00:00.000Z,False,True,,,False,False,2617,Stephen F. Austin,fcs,Southland,49,2046,Austin Peay,fcs,UAC,25
+401934117,2026,1,postseason,2027-01-12T00:30:00.000Z,False,False,,,True,False,147,Montana State,fcs,Big Sky,,2571,South Dakota State,fcs,MVFC,
+401935634,2026,1,postseason,2026-12-19T21:00:00.000Z,False,True,,,False,False,2571,South Dakota State,fcs,MVFC,38,233,South Dakota,fcs,MVFC,14
+401935635,2026,1,postseason,2026-12-20T01:00:00.000Z,False,True,,,False,False,147,Montana State,fcs,Big Sky,32,2617,Stephen F. Austin,fcs,Southland,20
