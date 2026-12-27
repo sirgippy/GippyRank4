@@ -161,8 +161,10 @@ durable provenance file (endpoint, parameters, retrieval time, source kind, and
 SHA-256).
 
 The normal form needs only a season. The acquisition timestamp supplies the
-requested/effective evidence boundary and a stable date publication slot; label
-and slot are optional overrides. Context and History are built as `weekly`
+requested/effective evidence boundary and a stable UTC publication slot. When
+the UTC year differs from the football season, the slot includes both, as in
+`2026-2027-01-04T18-00-00Z` for a January 2027 update to the 2026 season.
+The label and slot are optional overrides. Context and History are built as `weekly`
 snapshots from that exact corpus and must agree on cutoffs, source hashes, and
 eligible game IDs before any site data is prepared. An invalid or nonconverged
 snapshot fails closed. Quality of Play uses the margin-based Performance result;

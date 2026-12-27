@@ -133,12 +133,14 @@ def _label(value: datetime) -> str:
     )
 
 
-def _automatic_slot(value: datetime) -> str:
-    """Serialize an acquisition time as a unique, branch-safe slot ID."""
+def _automatic_slot(season: int, value: datetime) -> str:
+    """Keep the complete UTC timestamp and prefix the season across year boundaries."""
     timestamp = value.astimezone(UTC)
     slot = timestamp.strftime("%Y-%m-%dT%H-%M-%S")
     if timestamp.microsecond:
         slot += f".{timestamp.microsecond:06d}"
+    if timestamp.year != season:
+        slot = f"{season}-{slot}"
     return f"{slot}Z"
 
 
@@ -1140,7 +1142,7 @@ def prepare_weekly_update(
         root=root, season=season, schedules=acquisition.schedules
     )
     requested = acquisition.retrieved_at
-    slot = _validate_slot(season, publication_slot or _automatic_slot(requested))
+    slot = _validate_slot(season, publication_slot or _automatic_slot(season, requested))
     label = display_label.strip() if display_label else _label(requested)
     if not label:
         raise ValueError("display_label must not be blank when supplied")
