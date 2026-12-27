@@ -56,7 +56,8 @@ def completed_flag(row: Mapping[str, object]) -> bool:
     )
 
 
-def _status_category(row: Mapping[str, object]) -> str:
+def game_status_category(row: Mapping[str, object]) -> str:
+    """Interpret both CFBD status fields for evidence and scheduled games."""
     categories = set()
     has_unrecognized_status = False
     for field in STATUS_FIELDS:
@@ -79,7 +80,8 @@ def _status_category(row: Mapping[str, object]) -> str:
         raise ValueError(
             f"CFBD game {row.get('id', '<unknown>')} has conflicting status fields"
         )
-    if has_unrecognized_status:
+    # An unknown label must not hide an explicit cancellation in the other field.
+    if has_unrecognized_status and "cancelled" not in categories:
         return "unknown"
     return next(iter(categories), "")
 
@@ -169,7 +171,7 @@ def reconcile_game_evidence_rows(
     for row in unique_rows:
         game_id = row["id"]
         completed = completed_flag(row)
-        status = _status_category(row)
+        status = game_status_category(row)
         if completed and status == "unknown":
             raise ValueError(f"CFBD game {game_id} has an unrecognized nonempty status")
         scores_present = bool(

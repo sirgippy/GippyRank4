@@ -41,6 +41,12 @@ snapshots, the publication-labeled week when one is present, and otherwise the
 latest week represented by the snapshot cutoff.  An explicit browser `week`
 query parameter always takes precedence.
 
+Single-game predictions cover scheduled regular-season and postseason games
+involving an FBS team. Bowls and playoff games use the same posterior and
+venue rules as regular-season games once both opponents are known and supported.
+Postseason games stay outside the regular-season win totals and schedule
+accounting in Season Simulation V1.
+
 The selected snapshot controls game state:
 
 - `completed`: the score is known at that snapshot; eligible games carry both

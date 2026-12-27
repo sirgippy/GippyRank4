@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 
+from gippyrank.data.game_evidence import game_status_category
 from gippyrank.methodology import (
     HISTORICAL_LIKELIHOOD_VERSION,
     PREDICTION_SCHEMA_VERSION,
@@ -215,16 +216,19 @@ def _future_at_snapshot(row: dict[str, str], metadata: dict[str, Any]) -> bool:
     return when.astimezone(UTC).date() >= cutoff.astimezone(UTC).date()
 
 
+def schedule_season_type(row: dict[str, str]) -> str:
+    """Treat missing season types on legacy schedules as regular season."""
+    return (row.get("seasonType") or "regular").casefold()
+
+
 def _schedule_state(
     row: dict[str, str], metadata: dict[str, Any],
     schedule_source: dict[str, str] | None = None,
 ) -> str:
-    """Classify a regular schedule row without consulting later results."""
-    season_type = str(row.get("seasonType", "regular") or "regular").casefold()
-    if season_type not in {"", "regular"}:
+    """Classify a scheduled game without consulting later results."""
+    if schedule_season_type(row) not in {"regular", "postseason"}:
         return "out_of_scope"
-    status = str(row.get("status") or row.get("gameStatus", "") or "").casefold()
-    if "cancel" in status or "postpon" in status:
+    if game_status_category(row) == "cancelled":
         return "cancelled"
     game_id = str(row.get("id", ""))
     if any(
@@ -303,8 +307,7 @@ def _completed_regular_records(
     """Count durably fixed regular-season records for known FBS teams."""
     counts = {team_id: [0, 0, 0] for team_id in fbs_team_ids}
     for row in rows:
-        season_type = str(row.get("seasonType", "regular") or "regular").casefold()
-        if season_type not in {"", "regular"}:
+        if schedule_season_type(row) != "regular":
             continue
         home_id, away_id = row.get("homeId", ""), row.get("awayId", "")
         home_points = _int_or_none(row.get("homePoints"))
@@ -484,9 +487,11 @@ def build_team_season_artifact(
     for row in schedule:
         if str(row.get("season", "")) != str(metadata["season"]):
             continue
-        state = _schedule_state(row, metadata, resolved_schedule_source)
-        if state == "out_of_scope":
+        # Single-game predictions include bowls and playoffs. Season win totals
+        # and all of their schedule accounting cover only the regular season.
+        if schedule_season_type(row) != "regular":
             continue
+        state = _schedule_state(row, metadata, resolved_schedule_source)
         game_id = str(row.get("id", ""))
         involves_fbs = (
             row.get("homeId", "") in fbs_teams

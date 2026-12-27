@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from gippyrank.data.game_evidence import reconcile_game_evidence_rows
 from gippyrank.performance_snapshot import build_performance_snapshot
 from gippyrank.posterior.engine import LikelihoodV1, Team, infer_posterior
 from gippyrank.posterior.game_evidence import (
@@ -21,7 +22,11 @@ from gippyrank.posterior.game_evidence import (
     _week,
     build_team_season_artifact,
 )
-from gippyrank.posterior.snapshots import build_snapshot, filter_games
+from gippyrank.posterior.snapshots import (
+    _scheduled_future_fcs_rows,
+    build_snapshot,
+    filter_games,
+)
 from gippyrank.site_data import SiteDataValidationError, build_site_data
 
 
@@ -153,10 +158,13 @@ def _root(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_completed_gameday_result_is_unresolved_until_included() -> None:
+@pytest.mark.parametrize("season_type", ["regular", "postseason"])
+def test_completed_gameday_result_is_unresolved_until_included(
+    season_type: str,
+) -> None:
     row = {
         "id": "gameday",
-        "seasonType": "regular",
+        "seasonType": season_type,
         "startDate": "2026-10-10T00:00:00Z",
         "completed": "True",
         "homePoints": "31",
@@ -554,6 +562,151 @@ def test_future_predictions_use_posterior_after_completed_evidence(
     assert before["included_game_ids"] == []
     assert after["included_game_ids"] == ["early"]
     assert after_margin != pytest.approx(before_margin)
+
+
+@pytest.mark.parametrize("season_type", ["regular", "postseason"])
+def test_postponements_skip_predictions_and_future_fcs_fallbacks(
+    tmp_path: Path, season_type: str
+) -> None:
+    root = _root(tmp_path)
+    path = root / "data/processed/cfbd/games.csv"
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    future = dict(
+        rows[0],
+        seasonType=season_type,
+        week="3",
+        startDate="2026-12-30T18:00:00Z",
+        completed="False",
+        homePoints="",
+        awayPoints="",
+    )
+    cross = dict(future, awayId="3", awayTeam="Three", awayClassification="fcs")
+    fixtures = [
+        dict(future, id="ppd", status="PPD"),
+        dict(future, id="game-ppd", gameStatus="PPD"),
+        dict(cross, id="fcs-ppd", status="ppd"),
+        dict(cross, id="fcs-game-ppd", gameStatus="PPD"),
+        dict(cross, id="masked", status="TBD", gameStatus="Postponed"),
+        dict(cross, id="scheduled", awayId="4", awayTeam="Four", status="Scheduled"),
+    ]
+    _write(path, [*rows[0], "status", "gameStatus"], [*rows, *fixtures])
+    snapshot = build_snapshot(
+        season=2026,
+        cutoff=date(2026, 12, 26),
+        prior_family="context",
+        snapshot_type="weekly",
+        root=root,
+    )
+    assert snapshot.metadata["fcs_fallback_team_ids"] == ["4"]
+    artifact = json.loads((snapshot.directory / "team_seasons.json").read_text())
+    games = {game["game_id"]: game for game in artifact["teams"]["1"]["games"]}
+    assert set(artifact["future_predictions"]) == {"scheduled"}
+    assert games["scheduled"]["game_state"] == "future"
+    cancelled = {row["id"] for row in fixtures} - {"scheduled"}
+    for game_id in cancelled:
+        assert games[game_id]["game_state"] == "cancelled"
+        assert games[game_id]["future_prediction_id"] is None
+    scope = artifact["season_simulation"]["season_scope"]
+    assert scope["future_game_ids"] == (
+        ["scheduled"] if season_type == "regular" else []
+    )
+    assert {row["game_id"] for row in scope["excluded_schedule_games"]} == (
+        cancelled if season_type == "regular" else set()
+    )
+
+
+@pytest.mark.parametrize("season_type", ["regular", "postseason"])
+@pytest.mark.parametrize(
+    ("status", "game_status"),
+    [("Scheduled", "PPD"), ("Cancelled", "Live"), ("Scheduled", "Final")],
+)
+def test_conflicting_statuses_fail_in_evidence_schedule_and_future_fcs_lookup(
+    tmp_path: Path, season_type: str, status: str, game_status: str
+) -> None:
+    row = {
+        "id": "conflict",
+        "season": "2026",
+        "seasonType": season_type,
+        "homeClassification": "fbs",
+        "awayClassification": "fcs",
+        "startDate": "2026-12-30T18:00:00Z",
+        "completed": "False",
+        "status": status,
+        "gameStatus": game_status,
+    }
+    _write(tmp_path / "data/processed/cfbd/games.csv", list(row), [row])
+    message = "CFBD game conflict has conflicting status fields"
+    with pytest.raises(ValueError, match=message):
+        reconcile_game_evidence_rows([row])
+    with pytest.raises(ValueError, match=message):
+        _schedule_state(row, {"snapshot_type": "preseason"})
+    with pytest.raises(ValueError, match=message):
+        _scheduled_future_fcs_rows(tmp_path, 2026, date(2026, 12, 26), "weekly")
+
+
+def test_postseason_predictions_stay_out_of_regular_season_accounting(
+    tmp_path: Path,
+) -> None:
+    root = _root(tmp_path)
+    path = root / "data/processed/cfbd/games.csv"
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    bowl = dict(
+        rows[1],
+        id="bowl",
+        seasonType="postseason",
+        week="1",
+        startDate="2027-01-01T19:00:00Z",
+        neutralSite="True",
+        completed="False",
+        homePoints="",
+        awayPoints="",
+    )
+    _write(
+        path,
+        [*rows[0], "status"],
+        [
+            *rows,
+            dict(
+                rows[0],
+                id="played",
+                seasonType="postseason",
+                startDate="2026-12-19T19:00:00Z",
+            ),
+            bowl,
+            dict(bowl, id="cancelled", status="Postponed"),
+            dict(bowl, id="pending", startDate="2026-12-20T19:00:00Z"),
+            dict(bowl, id="unsupported", awayId="99", awayClassification="dii"),
+            dict(
+                bowl, id="cross", awayId="3", awayTeam="Three", awayClassification="fcs"
+            ),
+            dict(bowl, id="other", seasonType="exhibition"),
+        ],
+    )
+    snapshot = build_snapshot(
+        season=2026,
+        cutoff=date(2026, 12, 26),
+        prior_family="context",
+        snapshot_type="weekly",
+        root=root,
+    )
+    artifact = json.loads((snapshot.directory / "team_seasons.json").read_text())
+    games = {game["game_id"]: game for game in artifact["teams"]["2"]["games"]}
+    assert set(artifact["future_predictions"]) == {"bowl", "cross"}
+    assert games["played"]["game_state"] == "completed"
+    assert games["played"]["result"] == "L"
+    assert games["played"]["game_rating"] is not None
+    assert games["bowl"]["game_state"] == "future"
+    assert games["cross"]["future_prediction_id"] == "cross"
+    assert games["cancelled"]["game_state"] == "cancelled"
+    assert games["pending"]["game_state"] == "unresolved"
+    assert games["other"]["game_state"] == "out_of_scope"
+    simulation = artifact["season_simulation"]
+    assert simulation["season_scope"]["forecast_scope_game_ids"] == []
+    assert simulation["season_scope"]["excluded_schedule_games"] == []
+    assert simulation["teams"]["2"]["forecast_scope_games"] == 2
+    assert simulation["teams"]["2"]["forecast_status"] == "available"
 
 
 def test_unresolved_future_schedule_is_fail_closed_for_season_forecast(
@@ -1143,10 +1296,23 @@ def test_historical_artifact_survives_later_schedule_refresh(tmp_path: Path) -> 
     assert exported["schedule_source"] == original_schedule_source
 
 
+@pytest.mark.parametrize("season_type", ["regular", "postseason"])
 def test_context_history_and_performance_use_declared_prediction_sources(
     tmp_path: Path,
+    season_type: str,
 ) -> None:
     root = _root(tmp_path)
+    if season_type == "postseason":
+        path = root / "data/processed/cfbd/games.csv"
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        rows[1].update(
+            seasonType="postseason",
+            week="1",
+            neutralSite="True",
+            startDate="2027-01-01T19:00:00Z",
+        )
+        _write(path, list(rows[0]), rows)
     history_prior = (
         root / "data/processed/preseason/history/annual/2026/predictions.csv"
     )
@@ -1232,13 +1398,25 @@ def test_context_history_and_performance_use_declared_prediction_sources(
             "expected_home_margin"
         ]
     )
-    for artifact in artifacts.values():
+    for key, artifact in artifacts.items():
         prediction = artifact["future_predictions"]["later"]
         assert prediction["home_win_probability"] + prediction[
             "away_win_probability"
         ] == pytest.approx(1.0)
         assert artifact["teams"]["1"]["games"][1]["future_prediction_id"] == "later"
         assert artifact["teams"]["2"]["games"][1]["future_prediction_id"] == "later"
+        weekly = json.loads(
+            (root / "site" / entries[key]["week_games_path"]).read_text()
+        )
+        week = weekly["weeks"][-1]
+        assert week["key"] == ("postseason-1" if season_type == "postseason" else "2")
+        assert week["future_game_count"] == 1
+        game = week["games"][0]
+        assert game["state"] == "future"
+        assert game["score"] is None
+        assert game["neutral_site"] is (season_type == "postseason")
+        assert game["home_team"]["team_id"] == prediction["home_team_id"] == "2"
+        assert weekly["future_predictions"][game["future_prediction_id"]] == prediction
 
 
 def test_legacy_replay_contract_publishes_static_site(tmp_path: Path) -> None:
