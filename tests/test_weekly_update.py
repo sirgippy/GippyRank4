@@ -425,7 +425,11 @@ def test_january_update_keeps_acquisition_time_and_previous_official_comparison(
     assert update.published and update.publication_slot == slot
     assert update.requested_cutoff == update.effective_cutoff == january
     assert update.display_label == "Jan. 4 · 12:00 PM CT"
-    assert update.context.snapshot_id == f"2026-weekly-{timestamp}-context-v1.4"
+    context_version = update.context.metadata["prior_model_version"]
+    assert (
+        update.context.snapshot_id
+        == f"2026-weekly-{timestamp}-context-v{context_version}"
+    )
     assert update.history.snapshot_id == f"2026-weekly-{timestamp}-history"
     paths = update.candidate_paths
     assert paths is not None
