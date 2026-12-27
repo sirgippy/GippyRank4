@@ -405,6 +405,68 @@ def test_weekly_h_c_effective_cutoff_uses_latest_required_source(
     }
 
 
+def test_january_update_keeps_acquisition_time_and_previous_official_comparison(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(tmp_path)
+    december = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
+    january = datetime(2027, 1, 4, 18, 0, 0, 123456, tzinfo=UTC)
+    timestamps = iter((december, january))
+    monkeypatch.setattr(
+        weekly_update,
+        "fetch_current_season",
+        lambda **_: _acquisition(root, next(timestamps)),
+    )
+    previous = prepare_weekly_update(season=2026, root=root, official=True)
+    update = prepare_weekly_update(season=2026, root=root)
+
+    timestamp = "2027-01-04T18-00-00.123456Z"
+    slot = f"2026-{timestamp}"
+    assert update.published and update.publication_slot == slot
+    assert update.requested_cutoff == update.effective_cutoff == january
+    assert update.display_label == "Jan. 4 · 12:00 PM CT"
+    context_version = update.context.metadata["prior_model_version"]
+    assert (
+        update.context.snapshot_id
+        == f"2026-weekly-{timestamp}-context-v{context_version}"
+    )
+    assert update.history.snapshot_id == f"2026-weekly-{timestamp}-history"
+    paths = update.candidate_paths
+    assert paths is not None
+    config = json.loads(paths.publish_config.read_text())
+    assert config["default_publication_slot"] == slot
+    assert config["publication_slots"] == [
+        {"id": previous.publication_slot, "status": "official"},
+        {"id": slot, "status": "temporary"},
+    ]
+    manifest = json.loads((paths.site_data / "manifest.json").read_text())
+    current = {
+        entry["snapshot_id"]: entry
+        for entry in manifest["snapshots"]
+        if entry["publication_slot"] == slot
+    }
+    assert len(current) == 8
+    assert (
+        current[update.context.snapshot_id]["comparison_snapshot_id"]
+        == previous.context.snapshot_id
+    )
+    assert (
+        current[update.history.snapshot_id]["comparison_snapshot_id"]
+        == previous.history.snapshot_id
+    )
+    report = json.loads(paths.report_json.read_text())
+    assert report["publication_slot"] == slot
+    assert report["source_retrieved_at"] == january.isoformat()
+    assert report["context_movement_baseline"] == previous.display_label
+    assert slot in paths.report_md.read_text()
+    outputs = dict(
+        line.split("=", 1) for line in _github_output_lines(update, root=root)
+    )
+    assert outputs["branch"] == f"automation/rankings-{slot}"
+    assert outputs["report_path"] == f"data/processed/weekly_updates/{slot}.md"
+    assert outputs["report_json_path"] == f"data/processed/weekly_updates/{slot}.json"
+
+
 def test_same_day_interim_publications_keep_distinct_slots_and_artifacts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -672,7 +734,37 @@ def test_upserting_a_slot_preserves_preseason_and_older_slots(tmp_path: Path) ->
 
 
 @pytest.mark.parametrize(
-    "slot", ["2026-09-26", "2026-preseason", "2026-09-26T12-09-11Z"]
+    ("acquired", "slot"),
+    [
+        ("2026-09-26T12:09:11Z", "2026-09-26T12-09-11Z"),
+        ("2026-12-31T23:59:59.999999Z", "2026-12-31T23-59-59.999999Z"),
+        ("2027-01-01T00:00:00Z", "2026-2027-01-01T00-00-00Z"),
+        ("2026-12-31T18:00:00-06:00", "2026-2027-01-01T00-00-00Z"),
+        ("2027-01-04T18:00:00.000001Z", "2026-2027-01-04T18-00-00.000001Z"),
+        ("2027-01-04T18:00:00.000002Z", "2026-2027-01-04T18-00-00.000002Z"),
+    ],
+)
+def test_automatic_slot_retains_utc_timestamp(acquired: str, slot: str) -> None:
+    actual = weekly_update._automatic_slot(2026, datetime.fromisoformat(acquired))
+    assert weekly_update._validate_slot(2026, actual) == slot
+
+
+@pytest.mark.parametrize(
+    "slot", ["2027-01-04T18-00-00Z", "2026-../new", "2026-a..b", "2026-a/b"]
+)
+def test_wrong_season_and_unsafe_publication_slots_are_rejected(slot: str) -> None:
+    with pytest.raises(ValueError, match="safe identifier in the selected season"):
+        weekly_update._validate_slot(2026, slot)
+
+
+@pytest.mark.parametrize(
+    "slot",
+    [
+        "2026-09-26",
+        "2026-preseason",
+        "2026-09-26T12-09-11Z",
+        "2026-2027-01-04T18-00-00Z",
+    ],
 )
 def test_existing_and_timestamped_publication_slots_are_valid(slot: str) -> None:
     assert weekly_update._validate_slot(2026, slot) == slot
