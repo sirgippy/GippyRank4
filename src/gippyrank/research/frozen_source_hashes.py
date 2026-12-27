@@ -5,6 +5,13 @@ from collections.abc import Mapping
 # Each entry pins a path, a recorded digest, and its reviewed current digest.
 # New executions still hash their actual code.
 _COMPATIBLE_SOURCE_HASHES: set[tuple[str, str, str]] = {
+    # Frozen studies load retained teams and evidence. They never call the
+    # current schedule's future FCS opponent lookup extended for postseason.
+    (
+        "src/gippyrank/posterior/snapshots.py",
+        "796ab3d2fecefe2672a6edf5e1ad61aa86284c362b0427e9224fe9abe40d94f8",
+        "a8934e54b846b7fe9104503ea67d9923c056ac42558bb5ede077dd72d8709269",
+    ),
     # Issue #293 extends only the public methodology metadata projection.
     (
         "src/gippyrank/methodology.py",
@@ -12,6 +19,23 @@ _COMPATIBLE_SOURCE_HASHES: set[tuple[str, str, str]] = {
         "39b280fd27f260a99f9ee5951cbd0ec4bbe70a29745a980f7832432b48375d64",
     ),
     # The 2026 Flex Week and title rematches fall after the frozen research cutoffs.
+    # The archived evidence projection has neither status field. Both 2025
+    # cutoffs reproduce the retained rows exactly with the shared status parser.
+    (
+        "src/gippyrank/data/game_evidence.py",
+        "ca6bde8a2759e833cf7f5af898ba5f00a758254fbb39219c3ab056c1e0a945a3",
+        "7d8c00eed7461ab7da6c199b23ee92f0a7bdd28588105585e148aa564c66b067",
+    ),
+    (
+        "src/gippyrank/data/game_evidence.py",
+        "abb8cae4121d90bc80b53043b2662403090bcf9f5eee2d43c9a334ca893ff292",
+        "7d8c00eed7461ab7da6c199b23ee92f0a7bdd28588105585e148aa564c66b067",
+    ),
+    (
+        "src/gippyrank/data/game_evidence.py",
+        "20bbd52dbbfe610e608c4453620a1397696547e2dbfd4d62a6b450eafbbd575d",
+        "7d8c00eed7461ab7da6c199b23ee92f0a7bdd28588105585e148aa564c66b067",
+    ),
     (
         "src/gippyrank/data/game_evidence.py",
         "ca6bde8a2759e833cf7f5af898ba5f00a758254fbb39219c3ab056c1e0a945a3",

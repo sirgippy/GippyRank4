@@ -55,6 +55,18 @@ test("keeps current Georgia results, checkpoint movement, and future predictions
   expect((await future.boundingBox()).height).toBeLessThan(maximumCollapsedHeight);
 });
 
+test("distinguishes postseason week one and shows its upcoming prediction", async ({ page }) => {
+  const artifact = siteArtifact("team-seasons", current);
+  const matchup = artifact.teams["61"].games.find((game) => game.game_id === "401856712");
+  Object.assign(matchup, { season_type: "postseason", week: 1, date: "2027-01-01T19:00:00Z" });
+  await page.route(`**/data/team-seasons/${current}.json`, (route) => route.fulfill({ json: artifact }));
+  await loadTeam(page, "61");
+  const game = page.locator('.game-card[data-game-id="401856712"]');
+  await expect(game.locator(".game-date")).toContainText("Postseason W1");
+  await expect(game.locator(".game-outcome")).toHaveText("Upcoming");
+  await expect(game.locator(".game-prediction-title")).toHaveText("Alabama 52% to win · Alabama by 0.6");
+});
+
 test("shows Context-anchored retrospective expectations on a Performance page", async ({ page }) => {
   await page.goto(`/team.html?team=61&season=2026&family=performance&snapshot=${currentPerformance}`);
   await expect(page.locator("#schedule-list .game-card").first()).toBeVisible();

@@ -335,7 +335,7 @@
                 </tbody>
               </table>
             </div>
-            <p>A future prediction is shown only when the kickoff is after the selected effective cutoff, the game is not already included as evidence, and both teams have a supported V1 rank representation. Unsupported matchups remain visible without a fabricated probability.</p>
+            <p>Predictions cover scheduled regular-season games, bowls, and playoff games once both opponents are known and the model has rank distributions for both teams. An unscored game qualifies on or after the snapshot’s UTC cutoff day. Games already included as evidence, cancellations, and postponements receive no prediction. Postseason games do not count toward regular-season win totals.</p>
             <details class="methodology-details">
               <summary>Technical detail: display versus exact prediction</summary>
               <p>Expected margin, median, win probabilities, and intervals come from the exact finite mixture and deterministic mixture quantiles. The chart compresses large mixtures into at most 256 nearby location components for presentation only, then preserves visible-bin and tail mass. Display compression never replaces the exact summary fields.</p>
