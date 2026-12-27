@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 
+from gippyrank.data.game_evidence import game_status_category
 from gippyrank.methodology import (
     HISTORICAL_LIKELIHOOD_VERSION,
     PREDICTION_SCHEMA_VERSION,
@@ -227,8 +228,7 @@ def _schedule_state(
     """Classify a scheduled game without consulting later results."""
     if schedule_season_type(row) not in {"regular", "postseason"}:
         return "out_of_scope"
-    status = str(row.get("status") or row.get("gameStatus", "") or "").casefold()
-    if "cancel" in status or "postpon" in status:
+    if game_status_category(row) == "cancelled":
         return "cancelled"
     game_id = str(row.get("id", ""))
     if any(

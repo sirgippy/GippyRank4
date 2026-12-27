@@ -73,15 +73,24 @@ def test_completed_zero_zero_without_a_replacement_is_reviewed_not_included() ->
     assert exclusions[0]["replacement_game_ids"] == []
 
 
-def test_postponed_fixture_is_reconciled_to_a_new_id() -> None:
+@pytest.mark.parametrize(
+    "statuses",
+    [
+        {"status": "Postponed"},
+        {"status": "PPD"},
+        {"gameStatus": "PPD"},
+        {"status": "TBD", "gameStatus": "PPD"},
+    ],
+)
+def test_postponed_fixture_is_reconciled_to_a_new_id(statuses: dict[str, str]) -> None:
     postponed = _game(
         "old-id",
         start="2026-09-05T19:30:00+00:00",
         completed=False,
-        status="Postponed",
         home_score=None,
         away_score=None,
     )
+    postponed.update(statuses)
     replacement = _game("new-id", start="2026-09-10T19:30:00+00:00")
 
     eligible, exclusions = reconcile_game_evidence_rows([postponed, replacement])
@@ -308,6 +317,36 @@ def test_completed_legacy_record_without_status_is_supported() -> None:
 
     assert [item["id"] for item in eligible] == ["legacy-final"]
     assert exclusions == []
+
+
+@pytest.mark.parametrize(
+    ("status", "completed", "state"),
+    [
+        ("", False, "future"),
+        ("Scheduled", False, "future"),
+        ("Live", False, "future"),
+        ("Final", True, "completed"),
+    ],
+)
+def test_same_day_schedule_preserves_cutoff_and_completion_rules(
+    status: str, completed: bool, state: str
+) -> None:
+    row = _game(
+        "gameday",
+        start="2026-09-05T19:30:00+00:00",
+        completed=completed,
+        status=status,
+        home_score=28 if completed else None,
+        away_score=19 if completed else None,
+    )
+    metadata = {
+        "snapshot_type": "live",
+        "effective_cutoff": "2026-09-05T22:00:00Z",
+        "included_game_ids": ["gameday"] if completed else [],
+    }
+    assert _schedule_state(row, metadata) == state
+    eligible, _ = reconcile_game_evidence_rows([row])
+    assert bool(eligible) is completed
 
 
 def test_excluded_suspicious_score_is_not_published_as_completed_schedule_state() -> (

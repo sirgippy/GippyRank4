@@ -21,6 +21,7 @@ from gippyrank.artifact_hashes import (
 )
 from gippyrank.data.game_evidence import (
     completed_flag,
+    game_status_category,
     reconcile_game_evidence_rows,
 )
 from gippyrank.likelihood_provenance import (
@@ -836,10 +837,7 @@ def _scheduled_future_fcs_rows(
                 season_type == "postseason" and "fbs" in subdivisions
             ):
                 continue
-            status = str(
-                row.get("status") or row.get("gameStatus", "") or ""
-            ).casefold()
-            if "cancel" in status or "postpon" in status:
+            if game_status_category(row) == "cancelled":
                 continue
             if snapshot_type == "preseason":
                 rows.append(row)

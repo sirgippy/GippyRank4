@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from gippyrank.data.game_evidence import reconcile_game_evidence_rows
 from gippyrank.performance_snapshot import build_performance_snapshot
 from gippyrank.posterior.engine import LikelihoodV1, Team, infer_posterior
 from gippyrank.posterior.game_evidence import (
@@ -21,7 +22,11 @@ from gippyrank.posterior.game_evidence import (
     _week,
     build_team_season_artifact,
 )
-from gippyrank.posterior.snapshots import build_snapshot, filter_games
+from gippyrank.posterior.snapshots import (
+    _scheduled_future_fcs_rows,
+    build_snapshot,
+    filter_games,
+)
 from gippyrank.site_data import SiteDataValidationError, build_site_data
 
 
@@ -557,6 +562,87 @@ def test_future_predictions_use_posterior_after_completed_evidence(
     assert before["included_game_ids"] == []
     assert after["included_game_ids"] == ["early"]
     assert after_margin != pytest.approx(before_margin)
+
+
+@pytest.mark.parametrize("season_type", ["regular", "postseason"])
+def test_postponements_skip_predictions_and_future_fcs_fallbacks(
+    tmp_path: Path, season_type: str
+) -> None:
+    root = _root(tmp_path)
+    path = root / "data/processed/cfbd/games.csv"
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    future = dict(
+        rows[0],
+        seasonType=season_type,
+        week="3",
+        startDate="2026-12-30T18:00:00Z",
+        completed="False",
+        homePoints="",
+        awayPoints="",
+    )
+    cross = dict(future, awayId="3", awayTeam="Three", awayClassification="fcs")
+    fixtures = [
+        dict(future, id="ppd", status="PPD"),
+        dict(future, id="game-ppd", gameStatus="PPD"),
+        dict(cross, id="fcs-ppd", status="ppd"),
+        dict(cross, id="fcs-game-ppd", gameStatus="PPD"),
+        dict(cross, id="masked", status="TBD", gameStatus="Postponed"),
+        dict(cross, id="scheduled", awayId="4", awayTeam="Four", status="Scheduled"),
+    ]
+    _write(path, [*rows[0], "status", "gameStatus"], [*rows, *fixtures])
+    snapshot = build_snapshot(
+        season=2026,
+        cutoff=date(2026, 12, 26),
+        prior_family="context",
+        snapshot_type="weekly",
+        root=root,
+    )
+    assert snapshot.metadata["fcs_fallback_team_ids"] == ["4"]
+    artifact = json.loads((snapshot.directory / "team_seasons.json").read_text())
+    games = {game["game_id"]: game for game in artifact["teams"]["1"]["games"]}
+    assert set(artifact["future_predictions"]) == {"scheduled"}
+    assert games["scheduled"]["game_state"] == "future"
+    cancelled = {row["id"] for row in fixtures} - {"scheduled"}
+    for game_id in cancelled:
+        assert games[game_id]["game_state"] == "cancelled"
+        assert games[game_id]["future_prediction_id"] is None
+    scope = artifact["season_simulation"]["season_scope"]
+    assert scope["future_game_ids"] == (
+        ["scheduled"] if season_type == "regular" else []
+    )
+    assert {row["game_id"] for row in scope["excluded_schedule_games"]} == (
+        cancelled if season_type == "regular" else set()
+    )
+
+
+@pytest.mark.parametrize("season_type", ["regular", "postseason"])
+@pytest.mark.parametrize(
+    ("status", "game_status"),
+    [("Scheduled", "PPD"), ("Cancelled", "Live"), ("Scheduled", "Final")],
+)
+def test_conflicting_statuses_fail_in_evidence_schedule_and_future_fcs_lookup(
+    tmp_path: Path, season_type: str, status: str, game_status: str
+) -> None:
+    row = {
+        "id": "conflict",
+        "season": "2026",
+        "seasonType": season_type,
+        "homeClassification": "fbs",
+        "awayClassification": "fcs",
+        "startDate": "2026-12-30T18:00:00Z",
+        "completed": "False",
+        "status": status,
+        "gameStatus": game_status,
+    }
+    _write(tmp_path / "data/processed/cfbd/games.csv", list(row), [row])
+    message = "CFBD game conflict has conflicting status fields"
+    with pytest.raises(ValueError, match=message):
+        reconcile_game_evidence_rows([row])
+    with pytest.raises(ValueError, match=message):
+        _schedule_state(row, {"snapshot_type": "preseason"})
+    with pytest.raises(ValueError, match=message):
+        _scheduled_future_fcs_rows(tmp_path, 2026, date(2026, 12, 26), "weekly")
 
 
 def test_postseason_predictions_stay_out_of_regular_season_accounting(
